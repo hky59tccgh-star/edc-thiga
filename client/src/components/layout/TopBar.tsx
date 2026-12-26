@@ -40,7 +40,7 @@ export function TopBar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#E5E2DC] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex min-h-[56px] max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:px-6 lg:flex-nowrap lg:py-0">
+      <div className="mx-auto flex min-h-[56px] max-w-[1440px] flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-2 sm:px-6 2xl:flex-nowrap 2xl:py-0">
         {/* Left: Mobile Drawer Trigger + Active Stage Title */}
         <div className="flex min-w-0 items-center gap-2.5">
           <button
@@ -68,7 +68,7 @@ export function TopBar({
 
         {/* Center: Compact KPI Strip Pills */}
         {summary && (
-          <div className="order-3 flex w-full items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-thin xl:order-2 xl:w-auto xl:pb-0">
+          <div className="order-3 flex w-full items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-thin 2xl:order-2 2xl:w-auto 2xl:pb-0">
             <KpiPill
               icon={<Inbox className="h-3 w-3 text-[#3730A3]" />}
               label={t('Feedbacks', 'Feedback')}
@@ -102,7 +102,7 @@ export function TopBar({
         )}
 
         {/* Right: Language Switcher & Primary Workspace Actions */}
-        <div className="order-2 flex shrink-0 items-center gap-2 xl:order-3">
+        <div className="order-2 flex shrink-0 items-center gap-2 2xl:order-3">
           <div
             role="group"
             aria-label={t('Langue de l’interface', 'Interface language')}
