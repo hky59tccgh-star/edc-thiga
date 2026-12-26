@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "pulsepo": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "./backend",
+        "run",
+        "python",
+        "-m",
+        "pulsepo.mcp_server"
+      ],
+      "env": {
+        "PULSEPO_MODE": "hybrid"
+      }
+    }
+  }
+}

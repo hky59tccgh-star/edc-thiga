@@ -1,0 +1,290 @@
+import { useMemo, useState } from 'react';
+import { Filter, Search, ShieldAlert, Upload, X } from 'lucide-react';
+import type {
+  CreateFeedbackRequest,
+  CreateFeedbackResponse,
+  ImportFileResponse,
+} from '../../types/api';
+import type {
+  CustomerSegment,
+  FeatureItem,
+  FeedbackChannel,
+  FeedbackItem,
+  SegmentConflict,
+  TrendItem,
+} from '../../types/domain';
+import { useI18n } from '../../i18n/I18nContext';
+import { CHANNEL_I18N, SEGMENT_I18N } from '../../i18n/messages';
+import { getFeedbackAuthor, isFeedbackQuarantined } from '../../utils/format';
+import { EmptyState } from '../common/EmptyState';
+import { CsvImportModal } from './CsvImportModal';
+import { FeedbackCard } from './FeedbackCard';
+import { FeedbackComposer } from './FeedbackComposer';
+import { TrendsConflictsPanel } from './TrendsConflictsPanel';
+
+interface InboxViewProps {
+  feedbacks: FeedbackItem[];
+  features: FeatureItem[];
+  trends: TrendItem[];
+  conflicts: SegmentConflict[];
+  highlightedFeedbackId: string | null;
+  onCreateFeedback: (payload: CreateFeedbackRequest) => Promise<CreateFeedbackResponse>;
+  onImportedFile: (result: ImportFileResponse) => Promise<void>;
+  onReleaseQuarantine: (feedbackId: string) => Promise<void>;
+  onSelectFeature: (featureId: string) => void;
+  onHighlightFeedback: (id: string) => void;
+}
+
+const CHANNELS: FeedbackChannel[] = ['email', 'support_ticket', 'in_app', 'community'];
+const SEGMENTS: CustomerSegment[] = ['enterprise', 'mid_market', 'smb'];
+
+export function InboxView({
+  feedbacks,
+  features,
+  trends,
+  conflicts,
+  highlightedFeedbackId,
+  onCreateFeedback,
+  onImportedFile,
+  onReleaseQuarantine,
+  onSelectFeature,
+  onHighlightFeedback,
+}: InboxViewProps) {
+  const { locale, t } = useI18n();
+  const [channelFilter, setChannelFilter] = useState<FeedbackChannel | 'all'>('all');
+  const [segmentFilter, setSegmentFilter] = useState<CustomerSegment | 'all'>('all');
+  const [onlyQuarantined, setOnlyQuarantined] = useState(false);
+  const [query, setQuery] = useState('');
+  const [importModalOpen, setImportModalOpen] = useState(false);
+
+  const feedbackToFeatureMap = useMemo(() => {
+    const map = new Map<string, string>();
+    features.forEach((feat) => {
+      feat.feedback_ids.forEach((fbId) => {
+        if (!map.has(fbId)) map.set(fbId, feat.id);
+      });
+    });
+    return map;
+  }, [features]);
+
+  const filteredFeedbacks = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return feedbacks.filter((fb) => {
+      if (channelFilter !== 'all' && fb.channel !== channelFilter) return false;
+      if (segmentFilter !== 'all' && fb.segment !== segmentFilter) return false;
+      if (onlyQuarantined && !isFeedbackQuarantined(fb)) return false;
+      if (!q) return true;
+      return (
+        fb.id.toLowerCase().includes(q) ||
+        getFeedbackAuthor(fb).toLowerCase().includes(q) ||
+        fb.company.toLowerCase().includes(q) ||
+        fb.text.toLowerCase().includes(q) ||
+        (fb.theme ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [feedbacks, channelFilter, segmentFilter, onlyQuarantined, query]);
+
+  const quarantinedCount = useMemo(
+    () => feedbacks.filter(isFeedbackQuarantined).length,
+    [feedbacks],
+  );
+
+  const hasFilters =
+    channelFilter !== 'all' || segmentFilter !== 'all' || onlyQuarantined || query.trim() !== '';
+
+  function clearFilters() {
+    setChannelFilter('all');
+    setSegmentFilter('all');
+    setOnlyQuarantined(false);
+    setQuery('');
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-sm font-bold text-[#18181B]">
+            {t('Inbox Signaux Clients & Triage Layer 0', 'Customer Signals Inbox & Layer 0 Triage')}
+          </h1>
+          <p className="text-xs text-[#71717A]">
+            {t(
+              `${feedbacks.length} signaux collectés · ${quarantinedCount} isolé(s) en quarantaine PO-I07`,
+              `${feedbacks.length} signals collected · ${quarantinedCount} isolated in PO-I07 quarantine`,
+            )}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setImportModalOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#18181B] shadow-2xs transition hover:border-[#3730A3]/40 hover:bg-[#F8F7F4] hover:text-[#3730A3]"
+        >
+          <Upload className="h-3.5 w-3.5 text-[#3730A3]" />
+          {t('Importer CSV/JSON', 'Import CSV/JSON')}
+        </button>
+      </div>
+
+      <FeedbackComposer onSubmit={onCreateFeedback} />
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="space-y-3 lg:col-span-8">
+          <div className="po-card space-y-3 p-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#71717A]" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t(
+                    'Rechercher un verbatim, entreprise, thème, ID [FB-001]…',
+                    'Search verbatim, company, theme, ID [FB-001]…',
+                  )}
+                  className="w-full rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] py-1.5 pl-8 pr-3 text-xs text-[#18181B] placeholder:text-[#71717A] focus:border-[#3730A3] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOnlyQuarantined((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                  onlyQuarantined
+                    ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                    : 'border-[#DC2626]/25 bg-[#DC2626]/6 text-[#DC2626] hover:bg-[#DC2626]/12'
+                }`}
+              >
+                <ShieldAlert className="h-3.5 w-3.5" />
+                {t('Quarantaine', 'Quarantine')} ({quarantinedCount})
+              </button>
+
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-[#52525B] hover:bg-[#F8F7F4] hover:text-[#18181B]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  {t('Effacer', 'Clear')}
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1 font-medium text-[#71717A]">
+                <Filter className="h-3 w-3" />
+                {t('Canal :', 'Channel:')}
+              </span>
+              <FilterChip
+                active={channelFilter === 'all'}
+                onClick={() => setChannelFilter('all')}
+                label={t('Tous', 'All')}
+              />
+              {CHANNELS.map((ch) => (
+                <FilterChip
+                  key={ch}
+                  active={channelFilter === ch}
+                  onClick={() => setChannelFilter(channelFilter === ch ? 'all' : ch)}
+                  label={CHANNEL_I18N[locale][ch]}
+                />
+              ))}
+
+              <span className="ml-2 font-medium text-[#71717A]">{t('Segment :', 'Segment:')}</span>
+              <FilterChip
+                active={segmentFilter === 'all'}
+                onClick={() => setSegmentFilter('all')}
+                label={t('Tous', 'All')}
+              />
+              {SEGMENTS.map((seg) => (
+                <FilterChip
+                  key={seg}
+                  active={segmentFilter === seg}
+                  onClick={() => setSegmentFilter(segmentFilter === seg ? 'all' : seg)}
+                  label={SEGMENT_I18N[locale][seg]}
+                />
+              ))}
+
+              <span className="ml-auto font-mono text-[#71717A] tabular-nums">
+                {filteredFeedbacks.length} / {feedbacks.length}
+              </span>
+            </div>
+          </div>
+
+          {filteredFeedbacks.length === 0 ? (
+            <EmptyState
+              title={t('Aucun feedback ne correspond aux filtres', 'No feedback matches these filters')}
+              description={t(
+                'Modifiez votre recherche ou réinitialisez les filtres pour afficher l’ensemble des signaux clients.',
+                'Adjust your search or reset filters to view all customer signals.',
+              )}
+              action={
+                hasFilters ? (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="rounded-lg bg-[#3730A3] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#4338CA]"
+                  >
+                    {t('Réinitialiser les filtres', 'Reset filters')}
+                  </button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <div className="space-y-2.5">
+              {filteredFeedbacks.map((fb) => (
+                <FeedbackCard
+                  key={fb.id}
+                  feedback={fb}
+                  linkedFeatureId={feedbackToFeatureMap.get(fb.id)}
+                  highlighted={highlightedFeedbackId === fb.id}
+                  onOpenFeature={onSelectFeature}
+                  onReleaseQuarantine={onReleaseQuarantine}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-4">
+          <TrendsConflictsPanel
+            trends={trends}
+            conflicts={conflicts}
+            onSelectFeedbackId={(id) => {
+              clearFilters();
+              onHighlightFeedback(id);
+            }}
+          />
+        </div>
+      </div>
+
+      <CsvImportModal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onImported={onImportedFile}
+      />
+    </div>
+  );
+}
+
+function FilterChip({
+  active,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-md border px-2 py-0.5 font-medium transition ${
+        active
+          ? 'border-[#3730A3] bg-[#3730A3] text-white'
+          : 'border-[#E5E2DC] bg-white text-[#52525B] hover:border-[#D4CFC5] hover:text-[#18181B]'
+      }`}
+    >
+      {label}
+    </button>
+  );
+}

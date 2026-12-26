@@ -1,0 +1,12 @@
+{
+  "sealed_at": "2026-12-26T21:45:37Z",
+  "dataset_file": "evals/results/synthetic_v2_sealed_holdout.json",
+  "sha256": "a052bcf9a96d7d1e4e3b8bfafa1703e557979b1ab261e4952e818c14b3c69687",
+  "case_count": 12,
+  "observed_max_jaccard": 0.0189,
+  "observed_max_cosine": 0.469,
+  "meta_verifier_agreement": 0.9167,
+  "channel_balance_ok": true,
+  "jsonl_file": "data/eval_synthetic_v2_sealed.jsonl",
+  "jsonl_sha256": "0371e520936b66b2d45a92985eda45ad2713f1b924aff27fce1046c0bab3dfeb"
+}

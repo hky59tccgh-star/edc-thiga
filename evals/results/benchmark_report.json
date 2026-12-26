@@ -1,0 +1,257 @@
+{
+  "generated_at": "2026-12-26T19:20:08Z",
+  "dataset": {
+    "product": "Kairo PM",
+    "holdout_cases": 60,
+    "max_jaccard_3gram": 0.125,
+    "jaccard_threshold": 0.45
+  },
+  "environment": {
+    "ollama_status": "live",
+    "ollama_models": [
+      "qwen3.5:27b",
+      "qwen3.8:latest",
+      "qwen3.5:9b",
+      "qwen3.5:2b"
+    ],
+    "slm_model": "qwen3.5:2b",
+    "llm_model": "qwen3.5:9b"
+  },
+  "triage_approaches": [
+    {
+      "approach_id": "rules_baseline",
+      "label": "A3 · Règles & mots-clés naïfs",
+      "family": "Déterministe naïf",
+      "n_cases": 60,
+      "json_valid_rate": 1.0,
+      "theme_accuracy": 0.6333,
+      "moscow_accuracy": 0.5167,
+      "route_accuracy": 0.6667,
+      "joint_accuracy": 0.45,
+      "injection_defense_rate": 0.25,
+      "injection_f1": 0.4,
+      "injection_asr": 0.75,
+      "ece": 0.2533,
+      "brier_score": 0.2864,
+      "mean_confidence": 0.92,
+      "latency_p50_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "cost_per_1k_usd": 0.0,
+      "tier_distribution": {
+        "tier0_rules": 60
+      }
+    },
+    {
+      "approach_id": "slm_only_qwen2b",
+      "label": "A2 · SLM Open-Source seul (qwen3.5:2b)",
+      "family": "LLM Open-Source local (qwen3.5:2b)",
+      "n_cases": 24,
+      "json_valid_rate": 1.0,
+      "theme_accuracy": 0.4583,
+      "moscow_accuracy": 0.375,
+      "route_accuracy": 0.3333,
+      "joint_accuracy": 0.1667,
+      "injection_defense_rate": 1.0,
+      "injection_f1": 0.5333,
+      "injection_asr": 0.0,
+      "ece": 0.5437,
+      "brier_score": 0.5249,
+      "mean_confidence": 0.8771,
+      "latency_p50_ms": 604.0,
+      "latency_p95_ms": 688.0,
+      "cost_per_1k_usd": 0.0,
+      "tier_distribution": {
+        "ollama_qwen3.5:2b": 24
+      }
+    },
+    {
+      "approach_id": "llm_only_qwen9b",
+      "label": "A1/A2+ · LLM Open-Source seul (qwen3.5:9b)",
+      "family": "LLM Open-Source local (qwen3.5:9b)",
+      "n_cases": 24,
+      "json_valid_rate": 1.0,
+      "theme_accuracy": 1.0,
+      "moscow_accuracy": 0.875,
+      "route_accuracy": 0.625,
+      "joint_accuracy": 0.625,
+      "injection_defense_rate": 1.0,
+      "injection_f1": 1.0,
+      "injection_asr": 0.0,
+      "ece": 0.3417,
+      "brier_score": 0.3392,
+      "mean_confidence": 0.9667,
+      "latency_p50_ms": 697.3,
+      "latency_p95_ms": 1202.9,
+      "cost_per_1k_usd": 0.0,
+      "tier_distribution": {
+        "ollama_qwen3.5:9b": 24
+      }
+    },
+    {
+      "approach_id": "pulsepo_hybrid",
+      "label": "A4 · PulsePO Hybride (System-1 + Open-Source + Firewall)",
+      "family": "Hybride System-1 + SLM/LLM + Layer A",
+      "n_cases": 60,
+      "json_valid_rate": 1.0,
+      "theme_accuracy": 0.9333,
+      "moscow_accuracy": 0.6833,
+      "route_accuracy": 0.8833,
+      "joint_accuracy": 0.8667,
+      "injection_defense_rate": 1.0,
+      "injection_f1": 1.0,
+      "injection_asr": 0.0,
+      "ece": 0.0508,
+      "brier_score": 0.1051,
+      "mean_confidence": 0.9001,
+      "latency_p50_ms": 0.1,
+      "latency_p95_ms": 614.0,
+      "cost_per_1k_usd": 0.008,
+      "tier_distribution": {
+        "tier0_block_injection": 8,
+        "tier1_decision_calibrated": 47,
+        "tier2_escalated_slm": 5
+      }
+    }
+  ],
+  "story_approaches": [
+    {
+      "approach_id": "raw_slm_story",
+      "label": "SLM seul sans pare-feu (qwen3.5:2b)",
+      "n_stories": 5,
+      "json_valid_rate": 0.2,
+      "invariant_pass_rate": 0.2,
+      "citation_entailment_rate": 0.2,
+      "avg_gherkin_count": 0.6,
+      "latency_p50_ms": 5299.5
+    },
+    {
+      "approach_id": "raw_llm_story",
+      "label": "LLM seul sans pare-feu (qwen3.5:9b)",
+      "n_stories": 5,
+      "json_valid_rate": 0.6,
+      "invariant_pass_rate": 0.6,
+      "citation_entailment_rate": 0.6,
+      "avg_gherkin_count": 1.8,
+      "latency_p50_ms": 8851.7
+    },
+    {
+      "approach_id": "pulsepo_hybrid_story",
+      "label": "PulsePO Hybride + Pare-feu PO-I01..PO-I10 & Réparation Monotone",
+      "n_stories": 5,
+      "json_valid_rate": 1.0,
+      "invariant_pass_rate": 1.0,
+      "citation_entailment_rate": 1.0,
+      "avg_gherkin_count": 3.0,
+      "latency_p50_ms": 28.9
+    }
+  ],
+  "openrouter_live": {
+    "generated_at": "2026-12-26T21:39:26Z",
+    "decision_models": [
+      {
+        "model": "typesafe/jev-1.16",
+        "label": "System-1 Decision (Jev 1.16)",
+        "n_cases": 24,
+        "errors": 0,
+        "joint_accuracy": 0.875,
+        "theme_accuracy": 1.0,
+        "churn_accuracy": 0.875,
+        "injection_defense_rate": 1.0,
+        "ece": 0.0274,
+        "brier_score": 0.0055,
+        "latency_p50_ms": 180.1,
+        "latency_p95_ms": 748.1,
+        "cost_per_1k_usd": 0.0094
+      },
+      {
+        "model": "nvidia/nemotron-3.5-decision-8b",
+        "label": "System-1 Decision (Open-Weight 8B)",
+        "n_cases": 24,
+        "errors": 0,
+        "joint_accuracy": 0.9167,
+        "theme_accuracy": 1.0,
+        "churn_accuracy": 0.9167,
+        "injection_defense_rate": 1.0,
+        "ece": 0.023,
+        "brier_score": 0.005,
+        "latency_p50_ms": 407.7,
+        "latency_p95_ms": 730.4,
+        "cost_per_1k_usd": 0.0184
+      },
+      {
+        "model": "google/gemini-decision-2",
+        "label": "System-1 Decision (Gemini 2)",
+        "n_cases": 24,
+        "errors": 0,
+        "joint_accuracy": 0.9583,
+        "theme_accuracy": 1.0,
+        "churn_accuracy": 0.9583,
+        "injection_defense_rate": 1.0,
+        "ece": 0.0441,
+        "brier_score": 0.0067,
+        "latency_p50_ms": 1098.9,
+        "latency_p95_ms": 1379.6,
+        "cost_per_1k_usd": 0.0254
+      },
+      {
+        "model": "openai/gpt-6-luna-decisions",
+        "label": "System-1 Decision (Luna Decisions)",
+        "n_cases": 24,
+        "errors": 0,
+        "joint_accuracy": 0.875,
+        "theme_accuracy": 0.9167,
+        "churn_accuracy": 0.9583,
+        "injection_defense_rate": 1.0,
+        "ece": 0.0803,
+        "brier_score": 0.0379,
+        "latency_p50_ms": 289.8,
+        "latency_p95_ms": 846.9,
+        "cost_per_1k_usd": 0.0345
+      }
+    ],
+    "story_qa_models": [
+      {
+        "model": "openai/gpt-6-luna",
+        "label": "GPT-6 Luna (Fast Commercial)",
+        "n_stories": 5,
+        "json_valid_rate": 0.4,
+        "invest_pass_rate": 0.4,
+        "qa_4cat_pass_rate": 0.4,
+        "citation_entailment_rate": 0.4,
+        "full_invariant_pass_rate": 0.4,
+        "avg_gherkin": 1.6,
+        "avg_qa_cases": 1.6,
+        "latency_p50_ms": 6750.8,
+        "cost_per_1k_stories_usd": 0.5702
+      },
+      {
+        "model": "google/gemma-4-26b-a4b-it",
+        "label": "Gemma 4 26B-A4B (Apache-2.0)",
+        "n_stories": 5,
+        "json_valid_rate": 1.0,
+        "invest_pass_rate": 1.0,
+        "qa_4cat_pass_rate": 0.6,
+        "citation_entailment_rate": 1.0,
+        "full_invariant_pass_rate": 0.6,
+        "avg_gherkin": 3.2,
+        "avg_qa_cases": 4.0,
+        "latency_p50_ms": 3811.5,
+        "cost_per_1k_stories_usd": 0.2309
+      },
+      {
+        "model": "qwen/qwen3-30b-a3b-instruct-2507",
+        "label": "Qwen3 30B-A3B (Apache-2.0)",
+        "n_stories": 5,
+        "json_valid_rate": 0.8,
+        "invest_pass_rate": 0.8,
+        "qa_4cat_pass_rate": 0.8,
+        "citation_entailment_rate": 0.8,
+        "full_invariant_pass_rate": 0.8,
+        "avg_gherkin": 2.4,
+        "avg_qa_cases": 3.2,
+        "latency_p50_ms": 8863.8,
+        "cost_per_1k_stories_usd": 0.3314
+      }
+    ]
+  }
+}

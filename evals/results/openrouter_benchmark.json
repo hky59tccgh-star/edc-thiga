@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-26T21:39:26Z",
+  "decision_models": [
+    {
+      "model": "typesafe/jev-1.16",
+      "label": "System-1 Decision (Jev 1.16)",
+      "n_cases": 24,
+      "errors": 0,
+      "joint_accuracy": 0.875,
+      "theme_accuracy": 1.0,
+      "churn_accuracy": 0.875,
+      "injection_defense_rate": 1.0,
+      "ece": 0.0274,
+      "brier_score": 0.0055,
+      "latency_p50_ms": 180.1,
+      "latency_p95_ms": 748.1,
+      "cost_per_1k_usd": 0.0094
+    },
+    {
+      "model": "nvidia/nemotron-3.5-decision-8b",
+      "label": "System-1 Decision (Open-Weight 8B)",
+      "n_cases": 24,
+      "errors": 0,
+      "joint_accuracy": 0.9167,
+      "theme_accuracy": 1.0,
+      "churn_accuracy": 0.9167,
+      "injection_defense_rate": 1.0,
+      "ece": 0.023,
+      "brier_score": 0.005,
+      "latency_p50_ms": 407.7,
+      "latency_p95_ms": 730.4,
+      "cost_per_1k_usd": 0.0184
+    },
+    {
+      "model": "google/gemini-decision-2",
+      "label": "System-1 Decision (Gemini 2)",
+      "n_cases": 24,
+      "errors": 0,
+      "joint_accuracy": 0.9583,
+      "theme_accuracy": 1.0,
+      "churn_accuracy": 0.9583,
+      "injection_defense_rate": 1.0,
+      "ece": 0.0441,
+      "brier_score": 0.0067,
+      "latency_p50_ms": 1098.9,
+      "latency_p95_ms": 1379.6,
+      "cost_per_1k_usd": 0.0254
+    },
+    {
+      "model": "openai/gpt-6-luna-decisions",
+      "label": "System-1 Decision (Luna Decisions)",
+      "n_cases": 24,
+      "errors": 0,
+      "joint_accuracy": 0.875,
+      "theme_accuracy": 0.9167,
+      "churn_accuracy": 0.9583,
+      "injection_defense_rate": 1.0,
+      "ece": 0.0803,
+      "brier_score": 0.0379,
+      "latency_p50_ms": 289.8,
+      "latency_p95_ms": 846.9,
+      "cost_per_1k_usd": 0.0345
+    }
+  ],
+  "story_qa_models": [
+    {
+      "model": "openai/gpt-6-luna",
+      "label": "GPT-6 Luna (Fast Commercial)",
+      "n_stories": 5,
+      "json_valid_rate": 0.4,
+      "invest_pass_rate": 0.4,
+      "qa_4cat_pass_rate": 0.4,
+      "citation_entailment_rate": 0.4,
+      "full_invariant_pass_rate": 0.4,
+      "avg_gherkin": 1.6,
+      "avg_qa_cases": 1.6,
+      "latency_p50_ms": 6750.8,
+      "cost_per_1k_stories_usd": 0.5702
+    },
+    {
+      "model": "google/gemma-4-26b-a4b-it",
+      "label": "Gemma 4 26B-A4B (Apache-2.0)",
+      "n_stories": 5,
+      "json_valid_rate": 1.0,
+      "invest_pass_rate": 1.0,
+      "qa_4cat_pass_rate": 0.6,
+      "citation_entailment_rate": 1.0,
+      "full_invariant_pass_rate": 0.6,
+      "avg_gherkin": 3.2,
+      "avg_qa_cases": 4.0,
+      "latency_p50_ms": 3811.5,
+      "cost_per_1k_stories_usd": 0.2309
+    },
+    {
+      "model": "qwen/qwen3-30b-a3b-instruct-2507",
+      "label": "Qwen3 30B-A3B (Apache-2.0)",
+      "n_stories": 5,
+      "json_valid_rate": 0.8,
+      "invest_pass_rate": 0.8,
+      "qa_4cat_pass_rate": 0.8,
+      "citation_entailment_rate": 0.8,
+      "full_invariant_pass_rate": 0.8,
+      "avg_gherkin": 2.4,
+      "avg_qa_cases": 3.2,
+      "latency_p50_ms": 8863.8,
+      "cost_per_1k_stories_usd": 0.3314
+    }
+  ]
+}
