@@ -14,6 +14,8 @@ SKIP_DIRS = {
     ".venv",
     "dist",
     "coverage",
+    ".cloudflare",
+    ".wrangler",
     "__pycache__",
     ".git",
     ".pytest_cache",
