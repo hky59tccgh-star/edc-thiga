@@ -238,6 +238,8 @@ export interface WorkspaceSummary {
 
 export interface WorkspaceData {
   product_name: string;
+  workspace_mode?: 'demo' | 'live';
+  sprint_capacity?: number;
   active_strategy: StrategyPreset;
   summary: WorkspaceSummary;
   feedbacks: FeedbackItem[];

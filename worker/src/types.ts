@@ -238,6 +238,9 @@ export interface MlflowTraceRow {
 }
 
 export interface WorkspaceState {
+  product_name?: string;
+  workspace_mode?: 'demo' | 'live';
+  sprint_capacity?: number;
   active_strategy: StrategyPreset;
   feedbacks: FeedbackItem[];
   features: FeatureItem[];

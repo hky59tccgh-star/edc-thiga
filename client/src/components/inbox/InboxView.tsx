@@ -28,6 +28,7 @@ interface InboxViewProps {
   trends: TrendItem[];
   conflicts: SegmentConflict[];
   highlightedFeedbackId: string | null;
+  initialImportOpen?: boolean;
   onCreateFeedback: (payload: CreateFeedbackRequest) => Promise<CreateFeedbackResponse>;
   onImportedFile: (result: ImportFileResponse) => Promise<void>;
   onReleaseQuarantine: (feedbackId: string) => Promise<void>;
@@ -44,6 +45,7 @@ export function InboxView({
   trends,
   conflicts,
   highlightedFeedbackId,
+  initialImportOpen = false,
   onCreateFeedback,
   onImportedFile,
   onReleaseQuarantine,
@@ -55,7 +57,7 @@ export function InboxView({
   const [segmentFilter, setSegmentFilter] = useState<CustomerSegment | 'all'>('all');
   const [onlyQuarantined, setOnlyQuarantined] = useState(false);
   const [query, setQuery] = useState('');
-  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(initialImportOpen);
 
   const feedbackToFeatureMap = useMemo(() => {
     const map = new Map<string, string>();

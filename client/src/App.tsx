@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { pulsepoApi } from './api/pulsepo';
 import { BacklogView } from './components/backlog/BacklogView';
 import { ErrorPanel, LoadingPanel } from './components/common/EmptyState';
 import { ToastStack } from './components/common/Toast';
 import { CopilotView } from './components/copilot/CopilotView';
+import { HomeLanding } from './components/home/HomeLanding';
 import { InboxView } from './components/inbox/InboxView';
 import { SidebarRail } from './components/layout/SidebarRail';
 import { TabNav } from './components/layout/TabNav';
@@ -13,14 +15,83 @@ import { useI18n } from './i18n/I18nContext';
 import { useWorkspace } from './hooks/useWorkspace';
 import type { WorkspaceTab } from './types/domain';
 
+const MODE_SESSION_KEY = 'pulsepo_entered_mode';
+
+function readInitialEnteredMode(): 'demo' | 'live' | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const val = window.sessionStorage.getItem(MODE_SESSION_KEY);
+    return val === 'demo' || val === 'live' ? val : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const { t } = useI18n();
   const ws = useWorkspace();
+  const [enteredMode, setEnteredMode] = useState<'demo' | 'live' | null>(readInitialEnteredMode);
+  const [busyEntry, setBusyEntry] = useState<'demo' | 'live' | null>(null);
+  const [openImportOnEntry, setOpenImportOnEntry] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('inbox');
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedFeatureId, setSelectedFeatureId] = useState<string | null>(null);
   const [highlightedFeedbackId, setHighlightedFeedbackId] = useState<string | null>(null);
+
+  function persistEnteredMode(mode: 'demo' | 'live' | null) {
+    setEnteredMode(mode);
+    try {
+      if (mode) window.sessionStorage.setItem(MODE_SESSION_KEY, mode);
+      else window.sessionStorage.removeItem(MODE_SESSION_KEY);
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }
+
+  async function handleEnterDemo() {
+    setBusyEntry('demo');
+    try {
+      if (ws.workspace?.workspace_mode === 'live' || (ws.workspace?.feedbacks.length ?? 0) === 0) {
+        await pulsepoApi.resetDemo();
+        ws.reload();
+      }
+      setOpenImportOnEntry(false);
+      setActiveTab('inbox');
+      persistEnteredMode('demo');
+    } catch (err) {
+      ws.pushToast('danger', t('Impossible de charger la démo', 'Unable to load demo'), err instanceof Error ? err.message : undefined);
+    } finally {
+      setBusyEntry(null);
+    }
+  }
+
+  async function handleEnterLive(productName: string, sprintCapacity: number, openImport: boolean) {
+    setBusyEntry('live');
+    try {
+      await pulsepoApi.startBlankWorkspace({
+        product_name: productName,
+        sprint_capacity: sprintCapacity,
+      });
+      ws.reload();
+      setOpenImportOnEntry(openImport);
+      setSelectedFeatureId(null);
+      setActiveTab('inbox');
+      persistEnteredMode('live');
+      ws.pushToast(
+        'success',
+        t(`Espace « ${productName} » prêt`, `Workspace "${productName}" ready`),
+        t(
+          'Ajoutez vos premiers retours clients ou importez un fichier CSV/JSON.',
+          'Add your first customer feedback or import a CSV/JSON file.',
+        ),
+      );
+    } catch (err) {
+      ws.pushToast('danger', t('Création impossible', 'Setup failed'), err instanceof Error ? err.message : undefined);
+    } finally {
+      setBusyEntry(null);
+    }
+  }
 
   function jumpToFeedback(feedbackId: string) {
     setActiveTab('inbox');
@@ -52,7 +123,21 @@ export default function App() {
     );
   }
 
+  if (!enteredMode) {
+    return (
+      <>
+        <HomeLanding
+          busyMode={busyEntry}
+          onEnterDemo={handleEnterDemo}
+          onEnterLive={handleEnterLive}
+        />
+        <ToastStack toasts={ws.toasts} onDismiss={ws.dismissToast} />
+      </>
+    );
+  }
+
   const data = ws.workspace;
+  const workspaceMode = data?.workspace_mode ?? enteredMode;
   const counts = {
     feedbacks: data?.feedbacks.length ?? 0,
     features: data?.features.length ?? 0,
@@ -64,11 +149,15 @@ export default function App() {
     <div className="flex min-h-screen bg-[#FFFCF9] text-[#1A1A1A]">
       <SidebarRail
         productName={data?.product_name ?? 'Kairo PM'}
+        workspaceMode={workspaceMode}
         activeTab={activeTab}
         collapsed={railCollapsed}
         mobileOpen={mobileNavOpen}
+        isResetting={ws.isResetting}
         counts={counts}
         onSelectTab={setActiveTab}
+        onReturnHome={() => persistEnteredMode(null)}
+        onResetDemo={() => void ws.handleResetDemo()}
         onToggleCollapse={() => setRailCollapsed((prev) => !prev)}
         onCloseMobile={() => setMobileNavOpen(false)}
       />
@@ -105,11 +194,13 @@ export default function App() {
             <>
               {activeTab === 'inbox' && (
                 <InboxView
+                  key={`${workspaceMode}-${openImportOnEntry}`}
                   feedbacks={data.feedbacks}
                   features={data.features}
                   trends={data.trends}
                   conflicts={data.conflicts}
                   highlightedFeedbackId={highlightedFeedbackId}
+                  initialImportOpen={openImportOnEntry}
                   onCreateFeedback={ws.handleCreateFeedback}
                   onImportedFile={ws.handleImportedFile}
                   onReleaseQuarantine={ws.handleReleaseQuarantine}
@@ -131,7 +222,7 @@ export default function App() {
                   explanationSummary={ws.priorityExplanation}
                   recommendedSprintIds={ws.recommendedSprintIds}
                   recommendedSprintPoints={ws.recommendedSprintPoints}
-                  sprintCapacity={ws.sprintCapacity}
+                  sprintCapacity={ws.sprintCapacity ?? data.sprint_capacity ?? 24}
                   onSelectFeature={setSelectedFeatureId}
                   onSelectPreset={ws.handleSelectPreset}
                   onSelectFramework={ws.handleSelectFramework}

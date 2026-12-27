@@ -91,6 +91,8 @@ function normalizeWorkspace(raw: RawWorkspaceResponse): WorkspaceData {
 
   return {
     product_name: raw.product_name || 'Kairo PM',
+    workspace_mode: bag.workspace_mode === 'live' ? 'live' : 'demo',
+    sprint_capacity: asNumber(bag.sprint_capacity, 24),
     active_strategy: raw.active_strategy ?? 'balanced',
     summary: {
       total_feedbacks: asNumber(bag.total_feedbacks, feedbacks.length),
@@ -201,6 +203,16 @@ export const pulsepoApi = {
   resetDemo(): Promise<ResetDemoResponse> {
     return requestJson<ResetDemoResponse>('/api/reset-demo', {
       method: 'POST',
+    });
+  },
+
+  startBlankWorkspace(body: {
+    product_name: string;
+    sprint_capacity?: number;
+  }): Promise<{ status: string; product_name: string; workspace_mode: 'live'; sprint_capacity: number }> {
+    return requestJson('/api/workspace/start-blank', {
+      method: 'POST',
+      body: JSON.stringify(body),
     });
   },
 

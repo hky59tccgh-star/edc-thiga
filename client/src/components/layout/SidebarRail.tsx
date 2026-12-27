@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Bot,
   FileCode2,
   Inbox,
@@ -6,6 +7,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plug,
+  RotateCcw,
   X,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
@@ -14,11 +16,15 @@ import type { WorkspaceTab } from '../../types/domain';
 
 interface SidebarRailProps {
   productName: string;
+  workspaceMode: 'demo' | 'live';
   activeTab: WorkspaceTab;
   collapsed: boolean;
   mobileOpen: boolean;
+  isResetting: boolean;
   counts: { feedbacks: number; features: number; stories: number; pendingProposals: number };
   onSelectTab: (tab: WorkspaceTab) => void;
+  onReturnHome: () => void;
+  onResetDemo: () => void;
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
 }
@@ -32,11 +38,15 @@ const PRIMARY_STAGES: Array<{ id: WorkspaceTab; icon: typeof Inbox }> = [
 
 export function SidebarRail({
   productName,
+  workspaceMode,
   activeTab,
   collapsed,
   mobileOpen,
+  isResetting,
   counts,
   onSelectTab,
+  onReturnHome,
+  onResetDemo,
   onToggleCollapse,
   onCloseMobile,
 }: SidebarRailProps) {
@@ -56,7 +66,12 @@ export function SidebarRail({
       <div className="flex h-full flex-col border-r border-[#E8E1DA] bg-white">
         <div className={`border-b-2 border-[#C50041] bg-[#5E0028] text-[#FFFCF9] ${isCompact ? 'px-2 py-3' : 'px-3.5 py-3.5'}`}>
           <div className={`flex items-center ${isCompact ? 'justify-center' : 'justify-between gap-2'}`}>
-            <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onReturnHome}
+              title={t('Retour à l’accueil / changer de mode', 'Back to home / switch mode')}
+              className="flex min-w-0 items-center gap-2.5 text-left transition hover:opacity-90"
+            >
               <div className="thiga-wordmark flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-[#C50041] text-[13px] text-[#FFFCF9] shadow-xs">
                 T
               </div>
@@ -67,12 +82,15 @@ export function SidebarRail({
                     <span className="text-[#E381A2]">·</span>
                     <span className="font-display truncate font-semibold text-[#FFFCF9]">PulsePO</span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] font-medium text-white/75">
-                    {productName || 'Kairo PM'} · {t('Espace Produit', 'Product Workspace')}
+                  <p className="mt-0.5 truncate text-[11px] font-medium text-white/80">
+                    {productName || 'Kairo PM'} ·{' '}
+                    <span className="text-[#FDE5ED]">
+                      {workspaceMode === 'demo' ? t('Démo', 'Demo') : t('Espace actif', 'Live')}
+                    </span>
                   </p>
                 </div>
               )}
-            </div>
+            </button>
             {isMobile ? (
               <button
                 type="button"
@@ -181,7 +199,7 @@ export function SidebarRail({
             </ul>
           </div>
 
-          <div className="border-t border-[#E8E1DA] pt-3">
+          <div className="space-y-1 border-t border-[#E8E1DA] pt-3">
             <button
               type="button"
               onClick={() => handleSelect('integrations')}
@@ -206,6 +224,44 @@ export function SidebarRail({
                 </div>
               )}
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMobile();
+                onReturnHome();
+              }}
+              title={t('Changer de mode (Démo / Mon espace)', 'Switch mode (Demo / My workspace)')}
+              className={`group flex w-full items-center rounded-lg border border-transparent text-[#615C6B] transition hover:border-[#E8E1DA] hover:bg-[#FFFCF9] hover:text-[#1A1A1A] ${
+                isCompact ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-2 text-left'
+              }`}
+            >
+              <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#737373] group-hover:text-[#C50041]" />
+              {!isCompact && (
+                <span className="truncate text-[12px] font-medium">
+                  {t('Changer de mode', 'Switch mode')}
+                </span>
+              )}
+            </button>
+
+            {workspaceMode === 'demo' && (
+              <button
+                type="button"
+                disabled={isResetting}
+                onClick={onResetDemo}
+                title={t('Réinitialiser le bac à sable démo', 'Reset demo sandbox')}
+                className={`group flex w-full items-center rounded-lg border border-transparent text-[#737373] transition hover:border-[#E8E1DA] hover:bg-[#FFFCF9] hover:text-[#5E0028] disabled:opacity-50 ${
+                  isCompact ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-1.5 text-left'
+                }`}
+              >
+                <RotateCcw className={`h-3.5 w-3.5 shrink-0 ${isResetting ? 'animate-spin' : ''}`} />
+                {!isCompact && (
+                  <span className="truncate text-[11px] font-medium">
+                    {t('Réinitialiser la démo', 'Reset demo')}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
         </nav>
       </div>

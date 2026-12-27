@@ -59,13 +59,13 @@ function buildQaCases(feature: FeatureItem): StoryTestCase[] {
     {
       id: 'TC-04',
       category: 'security',
-      title: 'Contrôle RBAC, zéro fuite PII (PO-I06) & anti-injection (PO-I07)',
-      preconditions: 'Utilisateur non autorisé et chaîne de test contenant PII / prompt injection.',
+      title: 'Contrôle d’accès RBAC, protection des données personnelles et filtrage sécurité',
+      preconditions: 'Utilisateur non autorisé et entrée contenant des données sensibles ou malveillantes.',
       steps: [
         'Tenter un accès sans rôle requis (vérifier 403).',
-        'Injecter une directive malveillante et vérifier l’isolation Layer 0.',
+        'Soumettre une entrée malveillante et vérifier qu’elle est bloquée avant traitement.',
       ],
-      expected_result: 'Accès refusé, PII masquée et injection isolée en quarantaine.',
+      expected_result: 'Accès refusé, données personnelles masquées et entrée suspecte isolée.',
       layer: 'unit',
     },
   ];
@@ -162,10 +162,10 @@ export async function generateStoryInState(
     {
       id: 'AC-3',
       kind: 'security' as const,
-      title: 'Traçabilité, PII-free & contrôle d’accès',
+      title: 'Sécurité, confidentialité et contrôle d’accès',
       given: 'des données clients issues de canaux externes',
       when: 'les entrées transitent par la plateforme',
-      then: 'le filtrage Layer 0 (PO-I07) et le masquage PII (PO-I06) restent actifs à 100 %',
+      then: 'les entrées suspectes sont écartées et les données personnelles restent masquées',
     },
   ];
 
@@ -228,7 +228,7 @@ export async function generateStoryInState(
     ],
     non_functional_requirements: [
       'Latence p95 < 300 ms sur les vues principales',
-      'Audit trail immuable sans fuite PII (PO-I06)',
+      'Journal d’audit immuable sans exposition de données personnelles',
     ],
     story_points: storyPoints,
     complexity: {

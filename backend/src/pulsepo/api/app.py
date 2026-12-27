@@ -35,6 +35,7 @@ from pulsepo.services.mlflow_telemetry import MLflowTelemetryCollector
 from pulsepo.services.prioritization import PrioritizationService
 from pulsepo.services.router import RouterCopilotService
 from pulsepo.services.story_generator import StoryGeneratorService
+from pulsepo.services.workspace_modes import get_workspace_meta, mark_demo_workspace
 from pulsepo.storage.repository import REPO_ROOT, PulsePORepository
 
 BENCHMARK_REPORT_PATH = REPO_ROOT / "evals" / "results" / "benchmark_report.json"
@@ -71,8 +72,11 @@ def _build_services(
 def _seed_and_rank(svc: ServiceContainer, force_reset: bool = False) -> None:
     if force_reset:
         svc.repo.reset_demo(svc.decision_client)
+        mark_demo_workspace(svc.repo)
     else:
-        svc.repo.ensure_seeded(svc.decision_client)
+        meta = get_workspace_meta(svc.repo)
+        if meta["workspace_mode"] != "live":
+            svc.repo.ensure_seeded(svc.decision_client)
 
     features = svc.repo.list_features()
     if features and all(f.rank == 0 for f in features):
@@ -82,6 +86,7 @@ def _seed_and_rank(svc: ServiceContainer, force_reset: bool = False) -> None:
 
 
 def _build_workspace_response(svc: ServiceContainer) -> WorkspaceResponse:
+    meta = get_workspace_meta(svc.repo)
     feedbacks = svc.repo.list_feedbacks(include_quarantined=True)
     valid = [f for f in feedbacks if not f.quarantined]
     quarantined = [f for f in feedbacks if f.quarantined]
@@ -102,9 +107,11 @@ def _build_workspace_response(svc: ServiceContainer) -> WorkspaceResponse:
         "verified_stories_count": len(stories),
         "active_memory_count": len(constraints),
         "pending_proposals_count": sum(1 for p in proposals if p.status == "pending"),
+        "workspace_mode": meta["workspace_mode"],
+        "sprint_capacity": meta["sprint_capacity"],
     }
     return WorkspaceResponse(
-        product_name=PRODUCT_NAME,
+        product_name=str(meta["product_name"] or PRODUCT_NAME),
         active_strategy=svc.repo.get_active_strategy(),
         kpis=kpis,
         feedbacks=feedbacks,

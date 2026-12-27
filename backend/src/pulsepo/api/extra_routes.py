@@ -12,6 +12,7 @@ from pulsepo.api.routes import ServiceContainer
 from pulsepo.constants.policy import MAX_IMPORT_BYTES
 from pulsepo.services.file_import import export_backlog_csv, import_feedback_file
 from pulsepo.services.harness_feedback import get_harness_summary, record_harness_feedback
+from pulsepo.services.workspace_modes import start_blank_workspace
 from pulsepo.storage.repository import REPO_ROOT
 
 extra_router = APIRouter(prefix="/api", tags=["extensions"])
@@ -29,6 +30,31 @@ async def _read_json_object(request: Request) -> dict[str, Any]:
     if not isinstance(body, dict):
         raise HTTPException(status_code=400, detail="Payload JSON objet requis.")
     return body
+
+
+@extra_router.post("/workspace/start-blank", tags=["workspace"])
+async def post_start_blank_workspace(request: Request) -> dict[str, Any]:
+    body = await _read_json_object(request)
+    product_name = str(body.get("product_name", "Mon Produit")).strip() or "Mon Produit"
+    raw_cap = body.get("sprint_capacity", 24)
+    try:
+        sprint_capacity = int(raw_cap)
+    except (TypeError, ValueError):
+        sprint_capacity = 24
+    svc = _get_services(request)
+    meta = start_blank_workspace(svc, product_name=product_name, sprint_capacity=sprint_capacity)
+    svc.mlflow.log_interaction(
+        interaction_type="workspace_start_live",
+        input_text=f"product={meta['product_name']} sprint_capacity={meta['sprint_capacity']}",
+        output_summary="mode=live blank workspace initialized",
+        model_used="pulsepo-workspace",
+        route_tier="tier0_det",
+        latency_ms=1.0,
+        estimated_cost_usd=0.0,
+        confidence=1.0,
+        invariants_passed=True,
+    )
+    return {"status": "ok", **meta}
 
 
 @extra_router.post("/connectors/import-file", tags=["connectors"])

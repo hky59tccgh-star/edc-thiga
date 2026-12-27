@@ -9,6 +9,7 @@ import {
   sanitizePii,
 } from './engine';
 import {
+  buildBlankWorkspaceState,
   buildHarnessSummary,
   buildMlflowStatus,
   buildWorkspacePayload,
@@ -125,6 +126,19 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
           return jsonRes({ detail: 'Corps JSON malformé.' }, 400);
         }
       }
+    }
+
+    if (method === 'POST' && path === '/api/workspace/start-blank') {
+      const pname = String(body.product_name ?? 'Mon Produit');
+      const cap = typeof body.sprint_capacity === 'number' ? body.sprint_capacity : Number(body.sprint_capacity ?? 24);
+      const blank = buildBlankWorkspaceState(pname, Number.isFinite(cap) ? cap : 24);
+      await this.saveState(blank);
+      return jsonRes({
+        status: 'ok',
+        product_name: blank.product_name,
+        workspace_mode: blank.workspace_mode,
+        sprint_capacity: blank.sprint_capacity,
+      });
     }
 
     if (method === 'POST' && path === '/api/feedbacks') {

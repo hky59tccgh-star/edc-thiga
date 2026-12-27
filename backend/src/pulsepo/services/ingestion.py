@@ -21,6 +21,7 @@ from pulsepo.domain.models import (
 )
 from pulsepo.providers.decision_client import DecisionClient
 from pulsepo.services.invariants import build_report
+from pulsepo.services.workspace_modes import ensure_feature_for_feedback
 from pulsepo.storage.repository import PulsePORepository
 
 # Domain tension templates used when both Enterprise and SMB feedbacks coexist on a theme
@@ -107,8 +108,8 @@ class IngestionService:
             f"Layer 0 scan injection : score={ev.injection_score:.2f} -> {'QUARANTAINE' if ev.is_injection else 'SAIN'}",
         ]
 
-        # Attach legitimate feedback to matching feature candidate (NEVER quarantined ones!)
-        if not fb.quarantined and fb.theme in THEME_CATALOG:
+        # Attach legitimate feedback to matching feature candidate (or synthesize one in live mode!)
+        if not fb.quarantined:
             features = self.repo.list_features()
             matching = [
                 f for f in features
@@ -122,6 +123,10 @@ class IngestionService:
                         target.arr_at_risk_eur += fb.arr_eur
                     self.repo.upsert_feature(target)
                     steps.append(f"Rattaché automatiquement à {target.id} ({target.theme})")
+            else:
+                created_feat = ensure_feature_for_feedback(self.repo, fb)
+                if created_feat is not None:
+                    steps.append(f"Sujet candidat créé automatiquement : {created_feat.id} ({created_feat.theme})")
         elif fb.quarantined:
             steps.append("PO-I07 appliqué : feedback isolé en quarantaine, exclu du scoring et des User Stories.")
 

@@ -129,6 +129,9 @@ export function buildSeededWorkspaceState(): WorkspaceState {
   }));
 
   const state: WorkspaceState = {
+    product_name: 'Kairo PM',
+    workspace_mode: 'demo',
+    sprint_capacity: 24,
     active_strategy: 'balanced',
     feedbacks,
     features,
