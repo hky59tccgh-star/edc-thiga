@@ -79,13 +79,46 @@ def create_feedback(payload: FeedbackCreateRequest, request: Request) -> Feedbac
 @router.post("/feedbacks/analyze", response_model=AnalyzeResponse)
 def analyze_feedbacks(request: Request, mode: InferenceMode = "hybrid") -> AnalyzeResponse:
     svc = _get_services(request)
-    return svc.ingestion.analyze(mode=mode)
+    res = svc.ingestion.analyze(mode=mode)
+    svc.mlflow.log_interaction(
+        interaction_type="feedback_analysis",
+        input_text=f"analyze_feedbacks mode={mode}",
+        output_summary=(
+            f"trends={len(res.trends)} conflicts={len(res.conflicts)} "
+            f"quarantined={res.quarantined_count} at_risk_arr_eur={res.at_risk_arr_eur}"
+        ),
+        model_used=res.trace.model_used,
+        route_tier=res.trace.route_tier,
+        latency_ms=res.trace.latency_ms,
+        estimated_cost_usd=res.trace.estimated_cost_usd,
+        confidence=1.0,
+        invariants_passed=True,
+        metadata={"trends": len(res.trends), "conflicts": len(res.conflicts)},
+    )
+    return res
 
 
 @router.post("/features/prioritize", response_model=PrioritizeResponse)
 def prioritize_features(payload: PrioritizeRequest, request: Request) -> PrioritizeResponse:
     svc = _get_services(request)
-    return svc.prioritization.prioritize(payload)
+    res = svc.prioritization.prioritize(payload)
+    top3 = ", ".join(f"{f.id}[{f.moscow}:{f.composite_score}]" for f in res.features[:3])
+    svc.mlflow.log_interaction(
+        interaction_type="backlog_prioritization",
+        input_text=f"strategy={payload.strategy} sprint_capacity={payload.sprint_capacity} mode={payload.mode}",
+        output_summary=(
+            f"strategy={res.strategy} sprint={res.recommended_sprint_points}/{res.sprint_capacity}pts "
+            f"recommended={','.join(res.recommended_sprint_ids)} | top3={top3}"
+        ),
+        model_used=res.trace.model_used,
+        route_tier=res.trace.route_tier,
+        latency_ms=res.trace.latency_ms,
+        estimated_cost_usd=res.trace.estimated_cost_usd,
+        confidence=1.0,
+        invariants_passed=res.invariant_report.passed,
+        metadata={"strategy": payload.strategy, "sprint_points": res.recommended_sprint_points},
+    )
+    return res
 
 
 @router.post("/stories/generate", response_model=StoryGenerateResponse)

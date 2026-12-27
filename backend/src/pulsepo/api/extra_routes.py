@@ -48,7 +48,22 @@ async def post_import_file(request: Request) -> dict[str, Any]:
     source_hint = str(body.get("source_hint", "auto")).strip() or "auto"
     svc = _get_services(request)
     try:
-        return import_feedback_file(svc, fmt, content, source_hint=source_hint)  # type: ignore[arg-type]
+        res = import_feedback_file(svc, fmt, content, source_hint=source_hint)  # type: ignore[arg-type]
+        svc.mlflow.log_interaction(
+            interaction_type="bulk_import_file",
+            input_text=f"format={fmt} source_hint={source_hint} bytes={len(content.encode('utf-8'))}",
+            output_summary=(
+                f"imported={res.get('imported_count')} valid={res.get('valid_count')} "
+                f"quarantined={res.get('quarantined_count')} arr={res.get('reconciled_arr_eur')}"
+            ),
+            model_used="pulsepo-layer0-importer",
+            route_tier="tier0_det",
+            latency_ms=2.0,
+            estimated_cost_usd=0.0,
+            confidence=1.0,
+            invariants_passed=True,
+        )
+        return res
     except (ValueError, TypeError, json.JSONDecodeError) as exc:
         raise HTTPException(status_code=400, detail=f"Import impossible : {exc}") from exc
 

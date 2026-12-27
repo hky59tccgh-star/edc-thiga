@@ -220,6 +220,22 @@ def create_app(
         svc: ServiceContainer = request.app.state.services
         mcp = PulsePOMCPServer(services=svc)
         response = mcp.handle_request(payload)
+        method_name = str(payload.get("method", ""))
+        if method_name == "tools/call":
+            params = payload.get("params") or {}
+            tool_name = str(params.get("name", "unknown"))
+            is_err = bool((response or {}).get("result", {}).get("isError", False))
+            svc.mlflow.log_interaction(
+                interaction_type="mcp_tool_call",
+                input_text=f"mcp:{tool_name} args={json.dumps(params.get('arguments') or {}, ensure_ascii=False)}",
+                output_summary=json.dumps((response or {}).get("result", {}), ensure_ascii=False)[:1000],
+                model_used="pulsepo-mcp-server",
+                route_tier="tier0_det",
+                latency_ms=5.0,
+                estimated_cost_usd=0.0,
+                confidence=1.0,
+                invariants_passed=not is_err,
+            )
         return response or {"jsonrpc": "2.0", "id": payload.get("id"), "result": {"ok": True}}
 
     @application.get("/api/connectors", tags=["connectors"])
@@ -234,7 +250,20 @@ def create_app(
             return {"error": f"Connecteur entrant inconnu : {source}"}
         payload = body.get("payload") if isinstance(body.get("payload"), dict) else body
         svc: ServiceContainer = request.app.state.services
-        return ingest_connector_webhook(svc, source, payload)  # type: ignore[arg-type]
+        res = ingest_connector_webhook(svc, source, payload)  # type: ignore[arg-type]
+        fb_dict = res.get("feedback") if isinstance(res.get("feedback"), dict) else {}
+        svc.mlflow.log_interaction(
+            interaction_type="connector_webhook",
+            input_text=f"source={source} text={fb_dict.get('text', '')}",
+            output_summary=f"id={fb_dict.get('id')} theme={fb_dict.get('theme')} quarantined={res.get('quarantined')}",
+            model_used="pulsepo-connector-inbound",
+            route_tier=str(fb_dict.get("route_tier", "tier1_decision_slm")),
+            latency_ms=float((res.get("trace") or {}).get("latency_ms", 1.5)),
+            estimated_cost_usd=0.0,
+            confidence=float(fb_dict.get("decision_confidence", 0.0)),
+            invariants_passed=True,
+        )
+        return res
 
     @application.post("/api/connectors/export", tags=["connectors"])
     async def post_connector_export(request: Request) -> dict[str, object]:
@@ -245,7 +274,19 @@ def create_app(
         feature_id = body.get("feature_id")
         confirm_human = bool(body.get("confirm_human", False))
         svc: ServiceContainer = request.app.state.services
-        return export_to_po_tool(svc, target, feature_id=feature_id, confirm_human=confirm_human)  # type: ignore[arg-type]
+        res = export_to_po_tool(svc, target, feature_id=feature_id, confirm_human=confirm_human)  # type: ignore[arg-type]
+        svc.mlflow.log_interaction(
+            interaction_type="connector_export_draft",
+            input_text=f"target={target} feature_id={feature_id} confirm_human={confirm_human}",
+            output_summary=f"mode={res.get('mode')} guardrail={res.get('guardrail_note')}",
+            model_used="pulsepo-connector-outbound",
+            route_tier="tier0_det",
+            latency_ms=2.0,
+            estimated_cost_usd=0.0,
+            confidence=1.0,
+            invariants_passed=True,
+        )
+        return res
 
     return application
 

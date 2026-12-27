@@ -121,7 +121,10 @@ class MLflowTelemetryCollector:
                         "experiment_id": exp_id,
                         "run_name": run_name[:120],
                         "start_time": now_ms,
-                        "tags": [{"key": k, "value": str(v)[:250]} for k, v in tags.items()],
+                        "tags": [
+                            {"key": k, "value": str(v)[:4500] if k == "mlflow.note.content" else str(v)[:250]}
+                            for k, v in tags.items()
+                        ],
                     },
                 )
                 if r_run.status_code != 200:
@@ -174,8 +177,23 @@ class MLflowTelemetryCollector:
             "interaction_type": interaction_type,
             "model_used": model_used,
             "route_tier": route_tier,
+            "input_preview": safe_input[:240],
+            "output_preview": safe_output[:240],
         }
-        tags = {"app": "pulsepo", "tenant": "thiga-kairo-pm", "pii_redacted": "true"}
+        note_md = (
+            f"### PulsePO · `{interaction_type}` (PO-I06 PII-Free)\n\n"
+            f"- **Modèle :** `{model_used}` (`{route_tier}`)\n"
+            f"- **Latence :** `{metrics['latency_ms']} ms` · **Confiance :** `{metrics['confidence']}`\n\n"
+            f"#### Entrée\n```\n{safe_input[:900]}\n```\n\n"
+            f"#### Sortie générée\n{safe_output[:1600]}"
+        )
+        tags = {
+            "app": "pulsepo",
+            "tenant": "thiga-kairo-pm",
+            "pii_redacted": "true",
+            "interaction_type": interaction_type,
+            "mlflow.note.content": note_md,
+        }
         mlflow_run_id = self._push_to_mlflow_rest(f"live-{interaction_type}", metrics, params, tags)
 
         record: dict[str, Any] = {
@@ -217,13 +235,26 @@ class MLflowTelemetryCollector:
             "rejected": _redact_pii(rejected_ai)[:2000],
             "pii_redacted": True,
         }
-        self._append_jsonl(self.finetune_path, pair)
-        self._push_to_mlflow_rest(
+        dpo_note = (
+            f"### Paire Fine-Tuning DPO (`{target_type}:{target_id}` · PO-I06 PII-Free)\n\n"
+            f"- **Provenance :** `{provenance}`\n"
+            f"- **Raison :** `{pair['reason_tag'] or 'n/a'}`\n\n"
+            f"#### Rejeté (Draft IA)\n```\n{pair['rejected'][:900]}\n```\n\n"
+            f"#### Choisi (Version validée PO)\n```\n{pair['chosen'][:900]}\n```"
+        )
+        mlflow_run_id = self._push_to_mlflow_rest(
             f"hitl-dpo-{target_type}",
             {"dpo_pair_logged": 1.0},
             {"target_type": target_type, "target_id": target_id, "provenance": provenance},
-            {"app": "pulsepo", "purpose": "thiga_finetuning", "pii_redacted": "true"},
+            {
+                "app": "pulsepo",
+                "purpose": "thiga_finetuning",
+                "pii_redacted": "true",
+                "mlflow.note.content": dpo_note,
+            },
         )
+        pair["mlflow_run_id"] = mlflow_run_id
+        self._append_jsonl(self.finetune_path, pair)
         return pair
 
     def log_evaluation_run(self, benchmark_name: str, model_id: str, metrics: dict[str, float]) -> dict[str, Any]:

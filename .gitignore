@@ -25,5 +25,6 @@ data/*.db-shm
 *.db-shm
 _bench_tmp.db*
 data/mlflow_traces/
+data/mlflow_artifacts/
 .DS_Store
 *.log
