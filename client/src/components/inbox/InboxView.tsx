@@ -29,6 +29,7 @@ interface InboxViewProps {
   conflicts: SegmentConflict[];
   highlightedFeedbackId: string | null;
   initialImportOpen?: boolean;
+  onConsumeInitialImport?: () => void;
   onCreateFeedback: (payload: CreateFeedbackRequest) => Promise<CreateFeedbackResponse>;
   onImportedFile: (result: ImportFileResponse) => Promise<void>;
   onReleaseQuarantine: (feedbackId: string) => Promise<void>;
@@ -46,6 +47,7 @@ export function InboxView({
   conflicts,
   highlightedFeedbackId,
   initialImportOpen = false,
+  onConsumeInitialImport,
   onCreateFeedback,
   onImportedFile,
   onReleaseQuarantine,
@@ -260,7 +262,10 @@ export function InboxView({
 
       <CsvImportModal
         open={importModalOpen}
-        onClose={() => setImportModalOpen(false)}
+        onClose={() => {
+          setImportModalOpen(false);
+          onConsumeInitialImport?.();
+        }}
         onImported={onImportedFile}
       />
     </div>

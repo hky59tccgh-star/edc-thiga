@@ -5,7 +5,6 @@ import {
   HIGH_CHURN_ARR_THRESHOLD,
   INJECTION_PATTERNS,
   INJECTION_RISK_THRESHOLD,
-  MAX_IMPORT_ROWS,
   MEMORY_TIER_PRECEDENCE,
   NEGATIVE_SENTIMENT_CUES,
   PII_PATTERNS,
@@ -435,28 +434,4 @@ export function exportBacklogCsvFromState(state: WorkspaceState): string {
     ].join(','),
   );
   return [header, ...rows].join('\n');
-}
-
-export function parseImportRows(format: 'csv' | 'json', content: string): Array<Record<string, unknown>> {
-  if (format === 'json') {
-    const parsed = JSON.parse(content);
-    const arr = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.items) ? parsed.items : [parsed];
-    if (arr.length > MAX_IMPORT_ROWS) {
-      throw new Error(`Limite de ${MAX_IMPORT_ROWS} lignes dépassée.`);
-    }
-    return arr as Array<Record<string, unknown>>;
-  }
-  const lines = content.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (lines.length < 2) return [];
-  const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, '').toLowerCase());
-  const rows: Array<Record<string, unknown>> = [];
-  for (const line of lines.slice(1, MAX_IMPORT_ROWS + 1)) {
-    const cols = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
-    const rec: Record<string, unknown> = {};
-    headers.forEach((h, idx) => {
-      rec[h] = cols[idx] ?? '';
-    });
-    rows.push(rec);
-  }
-  return rows;
 }

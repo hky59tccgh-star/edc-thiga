@@ -201,6 +201,7 @@ export default function App() {
                   conflicts={data.conflicts}
                   highlightedFeedbackId={highlightedFeedbackId}
                   initialImportOpen={openImportOnEntry}
+                  onConsumeInitialImport={() => setOpenImportOnEntry(false)}
                   onCreateFeedback={ws.handleCreateFeedback}
                   onImportedFile={ws.handleImportedFile}
                   onReleaseQuarantine={ws.handleReleaseQuarantine}

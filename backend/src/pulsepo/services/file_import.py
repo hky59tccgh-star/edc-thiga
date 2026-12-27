@@ -15,6 +15,7 @@ from pulsepo.domain.models import (
     FeedbackCreateRequest,
     PrioritizeRequest,
 )
+from pulsepo.services.workspace_modes import get_workspace_meta
 
 if TYPE_CHECKING:
     from pulsepo.api.routes import ServiceContainer
@@ -187,8 +188,13 @@ def import_feedback_file(
             )
 
     if valid_count > 0:
+        meta = get_workspace_meta(svc.repo)
         svc.prioritization.prioritize(
-            PrioritizeRequest(strategy=svc.repo.get_active_strategy(), mode="offline")
+            PrioritizeRequest(
+                strategy=svc.repo.get_active_strategy(),
+                sprint_capacity=int(meta["sprint_capacity"]),
+                mode="offline",
+            )
         )
 
     features = svc.repo.list_features()

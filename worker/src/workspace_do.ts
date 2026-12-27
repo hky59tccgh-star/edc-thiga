@@ -4,10 +4,10 @@ import {
   buildInvariantReport,
   computeTrendsAndConflicts,
   exportBacklogCsvFromState,
-  parseImportRows,
   prioritizeFeaturesInState,
   sanitizePii,
 } from './engine';
+import { parseAndNormalizeImport } from './import_parser';
 import {
   buildBlankWorkspaceState,
   buildHarnessSummary,
@@ -327,20 +327,20 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
         return jsonRes({ detail: 'Fichier trop volumineux (limite 2 Mo).' }, 413);
       }
       try {
-        const rows = parseImportRows(fmt, content);
+        const bundle = parseAndNormalizeImport(fmt, content, String(body.source_hint ?? 'auto'));
         const ids: string[] = [];
         const matched = new Set<string>();
         let quarantined = 0;
         let arrSum = 0;
-        for (const r of rows) {
-          const text = String(r.text ?? r.description ?? r.summary ?? r.body ?? '').trim();
-          if (!text) continue;
+        for (const r of bundle.rows) {
           const { fb, affectedFeatureId } = ingestFeedbackIntoState(state, {
-            company: r.company ?? r.organization ?? r.account ?? 'Import Client',
-            segment: r.segment ?? 'mid_market',
-            arr_eur: Number(r.arr_eur ?? r.arr ?? 20000) || 20000,
-            channel: r.channel ?? 'support_ticket',
-            text,
+            company: r.company,
+            author_role: r.author_role,
+            segment: r.segment,
+            arr_eur: r.arr_eur,
+            channel: r.channel,
+            language: r.language,
+            text: r.text,
           });
           ids.push(fb.id);
           if (fb.quarantined) quarantined += 1;
@@ -354,7 +354,7 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
           valid_count: ids.length - quarantined,
           matched_feature_ids: [...matched],
           reconciled_arr_eur: arrSum,
-          source_detected: String(body.source_hint ?? 'auto'),
+          source_detected: bundle.source_detected,
           feedback_ids: ids,
         });
       } catch (err) {
