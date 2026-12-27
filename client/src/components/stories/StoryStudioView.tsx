@@ -95,7 +95,7 @@ export function StoryStudioView({
         <div className="min-w-[260px] flex-1 space-y-1">
           <label
             htmlFor="story-feature-select"
-            className="block text-[11px] font-semibold uppercase tracking-wide text-[#52525B]"
+            className="block text-[11px] font-semibold uppercase tracking-wide text-[#615C6B]"
           >
             {t('Feature priorisée à formaliser', 'Prioritized feature to formalize')}
           </label>
@@ -103,7 +103,7 @@ export function StoryStudioView({
             id="story-feature-select"
             value={effectiveFeatureId ?? ''}
             onChange={(e) => onSelectFeature(e.target.value)}
-            className="w-full rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-2 text-xs font-semibold text-[#18181B] focus:border-[#3730A3] focus:bg-white focus:outline-none"
+            className="w-full rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-3 py-2 text-xs font-semibold text-[#1A1A1A] focus:border-[#C50041] focus:bg-white focus:outline-none"
           >
             {features.map((f, idx) => (
               <option key={f.id} value={f.id}>
@@ -114,10 +114,10 @@ export function StoryStudioView({
         </div>
 
         <div className="space-y-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#52525B]">
+          <span className="block text-[11px] font-semibold uppercase tracking-wide text-[#615C6B]">
             {t('Mode d’exécution', 'Execution mode')}
           </span>
-          <div className="inline-flex rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] p-0.5">
+          <div className="inline-flex rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] p-0.5">
             {MODES.map((m) => (
               <button
                 key={m}
@@ -125,8 +125,8 @@ export function StoryStudioView({
                 onClick={() => setMode(m)}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
                   mode === m
-                    ? 'bg-white text-[#3730A3] shadow-xs font-semibold'
-                    : 'text-[#52525B] hover:text-[#18181B]'
+                    ? 'bg-white text-[#C50041] shadow-xs font-semibold'
+                    : 'text-[#615C6B] hover:text-[#1A1A1A]'
                 }`}
               >
                 {MODE_I18N[locale][m]}
@@ -140,7 +140,7 @@ export function StoryStudioView({
             type="button"
             disabled={!effectiveFeatureId || isGenerating}
             onClick={() => effectiveFeatureId && void onGenerateStory(effectiveFeatureId, mode)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#3730A3] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#4338CA] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C50041] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#5E0028] disabled:opacity-50"
           >
             <Sparkles className={`h-3.5 w-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
             {isGenerating
@@ -157,7 +157,7 @@ export function StoryStudioView({
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition ${
                 copied
                   ? 'border-[#059669] bg-[#059669]/10 text-[#059669]'
-                  : 'border-[#E5E2DC] bg-white text-[#18181B] hover:border-[#D4CFC5] hover:bg-[#F8F7F4]'
+                  : 'border-[#E8E1DA] bg-white text-[#1A1A1A] hover:border-[#D8CEC5] hover:bg-[#FFFCF9]'
               }`}
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -182,7 +182,7 @@ export function StoryStudioView({
             />
           ) : (
             <EmptyState
-              icon={<FileCode2 className="h-5 w-5 text-[#3730A3]" />}
+              icon={<FileCode2 className="h-5 w-5 text-[#C50041]" />}
               title={t('Aucune User Story générée pour cette feature', 'No User Story generated for this feature')}
               description={t(
                 'Cliquez sur « Générer User Story » pour produire une fiche INVEST complète, ses scénarios Gherkin, son estimation Fibonacci et son audit PO-I01..I10.',
@@ -194,7 +194,7 @@ export function StoryStudioView({
                     type="button"
                     disabled={isGenerating}
                     onClick={() => void onGenerateStory(effectiveFeatureId, mode)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#3730A3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4338CA] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#C50041] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5E0028] disabled:opacity-50"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     {t('Générer maintenant', 'Generate now')}

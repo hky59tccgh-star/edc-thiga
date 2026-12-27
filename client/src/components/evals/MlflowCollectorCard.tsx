@@ -50,12 +50,12 @@ export function MlflowCollectorCard() {
   }
 
   return (
-    <section className="rounded-2xl border border-[#E5E2DC] bg-white p-5 space-y-4">
+    <section className="rounded-2xl border border-[#E8E1DA] bg-white p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-[#3730A3]" />
-            <h3 className="text-sm font-semibold text-[#18181B]">
+            <Activity className="h-4 w-4 text-[#C50041]" />
+            <h3 className="text-sm font-semibold text-[#1A1A1A]">
               {t(
                 'Collecte MLflow & Fine-Tuning Modèles Propres Thiga',
                 'MLflow Collector & Custom Thiga Model Fine-Tuning',
@@ -65,7 +65,7 @@ export function MlflowCollectorCard() {
               className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
                 status?.configured
                   ? 'bg-[#059669]/10 text-[#059669]'
-                  : 'bg-[#3730A3]/10 text-[#3730A3]'
+                  : 'bg-[#C50041]/10 text-[#C50041]'
               }`}
             >
               {status?.configured
@@ -73,7 +73,7 @@ export function MlflowCollectorCard() {
                 : t('Buffer Local JSONL → MLflow', 'Local JSONL Buffer → MLflow')}
             </span>
           </div>
-          <p className="text-xs text-[#52525B]">
+          <p className="text-xs text-[#615C6B]">
             {t(
               'Capture automatique des interactions live, évaluations et paires DPO (chosen / rejected) anonymisées (PO-I06) pour entraîner des modèles LoRA open-weights propres à Thiga (Qwen3.5 / Gemma 4).',
               'Automatic capture of live interactions, evaluations, and PII-redacted DPO pairs (chosen / rejected, PO-I06) to train custom Thiga open-weight LoRA models (Qwen3.5 / Gemma 4).',
@@ -86,7 +86,7 @@ export function MlflowCollectorCard() {
             type="button"
             disabled={syncing}
             onClick={() => void handleSyncBenchmarks()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#3730A3]/25 bg-[#3730A3]/8 px-3 py-1.5 text-xs font-semibold text-[#3730A3] hover:bg-[#3730A3]/15 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#C50041]/25 bg-[#C50041]/8 px-3 py-1.5 text-xs font-semibold text-[#C50041] hover:bg-[#C50041]/15 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
             {t('Sync Benchmarks → MLflow', 'Sync Benchmarks → MLflow')}
@@ -94,7 +94,7 @@ export function MlflowCollectorCard() {
           <a
             href="/api/mlflow/export-finetune"
             download="thiga_finetune_dpo.jsonl"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F8F7F4]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E1DA] bg-white px-3 py-1.5 text-xs font-medium text-[#1A1A1A] hover:bg-[#FFFCF9]"
           >
             <Download className="h-3.5 w-3.5 text-[#059669]" />
             {t('Exporter DPO (.jsonl)', 'Export DPO (.jsonl)')}
@@ -103,32 +103,32 @@ export function MlflowCollectorCard() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]/70 p-3">
-          <div className="text-[11px] font-medium text-[#52525B]">
+        <div className="rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/70 p-3">
+          <div className="text-[11px] font-medium text-[#615C6B]">
             {t('Interactions live tracées', 'Tracked live interactions')}
           </div>
-          <div className="mt-1 font-mono text-xl font-bold text-[#18181B] tabular-nums">
+          <div className="mt-1 font-mono text-xl font-bold text-[#1A1A1A] tabular-nums">
             {status?.total_interactions ?? 0}
           </div>
-          <div className="mt-0.5 font-mono text-[10px] text-[#71717A]">
+          <div className="mt-0.5 font-mono text-[10px] text-[#737373]">
             {status?.experiment_name ?? '/Shared/pulsepo-thiga-agents'}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]/70 p-3">
-          <div className="text-[11px] font-medium text-[#52525B]">
+        <div className="rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/70 p-3">
+          <div className="text-[11px] font-medium text-[#615C6B]">
             {t('Runs d’évaluation MLflow', 'MLflow evaluation runs')}
           </div>
-          <div className="mt-1 font-mono text-xl font-bold text-[#3730A3] tabular-nums">
+          <div className="mt-1 font-mono text-xl font-bold text-[#C50041] tabular-nums">
             {status?.total_eval_runs ?? 0}
           </div>
-          <div className="mt-0.5 font-mono text-[10px] text-[#71717A]">
+          <div className="mt-0.5 font-mono text-[10px] text-[#737373]">
             {t('ECE · Joint Acc · ASR · Coût $/1k', 'ECE · Joint Acc · ASR · Cost $/1k')}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]/70 p-3">
-          <div className="text-[11px] font-medium text-[#52525B]">
+        <div className="rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/70 p-3">
+          <div className="text-[11px] font-medium text-[#615C6B]">
             {t('Paires DPO Fine-Tuning Thiga', 'Thiga Fine-Tuning DPO Pairs')}
           </div>
           <div className="mt-1 font-mono text-xl font-bold text-[#059669] tabular-nums">
@@ -141,7 +141,7 @@ export function MlflowCollectorCard() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#71717A]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#737373]">
         <span className="inline-flex items-center gap-1.5 font-mono">
           <Database className="h-3.5 w-3.5" />
           Tracking URI: {status?.tracking_uri ?? 'local://data/mlflow_traces'}

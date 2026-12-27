@@ -64,7 +64,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8F7F4] text-[#18181B]">
+    <div className="flex min-h-screen bg-[#FFFCF9] text-[#1A1A1A]">
       <SidebarRail
         productName={data?.product_name ?? 'Kairo PM'}
         activeTab={activeTab}

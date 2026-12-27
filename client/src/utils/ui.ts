@@ -90,23 +90,23 @@ export function formatMoscowLabel(moscow: string): string {
 export function moscowBadgeClass(moscow: string): string {
   const normalized = moscow.toLowerCase();
   if (normalized.startsWith('must')) {
-    return 'bg-[#3730A3] text-white border-[#3730A3]';
+    return 'bg-[#C50041] text-white border-[#C50041]';
   }
   if (normalized.startsWith('should')) {
-    return 'bg-[#3730A3]/10 text-[#3730A3] border-[#3730A3]/25';
+    return 'bg-[#C50041]/10 text-[#C50041] border-[#C50041]/25';
   }
   if (normalized.startsWith('could')) {
-    return 'bg-[#9A5B32]/10 text-[#9A5B32] border-[#9A5B32]/25';
+    return 'bg-[#5E0028]/10 text-[#5E0028] border-[#5E0028]/25';
   }
   return 'bg-zinc-100 text-zinc-600 border-zinc-200';
 }
 
 export function segmentBadgeClass(segment: string): string {
   if (segment === 'enterprise') {
-    return 'bg-[#3730A3]/10 text-[#3730A3] border-[#3730A3]/25';
+    return 'bg-[#C50041]/10 text-[#C50041] border-[#C50041]/25';
   }
   if (segment === 'mid_market') {
-    return 'bg-[#9A5B32]/10 text-[#9A5B32] border-[#9A5B32]/25';
+    return 'bg-[#5E0028]/10 text-[#5E0028] border-[#5E0028]/25';
   }
   return 'bg-zinc-100 text-zinc-700 border-zinc-200';
 }

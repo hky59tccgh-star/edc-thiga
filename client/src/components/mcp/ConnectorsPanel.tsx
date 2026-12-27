@@ -144,19 +144,19 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
   }
 
   return (
-    <section className="rounded-2xl border border-[#E5E2DC] bg-white p-5 space-y-4">
+    <section className="rounded-2xl border border-[#E8E1DA] bg-white p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Webhook className="h-4 w-4 text-[#9A5B32]" />
-            <h2 className="text-base font-semibold text-[#18181B]">
+            <Webhook className="h-4 w-4 text-[#5E0028]" />
+            <h2 className="text-base font-semibold text-[#1A1A1A]">
               {t('Connecteurs In-Flow · Outils existants du PO', 'In-Flow Connectors · Existing PO Tools')}
             </h2>
-            <span className="rounded-full bg-[#3730A3]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#3730A3]">
+            <span className="rounded-full bg-[#C50041]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#C50041]">
               Zendesk · Intercom · Slack · Jira · Linear
             </span>
           </div>
-          <p className="text-xs text-[#52525B]">
+          <p className="text-xs text-[#615C6B]">
             {t(
               'Adoption sans friction : zéro double saisie. Les webhooks entrants traversent Layer 0 anti-injection (PO-I07) et les exports Delivery restent en mode Draft-Only jusqu’à confirmation PO (PO-I09).',
               'Zero-friction adoption: no double entry. Inbound webhooks pass Layer 0 anti-injection (PO-I07) and Delivery exports stay Draft-Only until PO approval (PO-I09).',
@@ -170,18 +170,18 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
         {connectors.map((c) => (
           <div
             key={c.id}
-            className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]/70 p-3 space-y-1.5 text-xs"
+            className="rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/70 p-3 space-y-1.5 text-xs"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="font-semibold text-[#18181B]">{c.name}</span>
+              <span className="font-semibold text-[#1A1A1A]">{c.name}</span>
               {c.direction === 'inbound' ? (
-                <ArrowDownLeft className="h-3.5 w-3.5 text-[#3730A3]" />
+                <ArrowDownLeft className="h-3.5 w-3.5 text-[#C50041]" />
               ) : (
                 <ArrowUpRight className="h-3.5 w-3.5 text-[#059669]" />
               )}
             </div>
-            <div className="text-[11px] text-[#52525B]">{c.category}</div>
-            <div className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#27272A] border border-[#E5E2DC]">
+            <div className="text-[11px] text-[#615C6B]">{c.category}</div>
+            <div className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#27272A] border border-[#E8E1DA]">
               <ShieldCheck className="h-3 w-3 text-[#059669]" />
               {c.mode}
             </div>
@@ -200,38 +200,38 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
               onClick={() => void triggerAction(act)}
               className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs transition ${
                 activeId === act.id
-                  ? 'border-[#9A5B32] bg-[#9A5B32]/6 text-[#18181B]'
-                  : 'border-[#E5E2DC] bg-[#F8F7F4]/60 text-[#27272A] hover:border-[#9A5B32]/40'
+                  ? 'border-[#5E0028] bg-[#5E0028]/6 text-[#1A1A1A]'
+                  : 'border-[#E8E1DA] bg-[#FFFCF9]/60 text-[#27272A] hover:border-[#5E0028]/40'
               }`}
             >
               <div className="min-w-0">
                 <div className="font-semibold">{locale === 'en' ? act.labelEn : act.label}</div>
-                <div className="text-[10px] text-[#71717A]">
+                <div className="text-[10px] text-[#737373]">
                   {locale === 'en' ? act.subtitleEn : act.subtitle}
                 </div>
               </div>
-              <Play className="h-3.5 w-3.5 shrink-0 text-[#9A5B32]" />
+              <Play className="h-3.5 w-3.5 shrink-0 text-[#5E0028]" />
             </button>
           ))}
         </div>
 
         <div className="lg:col-span-7 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#52525B]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#615C6B]">
               {t('Payload Connecteur / Réponse Serveur', 'Connector Payload / Server Response')}
             </span>
             {output && (
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DC] px-2 py-1 text-[11px] font-medium text-[#27272A] hover:bg-[#F8F7F4]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E8E1DA] px-2 py-1 text-[11px] font-medium text-[#27272A] hover:bg-[#FFFCF9]"
               >
                 {copied ? <Check className="h-3 w-3 text-[#059669]" /> : <Copy className="h-3 w-3" />}
                 {copied ? t('Copié', 'Copied') : t('Copier JSON', 'Copy JSON')}
               </button>
             )}
           </div>
-          <pre className="max-h-72 overflow-auto rounded-xl bg-[#18181B] p-3.5 font-mono text-[11px] leading-relaxed text-[#E4E4E7]">
+          <pre className="max-h-72 overflow-auto rounded-xl bg-[#1A1A1A] p-3.5 font-mono text-[11px] leading-relaxed text-[#E4E4E7]">
             {running
               ? t('Exécution du connecteur en cours...', 'Running connector...')
               : output ||

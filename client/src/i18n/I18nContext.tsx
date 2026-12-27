@@ -31,8 +31,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = locale;
     document.title =
       locale === 'en'
-        ? 'PulsePO · Kairo PM — Product Owner AI Copilot'
-        : 'PulsePO · Kairo PM — Copilote Product Owner';
+        ? 'PulsePO · Thiga × Kairo PM — Product Owner AI Copilot'
+        : 'PulsePO · Thiga × Kairo PM — Copilote Product Owner';
     try {
       window.localStorage.setItem(STORAGE_KEY, locale);
     } catch {

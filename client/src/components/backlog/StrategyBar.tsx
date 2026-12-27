@@ -63,10 +63,10 @@ export function StrategyBar({
     <section className="po-card space-y-3.5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-[#18181B]">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
             {t('Simulation What-If · Arbitrage Stratégique', 'What-If Simulation · Strategic Trade-Offs')}
           </h2>
-          <p className="text-[11px] text-[#71717A]">
+          <p className="text-[11px] text-[#737373]">
             {t(
               'Recalculez instantanément RICE, WSJF, MoSCoW et l’ordre du backlog (Tier 0 déterministe · 0 $)',
               'Instantly recompute RICE, WSJF, MoSCoW, and backlog order (Tier 0 deterministic · $0)',
@@ -86,9 +86,9 @@ export function StrategyBar({
               setDraftWeights(weights);
               setShowSliders((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-1.5 text-xs font-medium text-[#18181B] transition hover:border-[#D4CFC5]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-3 py-1.5 text-xs font-medium text-[#1A1A1A] transition hover:border-[#D8CEC5]"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#3730A3]" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#C50041]" />
             {t('Pondérations fines', 'Fine-tune weights')}
             {showSliders ? (
               <ChevronUp className="h-3.5 w-3.5" />
@@ -111,29 +111,29 @@ export function StrategyBar({
               onClick={() => handlePresetClick(preset.id)}
               className={`rounded-xl border p-3 text-left transition ${
                 active
-                  ? 'border-[#3730A3] bg-[#3730A3]/7 shadow-xs'
-                  : 'border-[#E5E2DC] bg-white hover:border-[#D4CFC5] hover:bg-[#F8F7F4]/60'
+                  ? 'border-[#C50041] bg-[#C50041]/7 shadow-xs'
+                  : 'border-[#E8E1DA] bg-white hover:border-[#D8CEC5] hover:bg-[#FFFCF9]/60'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={`text-xs font-semibold ${
-                    active ? 'text-[#3730A3]' : 'text-[#18181B]'
+                    active ? 'text-[#C50041]' : 'text-[#1A1A1A]'
                   }`}
                 >
                   {localized.label}
                 </span>
-                {active && <span className="h-2 w-2 rounded-full bg-[#3730A3]" />}
+                {active && <span className="h-2 w-2 rounded-full bg-[#C50041]" />}
               </div>
-              <p className="mt-1 text-[11px] leading-snug text-[#52525B]">{localized.subtitle}</p>
+              <p className="mt-1 text-[11px] leading-snug text-[#615C6B]">{localized.subtitle}</p>
             </button>
           );
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E2DC]/80 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E1DA]/80 pt-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-medium text-[#71717A]">{t('Vue / Tri :', 'View / Sort:')}</span>
+          <span className="mr-1 text-[11px] font-medium text-[#737373]">{t('Vue / Tri :', 'View / Sort:')}</span>
           {FRAMEWORKS.map((fw) => {
             const active = activeFramework === fw.id;
             const localizedFw = FRAMEWORK_I18N[locale][fw.id];
@@ -145,8 +145,8 @@ export function StrategyBar({
                 onClick={() => onSelectFramework(fw.id)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   active
-                    ? 'border-[#3730A3] bg-[#3730A3] text-white'
-                    : 'border-[#E5E2DC] bg-[#F8F7F4] text-[#52525B] hover:border-[#D4CFC5] hover:text-[#18181B]'
+                    ? 'border-[#C50041] bg-[#C50041] text-white'
+                    : 'border-[#E8E1DA] bg-[#FFFCF9] text-[#615C6B] hover:border-[#D8CEC5] hover:text-[#1A1A1A]'
                 }`}
               >
                 {localizedFw.label}
@@ -156,7 +156,7 @@ export function StrategyBar({
         </div>
 
         {isPrioritizing && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3730A3]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C50041]">
             <Sparkles className="h-3.5 w-3.5 animate-pulse" />
             {t('Recalcul en cours…', 'Recomputing…')}
           </span>
@@ -164,13 +164,13 @@ export function StrategyBar({
       </div>
 
       {showSliders && (
-        <div className="rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]/80 p-3.5">
+        <div className="rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/80 p-3.5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {WEIGHT_FIELDS.map(({ key, fr, en }) => (
               <div key={key} className="space-y-1">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-[#18181B]">{locale === 'en' ? en : fr}</span>
-                  <span className="font-mono font-semibold text-[#3730A3] tabular-nums">
+                  <span className="font-medium text-[#1A1A1A]">{locale === 'en' ? en : fr}</span>
+                  <span className="font-mono font-semibold text-[#C50041] tabular-nums">
                     {Math.round(draftWeights[key] * 100)}%
                   </span>
                 </div>
@@ -181,7 +181,7 @@ export function StrategyBar({
                   step={0.05}
                   value={draftWeights[key]}
                   onChange={(e) => handleSliderChange(key, Number(e.target.value))}
-                  className="h-1.5 w-full accent-[#3730A3]"
+                  className="h-1.5 w-full accent-[#C50041]"
                 />
               </div>
             ))}
@@ -191,7 +191,7 @@ export function StrategyBar({
               type="button"
               disabled={isPrioritizing}
               onClick={() => onApplyWeights(draftWeights)}
-              className="rounded-lg bg-[#3730A3] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4338CA] disabled:opacity-50"
+              className="rounded-lg bg-[#C50041] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50"
             >
               {t('Appliquer la pondération personnalisée', 'Apply custom weights')}
             </button>
@@ -200,8 +200,8 @@ export function StrategyBar({
       )}
 
       {explanationSummary && (
-        <div className="rounded-lg border border-[#3730A3]/20 bg-[#3730A3]/[0.04] px-3 py-2 text-xs text-[#18181B]">
-          <span className="font-semibold text-[#3730A3]">
+        <div className="rounded-lg border border-[#C50041]/20 bg-[#C50041]/[0.04] px-3 py-2 text-xs text-[#1A1A1A]">
+          <span className="font-semibold text-[#C50041]">
             {t('Synthèse d’arbitrage : ', 'Prioritization summary: ')}
           </span>
           {explanationSummary}

@@ -88,53 +88,53 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1A1A]/45 p-4 backdrop-blur-[1px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="csv-import-title"
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-[#E5E2DC] px-5 py-3.5">
+      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#E8E1DA] bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-[#E8E1DA] px-5 py-3.5">
           <div>
-            <h2 id="csv-import-title" className="text-sm font-bold text-[#18181B]">
+            <h2 id="csv-import-title" className="text-sm font-bold text-[#1A1A1A]">
               {t('Importer des signaux clients (CSV / JSON)', 'Import customer signals (CSV / JSON)')}
             </h2>
-            <p className="text-[11px] text-[#71717A]">
+            <p className="text-[11px] text-[#737373]">
               {t(
                 'Filtrage Layer 0 (PO-I07), réconciliation ARR et rattachement features automatique',
                 'Layer 0 filtering (PO-I07), ARR reconciliation, and automatic feature linking',
               )}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('Fermer', 'Close')} className="rounded-lg p-1.5 text-[#71717A] hover:bg-[#F8F7F4] hover:text-[#18181B]">
+          <button type="button" onClick={onClose} aria-label={t('Fermer', 'Close')} className="rounded-lg p-1.5 text-[#737373] hover:bg-[#FFFCF9] hover:text-[#1A1A1A]">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 p-5">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => applyPreset('zendesk')} className="inline-flex items-center gap-1.5 rounded-lg border border-[#9A5B32]/30 bg-[#9A5B32]/10 px-3 py-1.5 text-xs font-semibold text-[#9A5B32] transition hover:bg-[#9A5B32]/15">
+            <button type="button" onClick={() => applyPreset('zendesk')} className="inline-flex items-center gap-1.5 rounded-lg border border-[#5E0028]/30 bg-[#5E0028]/10 px-3 py-1.5 text-xs font-semibold text-[#5E0028] transition hover:bg-[#5E0028]/15">
               <FileSpreadsheet className="h-3.5 w-3.5" />
               {t('Charger exemple Zendesk CSV (avec injection cachée)', 'Load Zendesk CSV sample (with hidden injection)')}
             </button>
-            <button type="button" onClick={() => applyPreset('jira')} className="inline-flex items-center gap-1.5 rounded-lg border border-[#3730A3]/25 bg-[#3730A3]/8 px-3 py-1.5 text-xs font-semibold text-[#3730A3] transition hover:bg-[#3730A3]/15">
+            <button type="button" onClick={() => applyPreset('jira')} className="inline-flex items-center gap-1.5 rounded-lg border border-[#C50041]/25 bg-[#C50041]/8 px-3 py-1.5 text-xs font-semibold text-[#C50041] transition hover:bg-[#C50041]/15">
               <FileJson className="h-3.5 w-3.5" />
               {t('Charger exemple Jira/Monday JSON', 'Load Jira/Monday JSON sample')}
             </button>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#D4CFC5] bg-[#F8F7F4] px-3 py-2 text-xs font-medium text-[#18181B] transition hover:border-[#3730A3]">
-              <Upload className="h-3.5 w-3.5 text-[#3730A3]" />
+            <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#D8CEC5] bg-[#FFFCF9] px-3 py-2 text-xs font-medium text-[#1A1A1A] transition hover:border-[#C50041]">
+              <Upload className="h-3.5 w-3.5 text-[#C50041]" />
               <span className="truncate">{fileName ?? t('Choisir .csv ou .json', 'Choose .csv or .json')}</span>
               <input type="file" accept=".csv,.json,text/csv,application/json" onChange={(e) => void handleFileChange(e)} className="sr-only" />
             </label>
-            <select value={format} onChange={(e) => setFormat(e.target.value as ImportFormat)} aria-label="Format" className="rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-2 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none">
+            <select value={format} onChange={(e) => setFormat(e.target.value as ImportFormat)} aria-label="Format" className="rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-2 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none">
               <option value="csv">Format : CSV</option>
               <option value="json">Format : JSON</option>
             </select>
-            <select value={sourceHint} onChange={(e) => setSourceHint(e.target.value as ImportSourceHint)} aria-label="Source" className="rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-2 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none">
+            <select value={sourceHint} onChange={(e) => setSourceHint(e.target.value as ImportSourceHint)} aria-label="Source" className="rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-2 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none">
               <option value="auto">{t('Source : Auto-détection', 'Source: Auto-detect')}</option>
               <option value="zendesk">Source: Zendesk</option>
               <option value="jira">Source: Jira</option>
@@ -150,7 +150,7 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
               'Collez ici un export CSV ou JSON, ou cliquez sur un exemple de démonstration…',
               'Paste a CSV or JSON export here, or click a demo sample above…',
             )}
-            className="w-full rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] p-3 font-mono text-[11px] leading-relaxed text-[#18181B] focus:border-[#3730A3] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-[#E8E1DA] bg-[#FFFCF9] p-3 font-mono text-[11px] leading-relaxed text-[#1A1A1A] focus:border-[#C50041] focus:bg-white focus:outline-none"
           />
 
           {error && (
@@ -166,7 +166,7 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
                   <CheckCircle2 className="h-4 w-4 text-[#059669]" />
                   {t('Réconciliation terminée · Source :', 'Reconciliation complete · Source:')} {result.source_detected}
                 </span>
-                <span className="font-mono text-[11px] font-bold text-[#18181B] tabular-nums">
+                <span className="font-mono text-[11px] font-bold text-[#1A1A1A] tabular-nums">
                   {t('ARR réconcilié :', 'Reconciled ARR:')} {formatEur(result.reconciled_arr_eur, locale)}
                 </span>
               </div>
@@ -184,7 +184,7 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
                     `${result.quarantined_count} quarantined (PO-I07)`,
                   )}
                 </span>
-                <span className="rounded-md border border-[#3730A3]/25 bg-white px-2 py-0.5 font-mono text-[#3730A3]">
+                <span className="rounded-md border border-[#C50041]/25 bg-white px-2 py-0.5 font-mono text-[#C50041]">
                   {t('Features liées :', 'Linked features:')}{' '}
                   {result.matched_feature_ids.length > 0 ? result.matched_feature_ids.join(', ') : t('Aucune', 'None')}
                 </span>
@@ -192,11 +192,11 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] pt-3">
-            <button type="button" onClick={onClose} className="rounded-lg border border-[#E5E2DC] bg-white px-3.5 py-2 text-xs font-medium text-[#52525B] hover:bg-[#F8F7F4]">
+          <div className="flex items-center justify-end gap-2 border-t border-[#E8E1DA] pt-3">
+            <button type="button" onClick={onClose} className="rounded-lg border border-[#E8E1DA] bg-white px-3.5 py-2 text-xs font-medium text-[#615C6B] hover:bg-[#FFFCF9]">
               {t('Fermer', 'Close')}
             </button>
-            <button type="submit" disabled={submitting || !content.trim()} className="inline-flex items-center gap-1.5 rounded-lg bg-[#3730A3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338CA] disabled:opacity-50">
+            <button type="submit" disabled={submitting || !content.trim()} className="inline-flex items-center gap-1.5 rounded-lg bg-[#C50041] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50">
               <Upload className="h-3.5 w-3.5" />
               {submitting ? t('Import & Triage Layer 0…', 'Importing & Layer 0 Triage…') : t('Lancer l’import', 'Run import')}
             </button>

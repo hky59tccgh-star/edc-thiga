@@ -63,11 +63,11 @@ export function HarnessFeedbackBar({
   return (
     <div
       className={`flex flex-wrap items-center justify-between gap-2 ${
-        compact ? 'pt-2 border-t border-[#E5E2DC]/70' : 'rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]/70 px-3 py-2'
+        compact ? 'pt-2 border-t border-[#E8E1DA]/70' : 'rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/70 px-3 py-2'
       }`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-medium text-[#52525B]">
+        <span className="text-[11px] font-medium text-[#615C6B]">
           {t('Signal HITL Harness :', 'HITL Harness Signal:')}
         </span>
 
@@ -92,7 +92,7 @@ export function HarnessFeedbackBar({
               type="button"
               disabled={submitting}
               onClick={() => void sendSignal('up')}
-              className="inline-flex items-center gap-1 rounded-md border border-[#E5E2DC] bg-white px-2 py-1 text-[11px] font-medium text-[#18181B] transition hover:border-[#059669]/40 hover:text-[#059669] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-[#E8E1DA] bg-white px-2 py-1 text-[11px] font-medium text-[#1A1A1A] transition hover:border-[#059669]/40 hover:text-[#059669] disabled:opacity-50"
             >
               <ThumbsUp className="h-3 w-3" />
               {t('Utile', 'Helpful')}
@@ -103,8 +103,8 @@ export function HarnessFeedbackBar({
               onClick={() => setShowReasons((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition disabled:opacity-50 ${
                 showReasons
-                  ? 'border-[#9A5B32] bg-[#9A5B32]/10 text-[#9A5B32]'
-                  : 'border-[#E5E2DC] bg-white text-[#18181B] hover:border-[#9A5B32]/40 hover:text-[#9A5B32]'
+                  ? 'border-[#5E0028] bg-[#5E0028]/10 text-[#5E0028]'
+                  : 'border-[#E8E1DA] bg-white text-[#1A1A1A] hover:border-[#5E0028]/40 hover:text-[#5E0028]'
               }`}
             >
               <ThumbsDown className="h-3 w-3" />
@@ -116,7 +116,7 @@ export function HarnessFeedbackBar({
 
       {showReasons && !sentRating && (
         <div className="flex w-full flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#71717A]">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">
             {t('Motif :', 'Reason:')}
           </span>
           {REASON_TAGS.map((tag) => (
@@ -125,7 +125,7 @@ export function HarnessFeedbackBar({
               type="button"
               disabled={submitting}
               onClick={() => void sendSignal('down', locale === 'en' ? tag.en : tag.fr)}
-              className="rounded-md border border-[#9A5B32]/30 bg-white px-2 py-0.5 text-[11px] font-medium text-[#9A5B32] transition hover:bg-[#9A5B32] hover:text-white disabled:opacity-50"
+              className="rounded-md border border-[#5E0028]/30 bg-white px-2 py-0.5 text-[11px] font-medium text-[#5E0028] transition hover:bg-[#5E0028] hover:text-white disabled:opacity-50"
             >
               {locale === 'en' ? tag.en : tag.fr}
             </button>

@@ -37,7 +37,7 @@ export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {
   return (
     <nav
       aria-label={t('Navigation principale PulsePO', 'PulsePO primary navigation')}
-      className="border-b border-[#E5E2DC] bg-white"
+      className="border-b border-[#E8E1DA] bg-white"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
         <div className="flex gap-1 overflow-x-auto py-2 scrollbar-thin">
@@ -62,13 +62,13 @@ export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {
                 onClick={() => onSelect(id)}
                 className={`group flex shrink-0 items-center gap-2.5 rounded-lg border px-3.5 py-2 text-left transition ${
                   isActive
-                    ? 'border-[#3730A3]/30 bg-[#3730A3]/8 text-[#3730A3] shadow-xs'
-                    : 'border-transparent text-[#52525B] hover:border-[#E5E2DC] hover:bg-[#F8F7F4] hover:text-[#18181B]'
+                    ? 'border-[#C50041]/30 bg-[#C50041]/8 text-[#C50041] shadow-xs'
+                    : 'border-transparent text-[#615C6B] hover:border-[#E8E1DA] hover:bg-[#FFFCF9] hover:text-[#1A1A1A]'
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    isActive ? 'text-[#3730A3]' : 'text-[#71717A] group-hover:text-[#18181B]'
+                    isActive ? 'text-[#C50041]' : 'text-[#737373] group-hover:text-[#1A1A1A]'
                   }`}
                 />
                 <div className="leading-tight">
@@ -80,10 +80,10 @@ export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {
                       <span
                         className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] font-semibold tabular-nums ${
                           id === 'copilot' && counts.pendingProposals > 0
-                            ? 'bg-[#9A5B32] text-white'
+                            ? 'bg-[#5E0028] text-white'
                             : isActive
-                              ? 'bg-[#3730A3] text-white'
-                              : 'bg-[#E5E2DC]/80 text-[#52525B]'
+                              ? 'bg-[#C50041] text-white'
+                              : 'bg-[#E8E1DA]/80 text-[#615C6B]'
                         }`}
                       >
                         {badge}

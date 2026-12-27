@@ -31,11 +31,11 @@ export function MetricBarChart({
     <div className="po-card p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-xs font-semibold text-[#18181B]">{title}</h3>
-          <p className="text-[11px] text-[#71717A]">{subtitle}</p>
+          <h3 className="text-xs font-semibold text-[#1A1A1A]">{title}</h3>
+          <p className="text-[11px] text-[#737373]">{subtitle}</p>
         </div>
         {lowerIsBetter && (
-          <span className="rounded bg-[#F8F7F4] px-2 py-0.5 font-mono text-[10px] text-[#52525B] border border-[#E5E2DC]">
+          <span className="rounded bg-[#FFFCF9] px-2 py-0.5 font-mono text-[10px] text-[#615C6B] border border-[#E8E1DA]">
             {t('Plus bas = meilleur', 'Lower is better')}
           </span>
         )}
@@ -48,9 +48,9 @@ export function MetricBarChart({
             Math.min(100, Math.round((item.value / computedMax) * 100)),
           );
           const barColor = item.highlight
-            ? 'bg-[#3730A3]'
+            ? 'bg-[#C50041]'
             : item.reference
-              ? 'bg-[#9A5B32]'
+              ? 'bg-[#5E0028]'
               : 'bg-[#A1A1AA]';
 
           return (
@@ -59,17 +59,17 @@ export function MetricBarChart({
                 <span
                   className={`truncate ${
                     item.highlight
-                      ? 'font-semibold text-[#3730A3]'
+                      ? 'font-semibold text-[#C50041]'
                       : 'font-medium text-[#27272A]'
                   }`}
                 >
                   {item.label}
                 </span>
-                <span className="shrink-0 font-mono font-semibold text-[#18181B] tabular-nums">
+                <span className="shrink-0 font-mono font-semibold text-[#1A1A1A] tabular-nums">
                   {item.displayValue}
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5E2DC]/80">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#E8E1DA]/80">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                   style={{ width: `${pct}%` }}

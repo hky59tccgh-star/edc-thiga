@@ -23,10 +23,10 @@ const MOSCOW_COLUMNS: Array<{
   accent: string;
   bg: string;
 }> = [
-  { key: 'must', label: 'Must-Have', accent: 'text-[#9A5B32]', bg: 'bg-[#9A5B32]/8 border-[#9A5B32]/25' },
-  { key: 'should', label: 'Should-Have', accent: 'text-[#3730A3]', bg: 'bg-[#3730A3]/8 border-[#3730A3]/25' },
+  { key: 'must', label: 'Must-Have', accent: 'text-[#5E0028]', bg: 'bg-[#5E0028]/8 border-[#5E0028]/25' },
+  { key: 'should', label: 'Should-Have', accent: 'text-[#C50041]', bg: 'bg-[#C50041]/8 border-[#C50041]/25' },
   { key: 'could', label: 'Could-Have', accent: 'text-[#059669]', bg: 'bg-[#059669]/8 border-[#059669]/25' },
-  { key: 'wont', label: "Won't-Have", accent: 'text-[#52525B]', bg: 'bg-[#E5E2DC]/50 border-[#E5E2DC]' },
+  { key: 'wont', label: "Won't-Have", accent: 'text-[#615C6B]', bg: 'bg-[#E8E1DA]/50 border-[#E8E1DA]' },
 ];
 
 const SPRINT_COLUMNS: Array<{
@@ -37,9 +37,9 @@ const SPRINT_COLUMNS: Array<{
   bg: string;
 }> = [
   { key: 'sprint_ready', fr: 'Sprint · US Prête', en: 'Sprint · Story Ready', accent: 'text-[#059669]', bg: 'bg-[#059669]/10 border-[#059669]/25' },
-  { key: 'sprint_todo', fr: 'Sprint · À formaliser', en: 'Sprint · To Formalize', accent: 'text-[#3730A3]', bg: 'bg-[#3730A3]/8 border-[#3730A3]/25' },
-  { key: 'next_sprint', fr: 'Prochain Sprint', en: 'Next Sprint', accent: 'text-[#9A5B32]', bg: 'bg-[#9A5B32]/8 border-[#9A5B32]/25' },
-  { key: 'icebox', fr: 'Backlog / Reporté', en: 'Backlog / Deferred', accent: 'text-[#52525B]', bg: 'bg-[#E5E2DC]/50 border-[#E5E2DC]' },
+  { key: 'sprint_todo', fr: 'Sprint · À formaliser', en: 'Sprint · To Formalize', accent: 'text-[#C50041]', bg: 'bg-[#C50041]/8 border-[#C50041]/25' },
+  { key: 'next_sprint', fr: 'Prochain Sprint', en: 'Next Sprint', accent: 'text-[#5E0028]', bg: 'bg-[#5E0028]/8 border-[#5E0028]/25' },
+  { key: 'icebox', fr: 'Backlog / Reporté', en: 'Backlog / Deferred', accent: 'text-[#615C6B]', bg: 'bg-[#E8E1DA]/50 border-[#E8E1DA]' },
 ];
 
 function normalizeMoscow(raw: string): string {
@@ -91,12 +91,12 @@ export function BacklogKanban({
   return (
     <div className="space-y-3">
       {/* Sprint Capacity Bar + Axis Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E2DC] bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E8E1DA] bg-white px-4 py-3">
         <div className="flex flex-1 min-w-[240px] items-center gap-3">
           <Gauge className={`h-4 w-4 shrink-0 ${overCapacity ? 'text-[#DC2626]' : 'text-[#059669]'}`} />
           <div className="flex-1 space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#18181B]">
+              <span className="font-semibold text-[#1A1A1A]">
                 {t(
                   `Jauge Capacité Sprint (${recommendedSet.size} features sélectionnées)`,
                   `Sprint Capacity Gauge (${recommendedSet.size} selected features)`,
@@ -129,7 +129,7 @@ export function BacklogKanban({
               aria-valuenow={allocated}
               aria-valuemin={0}
               aria-valuemax={capacity}
-              className="h-2 w-full overflow-hidden rounded-full bg-[#E5E2DC]"
+              className="h-2 w-full overflow-hidden rounded-full bg-[#E8E1DA]"
             >
               <div
                 className={`h-full rounded-full transition-all ${
@@ -141,12 +141,12 @@ export function BacklogKanban({
           </div>
         </div>
 
-        <div className="inline-flex rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] p-0.5 text-[11px]">
+        <div className="inline-flex rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] p-0.5 text-[11px]">
           <button
             type="button"
             onClick={() => setAxis('moscow')}
             className={`rounded-md px-2.5 py-1 font-medium transition ${
-              axis === 'moscow' ? 'bg-white text-[#3730A3] shadow-xs' : 'text-[#52525B]'
+              axis === 'moscow' ? 'bg-white text-[#C50041] shadow-xs' : 'text-[#615C6B]'
             }`}
           >
             {t('Colonnes MoSCoW', 'MoSCoW Columns')}
@@ -155,7 +155,7 @@ export function BacklogKanban({
             type="button"
             onClick={() => setAxis('sprint')}
             className={`rounded-md px-2.5 py-1 font-medium transition ${
-              axis === 'sprint' ? 'bg-white text-[#3730A3] shadow-xs' : 'text-[#52525B]'
+              axis === 'sprint' ? 'bg-white text-[#C50041] shadow-xs' : 'text-[#615C6B]'
             }`}
           >
             {t('Colonnes Capacité Sprint', 'Sprint Capacity Columns')}
@@ -170,18 +170,18 @@ export function BacklogKanban({
           return (
             <section
               key={col.key}
-              className="flex flex-col rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]/80 p-3"
+              className="flex flex-col rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/80 p-3"
             >
               <header className={`mb-3 flex items-center justify-between rounded-lg border px-2.5 py-1.5 ${col.bg}`}>
                 <span className={`text-xs font-semibold ${col.accent}`}>{col.label}</span>
-                <span className="font-mono text-[10px] font-semibold text-[#52525B] tabular-nums">
+                <span className="font-mono text-[10px] font-semibold text-[#615C6B] tabular-nums">
                   {items.length} · {totalPts} pts
                 </span>
               </header>
 
               <div className="space-y-2.5">
                 {items.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-[#E5E2DC] bg-white/60 p-3 text-center text-[11px] text-[#71717A]">
+                  <p className="rounded-lg border border-dashed border-[#E8E1DA] bg-white/60 p-3 text-center text-[11px] text-[#737373]">
                     {t('Aucun item', 'No items')}
                   </p>
                 ) : (
@@ -203,29 +203,29 @@ export function BacklogKanban({
                         }}
                         className={`cursor-pointer rounded-xl border bg-white p-3 transition ${
                           isSelected
-                            ? 'border-[#3730A3] ring-2 ring-[#3730A3]/15'
-                            : 'border-[#E5E2DC] hover:border-[#3730A3]/40'
+                            ? 'border-[#C50041] ring-2 ring-[#C50041]/15'
+                            : 'border-[#E8E1DA] hover:border-[#C50041]/40'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="font-mono text-[10px] font-semibold text-[#71717A]">
+                          <span className="font-mono text-[10px] font-semibold text-[#737373]">
                             #{feat.rank || '—'} · {feat.id}
                           </span>
-                          <span className="font-mono text-[11px] font-bold text-[#3730A3] tabular-nums">
+                          <span className="font-mono text-[11px] font-bold text-[#C50041] tabular-nums">
                             {feat.composite_score.toFixed(1)}
                           </span>
                         </div>
 
-                        <h4 className="mt-1.5 text-xs font-semibold leading-snug text-[#18181B]">
+                        <h4 className="mt-1.5 text-xs font-semibold leading-snug text-[#1A1A1A]">
                           {feat.title}
                         </h4>
 
                         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
-                          <span className="rounded bg-[#F8F7F4] px-1.5 py-0.5 font-mono text-[#27272A]">
+                          <span className="rounded bg-[#FFFCF9] px-1.5 py-0.5 font-mono text-[#27272A]">
                             {feat.story_points ?? 5} pts
                           </span>
                           {(feat.arr_at_risk_eur ?? 0) > 0 && (
-                            <span className="rounded bg-[#9A5B32]/10 px-1.5 py-0.5 font-mono font-medium text-[#9A5B32]">
+                            <span className="rounded bg-[#5E0028]/10 px-1.5 py-0.5 font-mono font-medium text-[#5E0028]">
                               {formatEur(feat.arr_at_risk_eur ?? 0, locale)} ARR
                             </span>
                           )}
@@ -236,7 +236,7 @@ export function BacklogKanban({
                             </span>
                           )}
                           {inSprint && (
-                            <span className="inline-flex items-center gap-0.5 rounded bg-[#3730A3]/10 px-1.5 py-0.5 font-mono text-[#3730A3]">
+                            <span className="inline-flex items-center gap-0.5 rounded bg-[#C50041]/10 px-1.5 py-0.5 font-mono text-[#C50041]">
                               <Sparkles className="h-2.5 w-2.5" />
                               Sprint
                             </span>
@@ -249,7 +249,7 @@ export function BacklogKanban({
                             e.stopPropagation();
                             onOpenStory(feat.id);
                           }}
-                          className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#3730A3] hover:underline"
+                          className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#C50041] hover:underline"
                         >
                           {hasStory ? t('Voir la US', 'View Story') : t('Générer US', 'Generate Story')}
                           <ArrowRight className="h-3 w-3" />

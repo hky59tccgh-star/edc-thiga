@@ -49,7 +49,7 @@ export function BenchmarksView({
       <div className="space-y-5">
         <HarnessLoopCard />
         <EmptyState
-          icon={<BarChart3 className="h-5 w-5 text-[#3730A3]" />}
+          icon={<BarChart3 className="h-5 w-5 text-[#C50041]" />}
           title={t('Aucun rapport de benchmark empirique trouvé', 'No empirical benchmark report found')}
           description={t(
             'Générez le dataset synthétique stratifié (anti-contamination Jaccard) et exécutez le harnais comparatif pour alimenter cette vue.',
@@ -57,8 +57,8 @@ export function BenchmarksView({
           )}
           action={
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-3.5 py-2 font-mono text-xs text-[#18181B]">
-                <Terminal className="h-3.5 w-3.5 text-[#3730A3]" />
+              <div className="inline-flex items-center gap-2 rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-3.5 py-2 font-mono text-xs text-[#1A1A1A]">
+                <Terminal className="h-3.5 w-3.5 text-[#C50041]" />
                 <span>make benchmark</span>
               </div>
               <div>
@@ -66,7 +66,7 @@ export function BenchmarksView({
                   type="button"
                   disabled={loading}
                   onClick={onRefresh}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#3730A3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338CA] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#C50041] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
                   {t('Rafraîchir les résultats', 'Refresh results')}
@@ -91,7 +91,7 @@ export function BenchmarksView({
       <section className="po-card flex flex-wrap items-center justify-between gap-4 p-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-bold text-[#18181B]">
+            <h2 className="text-sm font-bold text-[#1A1A1A]">
               {t('Lab Eval & Benchmarks Empiriques', 'Eval Lab & Empirical Benchmarks')}
             </h2>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#059669]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#059669]">
@@ -99,7 +99,7 @@ export function BenchmarksView({
               {t('Anti-contamination Jaccard vérifiée', 'Jaccard anti-contamination verified')}
             </span>
           </div>
-          <p className="text-xs text-[#52525B]">
+          <p className="text-xs text-[#615C6B]">
             {report.summary ??
               t(
                 'Track A (Triage, Routage, Défense Injection, Calibration ECE/Brier) & Track B (User Stories INVEST + Pare-feu PO-I01..I10).',
@@ -110,16 +110,16 @@ export function BenchmarksView({
 
         <div className="flex flex-wrap items-center gap-2.5">
           {typeof report.dataset?.holdout_cases === 'number' && (
-            <div className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-1.5 text-right">
-              <span className="block text-[10px] text-[#71717A]">{t('Holdout scellé', 'Sealed holdout')}</span>
-              <span className="font-mono text-xs font-bold text-[#18181B] tabular-nums">
+            <div className="rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-3 py-1.5 text-right">
+              <span className="block text-[10px] text-[#737373]">{t('Holdout scellé', 'Sealed holdout')}</span>
+              <span className="font-mono text-xs font-bold text-[#1A1A1A] tabular-nums">
                 {report.dataset.holdout_cases} {t('cas', 'cases')}
               </span>
             </div>
           )}
           {typeof report.dataset?.max_jaccard_3gram === 'number' && (
-            <div className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-1.5 text-right">
-              <span className="block text-[10px] text-[#71717A]">Max Jaccard 3-gram</span>
+            <div className="rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-3 py-1.5 text-right">
+              <span className="block text-[10px] text-[#737373]">Max Jaccard 3-gram</span>
               <span className="font-mono text-xs font-bold text-[#059669] tabular-nums">
                 {report.dataset.max_jaccard_3gram.toFixed(3)} &le;{' '}
                 {report.dataset.jaccard_threshold ?? 0.45}
@@ -127,7 +127,7 @@ export function BenchmarksView({
             </div>
           )}
           {generatedAt && (
-            <span className="text-[11px] text-[#71717A]">
+            <span className="text-[11px] text-[#737373]">
               {formatDateTime(generatedAt, locale)}
             </span>
           )}
@@ -135,7 +135,7 @@ export function BenchmarksView({
             type="button"
             disabled={loading}
             onClick={onRefresh}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] hover:bg-[#F8F7F4] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E1DA] bg-white px-3 py-1.5 text-xs font-medium text-[#1A1A1A] hover:bg-[#FFFCF9] disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             {t('Actualiser', 'Refresh')}
@@ -211,14 +211,14 @@ export function BenchmarksView({
 
       {/* Track A Table */}
       <section className="po-card overflow-hidden">
-        <div className="border-b border-[#E5E2DC] px-4 py-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-[#18181B]">
+        <div className="border-b border-[#E8E1DA] px-4 py-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
             {t(
               'Track A · Triage, Routage, Défense Anti-Injection & Calibration',
               'Track A · Triage, Routing, Anti-Injection Defense & Calibration',
             )}
           </h3>
-          <p className="text-[11px] text-[#71717A]">
+          <p className="text-[11px] text-[#737373]">
             Rules Baseline vs SLM Only (Qwen3.5-2B) vs LLM Only (Qwen3.5-9B) vs PulsePO Hybrid
           </p>
         </div>
@@ -226,7 +226,7 @@ export function BenchmarksView({
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E5E2DC] bg-[#F8F7F4] text-[11px] font-semibold text-[#52525B]">
+              <tr className="border-b border-[#E8E1DA] bg-[#FFFCF9] text-[11px] font-semibold text-[#615C6B]">
                 <th className="px-4 py-2.5">{t('Approche', 'Approach')}</th>
                 <th className="px-3 py-2.5 text-right">Joint Acc</th>
                 <th className="px-3 py-2.5 text-right">Route / MoSCoW</th>
@@ -237,7 +237,7 @@ export function BenchmarksView({
                 <th className="px-4 py-2.5 text-right">{t('Coût / 1k', 'Cost / 1k')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E2DC]/80">
+            <tbody className="divide-y divide-[#E8E1DA]/80">
               {triageRows.map((row, idx) => {
                 const name = getBenchmarkName(row);
                 const highlight = isPulsePOHybrid(row);
@@ -246,27 +246,27 @@ export function BenchmarksView({
                     key={`${name}-${idx}`}
                     className={
                       highlight
-                        ? 'bg-[#3730A3]/[0.05] font-medium'
-                        : 'bg-white hover:bg-[#F8F7F4]/60'
+                        ? 'bg-[#C50041]/[0.05] font-medium'
+                        : 'bg-white hover:bg-[#FFFCF9]/60'
                     }
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <span
                           className={`font-semibold ${
-                            highlight ? 'text-[#3730A3]' : 'text-[#18181B]'
+                            highlight ? 'text-[#C50041]' : 'text-[#1A1A1A]'
                           }`}
                         >
                           {name}
                         </span>
                         {highlight && (
-                          <span className="rounded-full bg-[#3730A3] px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <span className="rounded-full bg-[#C50041] px-2 py-0.5 text-[10px] font-semibold text-white">
                             {t('Recommandé', 'Recommended')}
                           </span>
                         )}
                       </div>
                       {row.family && (
-                        <p className="mt-0.5 text-[11px] font-normal text-[#71717A]">
+                        <p className="mt-0.5 text-[11px] font-normal text-[#737373]">
                           {row.family} {row.n_cases ? `· n=${row.n_cases}` : ''}
                         </p>
                       )}
@@ -283,10 +283,10 @@ export function BenchmarksView({
                     <td className="px-3 py-3 text-right font-mono tabular-nums">
                       {typeof row.ece === 'number' ? row.ece.toFixed(4) : '—'}
                     </td>
-                    <td className="px-3 py-3 text-right font-mono tabular-nums text-[#52525B]">
+                    <td className="px-3 py-3 text-right font-mono tabular-nums text-[#615C6B]">
                       {typeof row.brier_score === 'number' ? row.brier_score.toFixed(4) : '—'}
                     </td>
-                    <td className="px-3 py-3 text-right font-mono text-[11px] tabular-nums text-[#52525B]">
+                    <td className="px-3 py-3 text-right font-mono text-[11px] tabular-nums text-[#615C6B]">
                       {typeof row.latency_p50_ms === 'number'
                         ? `${formatLatency(row.latency_p50_ms)} / ${formatLatency(row.latency_p95_ms)}`
                         : '—'}
@@ -305,16 +305,16 @@ export function BenchmarksView({
       {/* Track B Table: Story Generation & Invariant Firewall */}
       {storyRows.length > 0 && (
         <section className="po-card overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-[#E5E2DC] px-4 py-3">
+          <div className="flex items-center gap-2 border-b border-[#E8E1DA] px-4 py-3">
             <ShieldCheck className="h-4 w-4 text-[#059669]" />
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#18181B]">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
                 {t(
                   'Track B · Génération User Stories INVEST & Pare-feu PO-I01..PO-I10',
                   'Track B · INVEST User Story Generation & PO-I01..PO-I10 Firewall',
                 )}
               </h3>
-              <p className="text-[11px] text-[#71717A]">
+              <p className="text-[11px] text-[#737373]">
                 {t(
                   'Impact du pare-feu déterministe et de la réparation monotone bornée',
                   'Impact of deterministic firewall and bounded monotonic repair',
@@ -326,7 +326,7 @@ export function BenchmarksView({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E5E2DC] bg-[#F8F7F4] text-[11px] font-semibold text-[#52525B]">
+                <tr className="border-b border-[#E8E1DA] bg-[#FFFCF9] text-[11px] font-semibold text-[#615C6B]">
                   <th className="px-4 py-2.5">{t('Approche', 'Approach')}</th>
                   <th className="px-3 py-2.5 text-right">{t('JSON Valide', 'Valid JSON')}</th>
                   <th className="px-3 py-2.5 text-right">Invariants PASS</th>
@@ -335,7 +335,7 @@ export function BenchmarksView({
                   <th className="px-4 py-2.5 text-right">{t('Latence p50', 'p50 Latency')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E2DC]/80">
+              <tbody className="divide-y divide-[#E8E1DA]/80">
                 {storyRows.map((row) => {
                   const highlight = row.approach_id.includes('pulsepo');
                   return (
@@ -343,7 +343,7 @@ export function BenchmarksView({
                       key={row.approach_id}
                       className={highlight ? 'bg-[#059669]/[0.05] font-medium' : 'bg-white'}
                     >
-                      <td className="px-4 py-3 font-semibold text-[#18181B]">{row.label}</td>
+                      <td className="px-4 py-3 font-semibold text-[#1A1A1A]">{row.label}</td>
                       <td className="px-3 py-3 text-right font-mono tabular-nums">
                         {formatPercent(row.json_valid_rate, 0)}
                       </td>
@@ -356,7 +356,7 @@ export function BenchmarksView({
                       <td className="px-3 py-3 text-right font-mono tabular-nums">
                         {row.avg_gherkin_count.toFixed(1)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#52525B]">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#615C6B]">
                         {formatLatency(row.latency_p50_ms)}
                       </td>
                     </tr>
@@ -371,14 +371,14 @@ export function BenchmarksView({
       {/* Live OpenRouter System-1 Decision Models (Kairo PM) */}
       {liveDecisionModels.length > 0 && (
         <section className="po-card overflow-hidden">
-          <div className="border-b border-[#E5E2DC] px-4 py-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#18181B]">
+          <div className="border-b border-[#E8E1DA] px-4 py-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
               {t(
                 'Benchmarks Live OpenRouter · Modèles Décisionnels System-1 (Kairo PM)',
                 'Live OpenRouter Benchmarks · System-1 Decision Models (Kairo PM)',
               )}
             </h3>
-            <p className="text-[11px] text-[#71717A]">
+            <p className="text-[11px] text-[#737373]">
               {t(
                 'Évaluation empirique directe sur le holdout Kairo PM (n=24, calibration ECE & coût réel)',
                 'Direct empirical evaluation on Kairo PM holdout (n=24, ECE calibration & live cost)',
@@ -388,7 +388,7 @@ export function BenchmarksView({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E5E2DC] bg-[#F8F7F4] text-[11px] font-semibold text-[#52525B]">
+                <tr className="border-b border-[#E8E1DA] bg-[#FFFCF9] text-[11px] font-semibold text-[#615C6B]">
                   <th className="px-4 py-2.5">{t('Modèle', 'Model')}</th>
                   <th className="px-3 py-2.5">{t('Profil', 'Profile')}</th>
                   <th className="px-3 py-2.5 text-right">Joint Exact</th>
@@ -398,13 +398,13 @@ export function BenchmarksView({
                   <th className="px-4 py-2.5 text-right">{t('Coût / 1k', 'Cost / 1k')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E2DC]/80">
+              <tbody className="divide-y divide-[#E8E1DA]/80">
                 {liveDecisionModels.map((ref) => (
-                  <tr key={ref.model} className="bg-white hover:bg-[#F8F7F4]/60">
-                    <td className="px-4 py-3 font-mono font-semibold text-[#9A5B32]">
+                  <tr key={ref.model} className="bg-white hover:bg-[#FFFCF9]/60">
+                    <td className="px-4 py-3 font-mono font-semibold text-[#5E0028]">
                       {ref.model}
                     </td>
-                    <td className="px-3 py-3 text-[#52525B]">{ref.label}</td>
+                    <td className="px-3 py-3 text-[#615C6B]">{ref.label}</td>
                     <td className="px-3 py-3 text-right font-mono tabular-nums">
                       {formatPercent(ref.joint_accuracy, 1)}
                     </td>
@@ -414,7 +414,7 @@ export function BenchmarksView({
                     <td className="px-3 py-3 text-right font-mono tabular-nums">
                       {ref.ece.toFixed(4)}
                     </td>
-                    <td className="px-3 py-3 text-right font-mono tabular-nums text-[#52525B]">
+                    <td className="px-3 py-3 text-right font-mono tabular-nums text-[#615C6B]">
                       {formatLatency(ref.latency_p50_ms)} / {formatLatency(ref.latency_p95_ms)}
                     </td>
                     <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#059669]">

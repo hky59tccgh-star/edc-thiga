@@ -103,10 +103,10 @@ export function InboxView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-sm font-bold text-[#18181B]">
+          <h1 className="text-sm font-bold text-[#1A1A1A]">
             {t('Inbox Signaux Clients & Triage Layer 0', 'Customer Signals Inbox & Layer 0 Triage')}
           </h1>
-          <p className="text-xs text-[#71717A]">
+          <p className="text-xs text-[#737373]">
             {t(
               `${feedbacks.length} signaux collectés · ${quarantinedCount} isolé(s) en quarantaine PO-I07`,
               `${feedbacks.length} signals collected · ${quarantinedCount} isolated in PO-I07 quarantine`,
@@ -117,9 +117,9 @@ export function InboxView({
         <button
           type="button"
           onClick={() => setImportModalOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-semibold text-[#18181B] shadow-2xs transition hover:border-[#3730A3]/40 hover:bg-[#F8F7F4] hover:text-[#3730A3]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E1DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1A1A1A] shadow-2xs transition hover:border-[#C50041]/40 hover:bg-[#FFFCF9] hover:text-[#C50041]"
         >
-          <Upload className="h-3.5 w-3.5 text-[#3730A3]" />
+          <Upload className="h-3.5 w-3.5 text-[#C50041]" />
           {t('Importer CSV/JSON', 'Import CSV/JSON')}
         </button>
       </div>
@@ -131,7 +131,7 @@ export function InboxView({
           <div className="po-card space-y-3 p-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative min-w-[220px] flex-1">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#71717A]" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]" />
                 <input
                   type="search"
                   value={query}
@@ -140,7 +140,7 @@ export function InboxView({
                     'Rechercher un verbatim, entreprise, thème, ID [FB-001]…',
                     'Search verbatim, company, theme, ID [FB-001]…',
                   )}
-                  className="w-full rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] py-1.5 pl-8 pr-3 text-xs text-[#18181B] placeholder:text-[#71717A] focus:border-[#3730A3] focus:bg-white focus:outline-none"
+                  className="w-full rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] py-1.5 pl-8 pr-3 text-xs text-[#1A1A1A] placeholder:text-[#737373] focus:border-[#C50041] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -161,7 +161,7 @@ export function InboxView({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-[#52525B] hover:bg-[#F8F7F4] hover:text-[#18181B]"
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-[#615C6B] hover:bg-[#FFFCF9] hover:text-[#1A1A1A]"
                 >
                   <X className="h-3.5 w-3.5" />
                   {t('Effacer', 'Clear')}
@@ -170,7 +170,7 @@ export function InboxView({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
-              <span className="inline-flex items-center gap-1 font-medium text-[#71717A]">
+              <span className="inline-flex items-center gap-1 font-medium text-[#737373]">
                 <Filter className="h-3 w-3" />
                 {t('Canal :', 'Channel:')}
               </span>
@@ -188,7 +188,7 @@ export function InboxView({
                 />
               ))}
 
-              <span className="ml-2 font-medium text-[#71717A]">{t('Segment :', 'Segment:')}</span>
+              <span className="ml-2 font-medium text-[#737373]">{t('Segment :', 'Segment:')}</span>
               <FilterChip
                 active={segmentFilter === 'all'}
                 onClick={() => setSegmentFilter('all')}
@@ -203,7 +203,7 @@ export function InboxView({
                 />
               ))}
 
-              <span className="ml-auto font-mono text-[#71717A] tabular-nums">
+              <span className="ml-auto font-mono text-[#737373] tabular-nums">
                 {filteredFeedbacks.length} / {feedbacks.length}
               </span>
             </div>
@@ -221,7 +221,7 @@ export function InboxView({
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="rounded-lg bg-[#3730A3] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#4338CA]"
+                    className="rounded-lg bg-[#C50041] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#5E0028]"
                   >
                     {t('Réinitialiser les filtres', 'Reset filters')}
                   </button>
@@ -280,8 +280,8 @@ function FilterChip({
       onClick={onClick}
       className={`rounded-md border px-2 py-0.5 font-medium transition ${
         active
-          ? 'border-[#3730A3] bg-[#3730A3] text-white'
-          : 'border-[#E5E2DC] bg-white text-[#52525B] hover:border-[#D4CFC5] hover:text-[#18181B]'
+          ? 'border-[#C50041] bg-[#C50041] text-white'
+          : 'border-[#E8E1DA] bg-white text-[#615C6B] hover:border-[#D8CEC5] hover:text-[#1A1A1A]'
       }`}
     >
       {label}

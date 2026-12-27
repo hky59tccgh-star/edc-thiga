@@ -46,7 +46,7 @@ export function FeedbackCard({
     churnRatio >= 0.7
       ? 'bg-[#DC2626]'
       : churnRatio >= 0.45
-        ? 'bg-[#9A5B32]'
+        ? 'bg-[#5E0028]'
         : 'bg-[#059669]';
 
   return (
@@ -56,19 +56,19 @@ export function FeedbackCard({
         quarantined
           ? 'border-[#DC2626]/40 bg-[#DC2626]/[0.03]'
           : highlighted
-            ? 'border-[#3730A3] bg-[#3730A3]/[0.03] ring-2 ring-[#3730A3]/20'
-            : 'border-[#E5E2DC] bg-white hover:border-[#D4CFC5]'
+            ? 'border-[#C50041] bg-[#C50041]/[0.03] ring-2 ring-[#C50041]/20'
+            : 'border-[#E8E1DA] bg-white hover:border-[#D8CEC5]'
       }`}
     >
       {/* Top Meta Row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded bg-[#F8F7F4] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#18181B] border border-[#E5E2DC]">
+          <span className="rounded bg-[#FFFCF9] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#1A1A1A] border border-[#E8E1DA]">
             {feedback.id}
           </span>
           <ChannelBadge channel={feedback.channel} />
           <SegmentBadge segment={feedback.segment} />
-          <span className="inline-flex items-center rounded-md border border-[#E5E2DC] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#18181B]">
+          <span className="inline-flex items-center rounded-md border border-[#E8E1DA] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#1A1A1A]">
             {formatEur(feedback.arr_eur, locale)} ARR
           </span>
           {quarantined && <QuarantinePill reason={feedback.injection_reason} />}
@@ -77,7 +77,7 @@ export function FeedbackCard({
         <div className="flex items-center gap-2">
           <ConfidencePill confidence={confidence} label="S1" />
           {feedback.created_at && (
-            <span className="text-[11px] text-[#71717A]">
+            <span className="text-[11px] text-[#737373]">
               {formatDateTime(feedback.created_at, locale)}
             </span>
           )}
@@ -86,12 +86,12 @@ export function FeedbackCard({
 
       {/* Author & Company */}
       <div className="mt-2.5 flex items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold text-[#18181B]">
+        <p className="text-xs font-semibold text-[#1A1A1A]">
           {getFeedbackAuthor(feedback)}{' '}
-          <span className="font-normal text-[#71717A]">· {feedback.company}</span>
+          <span className="font-normal text-[#737373]">· {feedback.company}</span>
         </p>
         {feedback.theme && !quarantined && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3730A3]">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C50041]">
             <Tag className="h-3 w-3" />
             {feedback.theme}
           </span>
@@ -143,9 +143,9 @@ export function FeedbackCard({
 
           {onReleaseQuarantine && inspectOpen && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DC2626]/20 pt-2">
-              <span className="font-medium text-[#18181B]">
+              <span className="font-medium text-[#1A1A1A]">
                 {t('Confirmer faux positif (PO-I09) ? ', 'Confirm false positive (PO-I09)? ')}
-                <span className="font-normal text-[#52525B]">
+                <span className="font-normal text-[#615C6B]">
                   {t(
                     'Ré-inclut ce signal dans le scoring après validation humaine.',
                     'Re-includes this signal in scoring after human approval.',
@@ -157,7 +157,7 @@ export function FeedbackCard({
                   type="button"
                   disabled={releasing}
                   onClick={() => setInspectOpen(false)}
-                  className="rounded-md border border-[#E5E2DC] bg-white px-2.5 py-1 text-[11px] font-medium text-[#52525B] hover:bg-[#F8F7F4]"
+                  className="rounded-md border border-[#E8E1DA] bg-white px-2.5 py-1 text-[11px] font-medium text-[#615C6B] hover:bg-[#FFFCF9]"
                 >
                   {t('Annuler', 'Cancel')}
                 </button>
@@ -173,7 +173,7 @@ export function FeedbackCard({
                       setReleasing(false);
                     }
                   }}
-                  className="inline-flex items-center gap-1 rounded-md bg-[#3730A3] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#4338CA] disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-md bg-[#C50041] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50"
                 >
                   <ShieldCheck className="h-3 w-3" />
                   {releasing
@@ -185,15 +185,15 @@ export function FeedbackCard({
           )}
         </div>
       ) : (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E2DC]/70 pt-2.5">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E1DA]/70 pt-2.5">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-[#71717A]">{t('Urgence', 'Urgency')}</span>
+              <span className="text-[11px] text-[#737373]">{t('Urgence', 'Urgency')}</span>
               <span
                 className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
                   urgency.high
-                    ? 'bg-[#9A5B32]/12 text-[#9A5B32]'
-                    : 'bg-[#F8F7F4] text-[#18181B]'
+                    ? 'bg-[#5E0028]/12 text-[#5E0028]'
+                    : 'bg-[#FFFCF9] text-[#1A1A1A]'
                 }`}
               >
                 {urgency.label}
@@ -201,14 +201,14 @@ export function FeedbackCard({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-[11px] text-[#71717A]">{t('Risque churn', 'Churn risk')}</span>
-              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#E5E2DC]">
+              <span className="text-[11px] text-[#737373]">{t('Risque churn', 'Churn risk')}</span>
+              <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#E8E1DA]">
                 <div
                   className={`h-full rounded-full ${churnColor}`}
                   style={{ width: `${Math.round(churnRatio * 100)}%` }}
                 />
               </div>
-              <span className="font-mono text-[11px] font-semibold tabular-nums text-[#52525B]">
+              <span className="font-mono text-[11px] font-semibold tabular-nums text-[#615C6B]">
                 {typeof feedback.churn_risk === 'boolean'
                   ? feedback.churn_risk
                     ? t('Élevé', 'High')
@@ -222,7 +222,7 @@ export function FeedbackCard({
             <button
               type="button"
               onClick={() => onOpenFeature(featureId)}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[11px] font-medium text-[#3730A3] transition hover:bg-[#3730A3]/8"
+              className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono text-[11px] font-medium text-[#C50041] transition hover:bg-[#C50041]/8"
             >
               Feature {featureId}
               <ArrowUpRight className="h-3 w-3" />

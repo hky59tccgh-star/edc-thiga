@@ -136,9 +136,9 @@ export function BacklogView({
       ) : (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs text-[#52525B]">
+            <span className="text-xs text-[#615C6B]">
               {t('Vue d’arbitrage : ', 'Prioritization view: ')}
-              <strong className="text-[#18181B]">
+              <strong className="text-[#1A1A1A]">
                 {viewMode === 'matrix'
                   ? t('Table comparative (style Monday)', 'Comparison table (Monday-style)')
                   : t('Kanban (MoSCoW / Capacité Sprint)', 'Kanban (MoSCoW / Sprint Capacity)')}
@@ -148,20 +148,20 @@ export function BacklogView({
               <a
                 href={pulsepoApi.exportBacklogCsvUrl()}
                 download="pulsepo-backlog.csv"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#18181B] transition hover:border-[#3730A3]/40 hover:bg-[#F8F7F4] hover:text-[#3730A3]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs font-medium text-[#1A1A1A] transition hover:border-[#C50041]/40 hover:bg-[#FFFCF9] hover:text-[#C50041]"
               >
-                <Download className="h-3.5 w-3.5 text-[#3730A3]" />
+                <Download className="h-3.5 w-3.5 text-[#C50041]" />
                 {t('Exporter Backlog CSV', 'Export Backlog CSV')}
               </a>
 
-              <div className="inline-flex rounded-lg border border-[#E5E2DC] bg-white p-0.5 text-xs">
+              <div className="inline-flex rounded-lg border border-[#E8E1DA] bg-white p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setViewMode('matrix')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
                     viewMode === 'matrix'
-                      ? 'bg-[#3730A3] text-white'
-                      : 'text-[#52525B] hover:text-[#18181B]'
+                      ? 'bg-[#C50041] text-white'
+                      : 'text-[#615C6B] hover:text-[#1A1A1A]'
                   }`}
                 >
                   <Rows3 className="h-3.5 w-3.5" />
@@ -172,8 +172,8 @@ export function BacklogView({
                   onClick={() => setViewMode('kanban')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
                     viewMode === 'kanban'
-                      ? 'bg-[#3730A3] text-white'
-                      : 'text-[#52525B] hover:text-[#18181B]'
+                      ? 'bg-[#C50041] text-white'
+                      : 'text-[#615C6B] hover:text-[#1A1A1A]'
                   }`}
                 >
                   <Columns3 className="h-3.5 w-3.5" />

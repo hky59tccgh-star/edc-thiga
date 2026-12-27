@@ -98,12 +98,12 @@ export function MemorySidebar({
       <div className="po-card space-y-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Brain className="h-4 w-4 text-[#3730A3]" />
+            <Brain className="h-4 w-4 text-[#C50041]" />
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#18181B]">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
                 {t('Mémoire Produit (4-Tier)', 'Product Memory (4-Tier)')}
               </h3>
-              <p className="text-[10px] text-[#71717A]">
+              <p className="text-[10px] text-[#737373]">
                 Turn &gt; Sprint &gt; Evergreen &gt; Inferred · Tombstone
               </p>
             </div>
@@ -111,7 +111,7 @@ export function MemorySidebar({
           <button
             type="button"
             onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#3730A3]/25 bg-[#3730A3]/8 px-2.5 py-1 text-[11px] font-semibold text-[#3730A3] hover:bg-[#3730A3]/15"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#C50041]/25 bg-[#C50041]/8 px-2.5 py-1 text-[11px] font-semibold text-[#C50041] hover:bg-[#C50041]/15"
           >
             {showAdd ? <X className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
             {showAdd ? t('Fermer', 'Close') : t('Ajouter', 'Add')}
@@ -121,13 +121,13 @@ export function MemorySidebar({
         {showAdd && (
           <form
             onSubmit={handleAddSubmit}
-            className="space-y-2 rounded-xl border border-[#E5E2DC] bg-[#F8F7F4] p-3"
+            className="space-y-2 rounded-xl border border-[#E8E1DA] bg-[#FFFCF9] p-3"
           >
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={form.tier}
                 onChange={(e) => setForm((f) => ({ ...f, tier: e.target.value as MemoryTier }))}
-                className="rounded-lg border border-[#E5E2DC] bg-white px-2 py-1.5 text-xs focus:border-[#3730A3] focus:outline-none"
+                className="rounded-lg border border-[#E8E1DA] bg-white px-2 py-1.5 text-xs focus:border-[#C50041] focus:outline-none"
               >
                 {TIERS.map((tier) => (
                   <option key={tier} value={tier}>
@@ -141,7 +141,7 @@ export function MemorySidebar({
                 onChange={(e) =>
                   setForm((f) => ({ ...f, scope: e.target.value as MemoryScope }))
                 }
-                className="rounded-lg border border-[#E5E2DC] bg-white px-2 py-1.5 text-xs focus:border-[#3730A3] focus:outline-none"
+                className="rounded-lg border border-[#E8E1DA] bg-white px-2 py-1.5 text-xs focus:border-[#C50041] focus:outline-none"
               >
                 {SCOPES.map((s) => (
                   <option key={s} value={s}>
@@ -158,7 +158,7 @@ export function MemorySidebar({
               placeholder={t('Titre (ex. Cap rétention Enterprise Q2)', 'Title (e.g. Q2 Enterprise retention focus)')}
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className="w-full rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs focus:border-[#3730A3] focus:outline-none"
+              className="w-full rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs focus:border-[#C50041] focus:outline-none"
             />
             <textarea
               rows={2}
@@ -170,12 +170,12 @@ export function MemorySidebar({
               )}
               value={form.rule}
               onChange={(e) => setForm((f) => ({ ...f, rule: e.target.value }))}
-              className="w-full rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs focus:border-[#3730A3] focus:outline-none"
+              className="w-full rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs focus:border-[#C50041] focus:outline-none"
             />
             <button
               type="submit"
               disabled={saving}
-              className="w-full rounded-lg bg-[#3730A3] py-1.5 text-xs font-semibold text-white hover:bg-[#4338CA] disabled:opacity-50"
+              className="w-full rounded-lg bg-[#C50041] py-1.5 text-xs font-semibold text-white hover:bg-[#5E0028] disabled:opacity-50"
             >
               {saving ? t('Enregistrement…', 'Saving…') : t('Enregistrer la contrainte', 'Save constraint')}
             </button>
@@ -206,7 +206,7 @@ export function MemorySidebar({
         </div>
 
         {visibleConstraints.length === 0 ? (
-          <p className="py-4 text-center text-xs text-[#71717A]">
+          <p className="py-4 text-center text-xs text-[#737373]">
             {t('Aucune contrainte active dans cette vue mémoire.', 'No active constraint in this memory view.')}
           </p>
         ) : (
@@ -214,26 +214,26 @@ export function MemorySidebar({
             {visibleConstraints.map((item) => (
               <div
                 key={item.id}
-                className="group rounded-lg border border-[#E5E2DC] bg-[#F8F7F4]/70 p-2.5"
+                className="group rounded-lg border border-[#E8E1DA] bg-[#FFFCF9]/70 p-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#3730A3] border border-[#E5E2DC]">
+                      <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#C50041] border border-[#E8E1DA]">
                         {item.tier}
                       </span>
                       {item.scope !== 'global' ? (
                         <SegmentBadge segment={item.scope} />
                       ) : (
-                        <span className="text-[10px] text-[#71717A]">Global</span>
+                        <span className="text-[10px] text-[#737373]">Global</span>
                       )}
                     </div>
-                    <p className="mt-1 text-xs font-semibold text-[#18181B]">{item.title}</p>
+                    <p className="mt-1 text-xs font-semibold text-[#1A1A1A]">{item.title}</p>
                     <p className="mt-0.5 text-[11px] leading-relaxed text-[#27272A]">
                       {item.rule}
                     </p>
                     {item.source && (
-                      <p className="mt-1 text-[10px] text-[#71717A]">Source : {item.source}</p>
+                      <p className="mt-1 text-[10px] text-[#737373]">Source : {item.source}</p>
                     )}
                   </div>
                   <button
@@ -242,7 +242,7 @@ export function MemorySidebar({
                     onClick={() => void handleTombstone(item.id)}
                     title="Retirer (Tombstone)"
                     aria-label={`Supprimer la contrainte ${item.title}`}
-                    className="rounded p-1 text-[#71717A] transition hover:bg-red-50 hover:text-[#DC2626] disabled:opacity-40"
+                    className="rounded p-1 text-[#737373] transition hover:bg-red-50 hover:text-[#DC2626] disabled:opacity-40"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -271,8 +271,8 @@ function ScopeChip({
       onClick={onClick}
       className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
         active
-          ? 'border-[#3730A3] bg-[#3730A3] text-white'
-          : 'border-[#E5E2DC] bg-white text-[#52525B] hover:border-[#D4CFC5]'
+          ? 'border-[#C50041] bg-[#C50041] text-white'
+          : 'border-[#E8E1DA] bg-white text-[#615C6B] hover:border-[#D8CEC5]'
       }`}
     >
       {label}

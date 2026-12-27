@@ -23,9 +23,9 @@ export function MemoryProposalCard({
   const resolved = proposal.status === 'accepted' || proposal.status === 'rejected';
 
   return (
-    <div className="rounded-xl border border-[#9A5B32]/35 bg-[#9A5B32]/[0.05] p-3.5">
+    <div className="rounded-xl border border-[#5E0028]/35 bg-[#5E0028]/[0.05] p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#9A5B32]">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5E0028]">
           <Lock className="h-3.5 w-3.5" />
           <span>
             {t(
@@ -35,31 +35,31 @@ export function MemoryProposalCard({
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#18181B] border border-[#E5E2DC]">
+          <span className="rounded bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1A1A1A] border border-[#E8E1DA]">
             {tierLabel}
           </span>
           {proposal.scope !== 'global' ? (
             <SegmentBadge segment={proposal.scope} />
           ) : (
-            <span className="rounded bg-white px-2 py-0.5 text-[10px] font-medium text-[#52525B] border border-[#E5E2DC]">
+            <span className="rounded bg-white px-2 py-0.5 text-[10px] font-medium text-[#615C6B] border border-[#E8E1DA]">
               {scopeLabel}
             </span>
           )}
         </div>
       </div>
 
-      <div className="mt-2.5 rounded-lg border border-[#E5E2DC] bg-white p-2.5 text-xs">
-        <p className="font-semibold text-[#3730A3]">{proposal.title}</p>
-        <p className="mt-0.5 font-medium text-[#18181B]">{proposal.rule}</p>
+      <div className="mt-2.5 rounded-lg border border-[#E8E1DA] bg-white p-2.5 text-xs">
+        <p className="font-semibold text-[#C50041]">{proposal.title}</p>
+        <p className="mt-0.5 font-medium text-[#1A1A1A]">{proposal.rule}</p>
         {proposal.rationale && (
-          <p className="mt-1 text-[11px] text-[#52525B]">{proposal.rationale}</p>
+          <p className="mt-1 text-[11px] text-[#615C6B]">{proposal.rationale}</p>
         )}
       </div>
 
       {resolved ? (
         <p
           className={`mt-2.5 text-[11px] font-semibold ${
-            proposal.status === 'accepted' ? 'text-[#059669]' : 'text-[#71717A]'
+            proposal.status === 'accepted' ? 'text-[#059669]' : 'text-[#737373]'
           }`}
         >
           {proposal.status === 'accepted'
@@ -68,7 +68,7 @@ export function MemoryProposalCard({
         </p>
       ) : (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] text-[#52525B]">
+          <span className="text-[11px] text-[#615C6B]">
             {t(
               'Zéro écriture silencieuse : confirmez pour ancrer cette règle.',
               'Zero silent write: confirm to anchor this rule.',
@@ -79,7 +79,7 @@ export function MemoryProposalCard({
               type="button"
               disabled={busy}
               onClick={() => onDecide(proposal.id, 'reject')}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-medium text-[#52525B] transition hover:bg-[#F8F7F4] hover:text-[#18181B] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E8E1DA] bg-white px-3 py-1.5 text-xs font-medium text-[#615C6B] transition hover:bg-[#FFFCF9] hover:text-[#1A1A1A] disabled:opacity-50"
             >
               <X className="h-3.5 w-3.5" />
               {t('Rejeter', 'Reject')}

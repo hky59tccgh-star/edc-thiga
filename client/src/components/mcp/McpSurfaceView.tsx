@@ -170,19 +170,19 @@ export function McpSurfaceView({ onMutatedWorkspace }: McpSurfaceViewProps) {
     <div className="space-y-5">
       <ConnectorsPanel onMutatedWorkspace={onMutatedWorkspace} />
 
-      <section className="rounded-2xl border border-[#E5E2DC] bg-white p-5">
+      <section className="rounded-2xl border border-[#E8E1DA] bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Plug className="h-4 w-4 text-[#3730A3]" />
-              <h2 className="text-base font-semibold text-[#18181B]">
+              <Plug className="h-4 w-4 text-[#C50041]" />
+              <h2 className="text-base font-semibold text-[#1A1A1A]">
                 {t('Surface 2 · Serveur MCP Dual-Surface', 'Surface 2 · Dual-Surface MCP Server')} ({info?.server ?? 'pulsepo-mcp'})
               </h2>
               <span className="rounded-full bg-[#059669]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#059669]">
                 {t('ADR-006 · Zéro duplication', 'ADR-006 · Zero duplication')}
               </span>
             </div>
-            <p className="max-w-3xl text-xs leading-relaxed text-[#52525B]">
+            <p className="max-w-3xl text-xs leading-relaxed text-[#615C6B]">
               {t(
                 'Le même cœur métier Python (System-1 calibré + LLM Open-Source + Pare-feu PO-I01..PO-I10) alimente simultanément cette WebApp REST et un serveur MCP JSON-RPC 2.0 (stdio pour Claude Desktop / Cursor et POST /api/mcp en HTTP).',
                 'The same Python domain core (calibrated System-1 + Open-Source LLM + PO-I01..PO-I10 Firewall) powers both this REST WebApp and a JSON-RPC 2.0 MCP server (stdio for Claude Desktop / Cursor and HTTP POST /api/mcp).',
@@ -190,10 +190,10 @@ export function McpSurfaceView({ onMutatedWorkspace }: McpSurfaceViewProps) {
             </p>
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
-            <span className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1 font-mono text-[#18181B]">
+            <span className="rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-2.5 py-1 font-mono text-[#1A1A1A]">
               {info?.tools.length ?? 7} {t('outils MCP', 'MCP tools')}
             </span>
-            <span className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1 font-mono text-[#18181B]">
+            <span className="rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-2.5 py-1 font-mono text-[#1A1A1A]">
               {info?.resources.length ?? 3} {t('ressources', 'resources')}
             </span>
           </div>
@@ -202,9 +202,9 @@ export function McpSurfaceView({ onMutatedWorkspace }: McpSurfaceViewProps) {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
-          <section className="rounded-2xl border border-[#E5E2DC] bg-white p-4 space-y-3">
-            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#52525B]">
-              <Wrench className="h-3.5 w-3.5 text-[#3730A3]" />
+          <section className="rounded-2xl border border-[#E8E1DA] bg-white p-4 space-y-3">
+            <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#615C6B]">
+              <Wrench className="h-3.5 w-3.5 text-[#C50041]" />
               {t('Scénarios Live JSON-RPC 2.0 (POST /api/mcp)', 'Live JSON-RPC 2.0 Scenarios (POST /api/mcp)')}
             </h3>
             <div className="space-y-2">
@@ -216,20 +216,20 @@ export function McpSurfaceView({ onMutatedWorkspace }: McpSurfaceViewProps) {
                   onClick={() => void runDemo(call)}
                   className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs transition ${
                     selectedCall.id === call.id
-                      ? 'border-[#3730A3] bg-[#3730A3]/6 text-[#18181B]'
-                      : 'border-[#E5E2DC] bg-[#F8F7F4]/60 text-[#27272A] hover:border-[#3730A3]/40'
+                      ? 'border-[#C50041] bg-[#C50041]/6 text-[#1A1A1A]'
+                      : 'border-[#E8E1DA] bg-[#FFFCF9]/60 text-[#27272A] hover:border-[#C50041]/40'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="font-semibold">{locale === 'en' ? call.labelEn : call.label}</div>
-                    <div className="font-mono text-[10px] text-[#71717A]">{call.badge}</div>
+                    <div className="font-mono text-[10px] text-[#737373]">{call.badge}</div>
                   </div>
-                  <Play className="h-3.5 w-3.5 shrink-0 text-[#3730A3]" />
+                  <Play className="h-3.5 w-3.5 shrink-0 text-[#C50041]" />
                 </button>
               ))}
             </div>
-            <div className="flex items-start gap-2 rounded-xl border border-[#9A5B32]/25 bg-[#9A5B32]/6 p-2.5 text-[11px] text-[#52525B]">
-              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A5B32]" />
+            <div className="flex items-start gap-2 rounded-xl border border-[#5E0028]/25 bg-[#5E0028]/6 p-2.5 text-[11px] text-[#615C6B]">
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5E0028]" />
               <span>
                 {t(
                   'Toute mutation effectuée via MCP (ex. quarantaine injection ou repriorisation) se reflète immédiatement dans les onglets Inbox et Backlog : source de vérité unique.',
@@ -239,41 +239,41 @@ export function McpSurfaceView({ onMutatedWorkspace }: McpSurfaceViewProps) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-[#E5E2DC] bg-white p-4 space-y-2.5">
+          <section className="rounded-2xl border border-[#E8E1DA] bg-white p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#52525B]">
-                <Terminal className="h-3.5 w-3.5 text-[#3730A3]" />
+              <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#615C6B]">
+                <Terminal className="h-3.5 w-3.5 text-[#C50041]" />
                 {t('Configuration .mcp.json (Claude / Cursor)', '.mcp.json Config (Claude / Cursor)')}
               </h3>
               <button
                 type="button"
                 onClick={handleCopyConfig}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DC] px-2 py-1 text-[11px] font-medium text-[#27272A] hover:bg-[#F8F7F4]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E8E1DA] px-2 py-1 text-[11px] font-medium text-[#27272A] hover:bg-[#FFFCF9]"
               >
                 {copied ? <Check className="h-3 w-3 text-[#059669]" /> : <Copy className="h-3 w-3" />}
                 {copied ? t('Copié', 'Copied') : t('Copier', 'Copy')}
               </button>
             </div>
-            <pre className="overflow-x-auto rounded-xl bg-[#18181B] p-3 font-mono text-[11px] leading-relaxed text-[#E4E4E7]">
+            <pre className="overflow-x-auto rounded-xl bg-[#1A1A1A] p-3 font-mono text-[11px] leading-relaxed text-[#E4E4E7]">
               {MCP_JSON_SNIPPET}
             </pre>
           </section>
         </div>
 
         <div className="space-y-4 lg:col-span-7">
-          <section className="rounded-2xl border border-[#E5E2DC] bg-white p-4 space-y-3">
+          <section className="rounded-2xl border border-[#E8E1DA] bg-white p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#52525B]">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#615C6B]">
                 {t('Requête JSON-RPC envoyée', 'JSON-RPC Request Sent')}
               </h3>
-              <span className="font-mono text-[10px] text-[#71717A]">POST /api/mcp</span>
+              <span className="font-mono text-[10px] text-[#737373]">POST /api/mcp</span>
             </div>
-            <pre className="max-h-48 overflow-auto rounded-xl bg-[#F8F7F4] p-3 font-mono text-[11px] text-[#18181B] border border-[#E5E2DC]">
+            <pre className="max-h-48 overflow-auto rounded-xl bg-[#FFFCF9] p-3 font-mono text-[11px] text-[#1A1A1A] border border-[#E8E1DA]">
               {JSON.stringify(selectedCall.payload, null, 2)}
             </pre>
 
             <div className="flex items-center justify-between pt-1">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#52525B]">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#615C6B]">
                 {t('Réponse MCP en direct', 'Live MCP Response')}
               </h3>
               {latencyMs !== null && (
@@ -282,7 +282,7 @@ export function McpSurfaceView({ onMutatedWorkspace }: McpSurfaceViewProps) {
                 </span>
               )}
             </div>
-            <pre className="max-h-[420px] overflow-auto rounded-xl bg-[#18181B] p-3.5 font-mono text-[11px] leading-relaxed text-[#E4E4E7]">
+            <pre className="max-h-[420px] overflow-auto rounded-xl bg-[#1A1A1A] p-3.5 font-mono text-[11px] leading-relaxed text-[#E4E4E7]">
               {running
                 ? t('Exécution JSON-RPC en cours...', 'Running JSON-RPC request...')
                 : responseText ||

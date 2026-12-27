@@ -117,17 +117,17 @@ export function CopilotView({
         <section className="po-card space-y-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#3730A3]/10 text-[#3730A3]">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C50041]/10 text-[#C50041]">
                 <Bot className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-xs font-semibold text-[#18181B]">
+                <h2 className="text-xs font-semibold text-[#1A1A1A]">
                   {t(
                     'Copilote Product Owner · Citations tracées & Abstention honnête',
                     'Product Owner Copilot · Traced Citations & Honest Abstention',
                   )}
                 </h2>
-                <p className="text-[11px] text-[#71717A]">
+                <p className="text-[11px] text-[#737373]">
                   {t(
                     'Interrogez vos feedbacks, l’ARR à risque, les conflits segments ou déclarez une priorité stratégique',
                     'Query feedback, ARR at risk, segment conflicts, or declare a strategic priority',
@@ -141,7 +141,7 @@ export function CopilotView({
                 value={segmentContext}
                 onChange={(e) => setSegmentContext(e.target.value as MemoryScope | '')}
                 aria-label={t('Filtre de segment', 'Segment filter')}
-                className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+                className="rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-2.5 py-1 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none"
               >
                 <option value="">{t('Tous segments', 'All segments')}</option>
                 <option value="enterprise">Focus Enterprise</option>
@@ -153,7 +153,7 @@ export function CopilotView({
                 value={mode}
                 onChange={(e) => setMode(e.target.value as RuntimeMode)}
                 aria-label={t('Mode d’inférence', 'Inference mode')}
-                className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-2.5 py-1 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+                className="rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-2.5 py-1 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none"
               >
                 {(['hybrid', 'ollama', 'openrouter', 'offline'] as RuntimeMode[]).map((m) => (
                   <option key={m} value={m}>
@@ -171,14 +171,14 @@ export function CopilotView({
                 type="button"
                 disabled={asking}
                 onClick={() => void submitQuestion(prompt)}
-                className="group flex flex-col justify-between rounded-xl border border-[#E5E2DC] bg-[#F8F7F4]/80 p-3 text-left transition hover:border-[#3730A3]/40 hover:bg-white disabled:opacity-50"
+                className="group flex flex-col justify-between rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/80 p-3 text-left transition hover:border-[#C50041]/40 hover:bg-white disabled:opacity-50"
               >
-                <span className="font-mono text-[10px] font-semibold uppercase text-[#3730A3]">
+                <span className="font-mono text-[10px] font-semibold uppercase text-[#C50041]">
                   {idx === 2
                     ? t('Test PO-I09 · Mémoire', 'PO-I09 Test · Memory')
                     : `${t('Question PO', 'PO Question')} #${idx + 1}`}
                 </span>
-                <p className="mt-1 text-xs font-medium leading-snug text-[#18181B] group-hover:text-[#3730A3]">
+                <p className="mt-1 text-xs font-medium leading-snug text-[#1A1A1A] group-hover:text-[#C50041]">
                   “{prompt}”
                 </p>
               </button>
@@ -189,11 +189,11 @@ export function CopilotView({
         <section className="space-y-3">
           {turns.length === 0 && !asking && (
             <div className="po-card flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-              <Sparkles className="h-5 w-5 text-[#3730A3]" />
-              <p className="text-xs font-semibold text-[#18181B]">
+              <Sparkles className="h-5 w-5 text-[#C50041]" />
+              <p className="text-xs font-semibold text-[#1A1A1A]">
                 {t('Prêt pour vos questions d’arbitrage produit', 'Ready for your product trade-off questions')}
               </p>
-              <p className="max-w-md text-[11px] text-[#71717A]">
+              <p className="max-w-md text-[11px] text-[#737373]">
                 {t(
                   'Cliquez sur une suggestion ci-dessus (essayez la 3e pour démontrer le garde-fou « Zéro écriture silencieuse » PO-I09 en direct).',
                   'Click any suggestion above (try the 3rd one to live-demo the PO-I09 "Zero silent write" guardrail).',
@@ -218,7 +218,7 @@ export function CopilotView({
             return (
               <div key={turn.id} className="space-y-2.5">
                 <div className="flex justify-end">
-                  <div className="flex max-w-[85%] items-start gap-2 rounded-2xl rounded-tr-sm bg-[#3730A3] px-4 py-2.5 text-xs text-white shadow-xs">
+                  <div className="flex max-w-[85%] items-start gap-2 rounded-2xl rounded-tr-sm bg-[#C50041] px-4 py-2.5 text-xs text-white shadow-xs">
                     <User className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-80" />
                     <p className="leading-relaxed">{turn.question}</p>
                   </div>
@@ -227,8 +227,8 @@ export function CopilotView({
                 <div className="po-card space-y-3 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Bot className="h-4 w-4 text-[#3730A3]" />
-                      <span className="text-xs font-semibold text-[#18181B]">PulsePO</span>
+                      <Bot className="h-4 w-4 text-[#C50041]" />
+                      <span className="text-xs font-semibold text-[#1A1A1A]">PulsePO</span>
                       <RoutingTierPill tier={tier} />
                     </div>
                     <ConfidencePill confidence={turn.response.confidence} label={t('Confiance', 'Confidence')} />
@@ -258,14 +258,14 @@ export function CopilotView({
 
                   {(turn.response.cited_feedback_ids.length > 0 ||
                     turn.response.cited_feature_ids.length > 0) && (
-                    <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E5E2DC]/80 pt-2.5">
-                      <span className="text-[11px] font-medium text-[#71717A]">Citations :</span>
+                    <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E8E1DA]/80 pt-2.5">
+                      <span className="text-[11px] font-medium text-[#737373]">Citations :</span>
                       {turn.response.cited_feedback_ids.map((fbId) => (
                         <button
                           key={fbId}
                           type="button"
                           onClick={() => onJumpToFeedback(fbId)}
-                          className="inline-flex items-center gap-0.5 rounded border border-[#E5E2DC] bg-[#F8F7F4] px-2 py-0.5 font-mono text-[11px] font-medium text-[#3730A3] hover:border-[#3730A3]/40 hover:bg-white"
+                          className="inline-flex items-center gap-0.5 rounded border border-[#E8E1DA] bg-[#FFFCF9] px-2 py-0.5 font-mono text-[11px] font-medium text-[#C50041] hover:border-[#C50041]/40 hover:bg-white"
                         >
                           [{fbId}]
                           <ArrowUpRight className="h-2.5 w-2.5" />
@@ -276,7 +276,7 @@ export function CopilotView({
                           key={featId}
                           type="button"
                           onClick={() => onJumpToFeature(featId)}
-                          className="inline-flex items-center gap-0.5 rounded border border-[#9A5B32]/25 bg-[#9A5B32]/8 px-2 py-0.5 font-mono text-[11px] font-medium text-[#9A5B32] hover:bg-[#9A5B32]/15"
+                          className="inline-flex items-center gap-0.5 rounded border border-[#5E0028]/25 bg-[#5E0028]/8 px-2 py-0.5 font-mono text-[11px] font-medium text-[#5E0028] hover:bg-[#5E0028]/15"
                         >
                           {featId}
                           <ArrowUpRight className="h-2.5 w-2.5" />
@@ -307,8 +307,8 @@ export function CopilotView({
           })}
 
           {asking && (
-            <div className="po-card flex items-center gap-2.5 p-4 text-xs text-[#52525B]">
-              <Sparkles className="h-4 w-4 animate-pulse text-[#3730A3]" />
+            <div className="po-card flex items-center gap-2.5 p-4 text-xs text-[#615C6B]">
+              <Sparkles className="h-4 w-4 animate-pulse text-[#C50041]" />
               <span>
                 {t(
                   'Recherche FTS5 + calibrage System-1 + synthèse en cours…',
@@ -334,12 +334,12 @@ export function CopilotView({
               'Posez une question au Copilote PO ou formulez une contrainte stratégique…',
               'Ask the PO Copilot a question or state a strategic constraint…',
             )}
-            className="flex-1 bg-transparent px-2.5 py-1.5 text-xs text-[#18181B] placeholder:text-[#71717A] focus:outline-none"
+            className="flex-1 bg-transparent px-2.5 py-1.5 text-xs text-[#1A1A1A] placeholder:text-[#737373] focus:outline-none"
           />
           <button
             type="submit"
             disabled={asking || !question.trim()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#3730A3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338CA] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C50041] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50"
           >
             <Send className="h-3.5 w-3.5" />
             {t('Envoyer', 'Send')}

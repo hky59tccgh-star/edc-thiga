@@ -92,14 +92,14 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
     <section className="po-card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#3730A3]/10 text-[#3730A3]">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C50041]/10 text-[#C50041]">
             <Plus className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-xs font-semibold text-[#18181B]">
+            <h2 className="text-xs font-semibold text-[#1A1A1A]">
               {t('Ingestion live · Layer 0 + System-1', 'Live Ingestion · Layer 0 + System-1')}
             </h2>
-            <p className="text-[11px] text-[#71717A]">
+            <p className="text-[11px] text-[#737373]">
               {t(
                 'Ajoutez un feedback client ou déclenchez un scénario de démonstration en 1 clic',
                 'Add a customer feedback item or trigger a 1-click demo scenario',
@@ -113,7 +113,7 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
             type="button"
             disabled={submitting !== null}
             onClick={() => void runSubmission(DEMO_ENTERPRISE_URGENT, 'enterprise')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#9A5B32]/30 bg-[#9A5B32]/10 px-3 py-1.5 text-xs font-semibold text-[#9A5B32] transition hover:bg-[#9A5B32]/15 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#5E0028]/30 bg-[#5E0028]/10 px-3 py-1.5 text-xs font-semibold text-[#5E0028] transition hover:bg-[#5E0028]/15 disabled:opacity-50"
           >
             <Flame className="h-3.5 w-3.5" />
             {submitting === 'enterprise'
@@ -136,7 +136,7 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 text-xs font-medium text-[#18181B] transition hover:bg-[#F8F7F4]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E8E1DA] bg-white px-3 py-1.5 text-xs font-medium text-[#1A1A1A] transition hover:bg-[#FFFCF9]"
           >
             {t('Saisie manuelle', 'Manual entry')}
             {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -189,11 +189,11 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
       {expanded && (
         <form
           onSubmit={handleFormSubmit}
-          className="space-y-3 border-t border-[#E5E2DC] bg-[#F8F7F4]/60 p-4"
+          className="space-y-3 border-t border-[#E8E1DA] bg-[#FFFCF9]/60 p-4"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#52525B]">
+              <label className="mb-1 block text-[11px] font-medium text-[#615C6B]">
                 {t('Canal', 'Channel')}
               </label>
               <select
@@ -201,7 +201,7 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, channel: e.target.value as FeedbackChannel }))
                 }
-                className="w-full rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+                className="w-full rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none"
               >
                 <option value="email">{CHANNEL_I18N[locale].email}</option>
                 <option value="support_ticket">{CHANNEL_I18N[locale].support_ticket}</option>
@@ -210,7 +210,7 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#52525B]">
+              <label className="mb-1 block text-[11px] font-medium text-[#615C6B]">
                 {t('Rôle / Auteur', 'Role / Author')}
               </label>
               <input
@@ -219,11 +219,11 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
                 placeholder="Ex. VP Engineering"
                 value={form.author_role}
                 onChange={(e) => setForm((f) => ({ ...f, author_role: e.target.value }))}
-                className="w-full rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+                className="w-full rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#52525B]">
+              <label className="mb-1 block text-[11px] font-medium text-[#615C6B]">
                 {t('Entreprise', 'Company')}
               </label>
               <input
@@ -232,17 +232,17 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
                 placeholder="Ex. NovaPay"
                 value={form.company}
                 onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))}
-                className="w-full rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+                className="w-full rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#52525B]">Segment</label>
+              <label className="mb-1 block text-[11px] font-medium text-[#615C6B]">Segment</label>
               <select
                 value={form.segment}
                 onChange={(e) =>
                   setForm((f) => ({ ...f, segment: e.target.value as CustomerSegment }))
                 }
-                className="w-full rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+                className="w-full rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none"
               >
                 <option value="enterprise">Enterprise</option>
                 <option value="mid_market">Mid-Market</option>
@@ -250,14 +250,14 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-[#52525B]">ARR (€)</label>
+              <label className="mb-1 block text-[11px] font-medium text-[#615C6B]">ARR (€)</label>
               <input
                 type="number"
                 min={0}
                 step={500}
                 value={form.arr_eur}
                 onChange={(e) => setForm((f) => ({ ...f, arr_eur: Number(e.target.value) || 0 }))}
-                className="w-full rounded-lg border border-[#E5E2DC] bg-white px-2.5 py-1.5 text-xs tabular-nums text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+                className="w-full rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs tabular-nums text-[#1A1A1A] focus:border-[#C50041] focus:outline-none"
               />
             </div>
           </div>
@@ -273,12 +273,12 @@ export function FeedbackComposer({ onSubmit }: FeedbackComposerProps) {
               )}
               value={form.text}
               onChange={(e) => setForm((f) => ({ ...f, text: e.target.value }))}
-              className="flex-1 rounded-lg border border-[#E5E2DC] bg-white px-3 py-2 text-xs text-[#18181B] focus:border-[#3730A3] focus:outline-none"
+              className="flex-1 rounded-lg border border-[#E8E1DA] bg-white px-3 py-2 text-xs text-[#1A1A1A] focus:border-[#C50041] focus:outline-none"
             />
             <button
               type="submit"
               disabled={submitting !== null}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 self-end rounded-lg bg-[#3730A3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338CA] disabled:opacity-50"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 self-end rounded-lg bg-[#C50041] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" />
               {submitting === 'manual'

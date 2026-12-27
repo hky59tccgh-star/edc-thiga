@@ -64,8 +64,8 @@ export function ChannelBadge({ channel }: { channel: FeedbackChannel | string })
           ? Users
           : MessageSquare;
   return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-[#E5E2DC] bg-[#F8F7F4] px-2 py-0.5 text-[11px] font-medium text-[#52525B]">
-      <Icon className="h-3 w-3 text-[#71717A]" />
+    <span className="inline-flex items-center gap-1 rounded-md border border-[#E8E1DA] bg-[#FFFCF9] px-2 py-0.5 text-[11px] font-medium text-[#615C6B]">
+      <Icon className="h-3 w-3 text-[#737373]" />
       {label}
     </span>
   );
@@ -109,8 +109,8 @@ export function RoutingTierPill({ tier }: { tier?: string }) {
   const style = isTier0
     ? 'bg-emerald-50 text-[#059669] border-[#059669]/25'
     : isTier2
-      ? 'bg-[#3730A3]/10 text-[#3730A3] border-[#3730A3]/25'
-      : 'bg-[#9A5B32]/10 text-[#9A5B32] border-[#9A5B32]/25';
+      ? 'bg-[#C50041]/10 text-[#C50041] border-[#C50041]/25'
+      : 'bg-[#5E0028]/10 text-[#5E0028] border-[#5E0028]/25';
 
   const Icon = isTier0 ? Zap : isTier2 ? Sparkles : Cpu;
 
@@ -160,16 +160,16 @@ export function TraceBar({ trace }: { trace?: PipelineTrace | null }) {
   const iterations = getTraceIterations(trace);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-2 text-xs text-[#52525B]">
-      <span className="font-semibold text-[#18181B]">{t('Trace pipeline', 'Pipeline trace')}</span>
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-3 py-2 text-xs text-[#615C6B]">
+      <span className="font-semibold text-[#1A1A1A]">{t('Trace pipeline', 'Pipeline trace')}</span>
       {tier && <RoutingTierPill tier={tier} />}
       {trace.provider_used && (
-        <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] border border-[#E5E2DC]">
+        <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] border border-[#E8E1DA]">
           {trace.provider_used}
         </span>
       )}
       {model && (
-        <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] border border-[#E5E2DC]">
+        <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] border border-[#E8E1DA]">
           {model}
         </span>
       )}
