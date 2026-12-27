@@ -11,7 +11,7 @@ PulsePO est déployé en architecture **Cloudflare Pages + Cloudflare Workers** 
 
 - **Zéro secret côté client** : `OPENROUTER_API_KEY` est stocké exclusivement en tant que Worker Secret chiffré côté Cloudflare (`cf deploy --secrets-file`).
 - **État persistant sans état global mutable** : toute la persistance démo (feedbacks, quarantaine Layer 0, features priorisées, User Stories, mémoire 4-Tiers, signaux HITL et traces MLflow) vit dans le Durable Object SQLite `PulsePOWorkspaceDO`.
-- **Parité fonctionnelle** : les 10 invariants `PO-I01..PO-I10`, la détection d'injection bilingue EN/FR (y compris `SYN2-005`), le moteur RICE/WSJF/MoSCoW, le Studio US + 4 cas QA, les 6 connecteurs Draft-Only et les 7 outils MCP fonctionnent à l'edge.
+- **Parité fonctionnelle & scan antivirus pré-import** : les 10 invariants `PO-I01..PO-I10`, le scanner de sécurité pré-import (`worker/src/file_scanner.ts` — magic bytes, signature EICAR, scripts actifs, formules Excel DDE, bombes JSON + SHA-256), la détection d'injection bilingue EN/FR (y compris `SYN2-005`), le moteur RICE/WSJF/MoSCoW, le Studio US + 4 cas QA, les 6 connecteurs Draft-Only et les 7 outils MCP fonctionnent à l'edge. Voir [`docs/file-import-security.md`](./file-import-security.md).
 
 ## Redéployer en 2 commandes
 

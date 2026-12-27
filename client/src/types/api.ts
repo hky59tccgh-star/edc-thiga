@@ -214,9 +214,28 @@ export interface ConnectorExportResponse {
 export type ImportFormat = 'csv' | 'json';
 export type ImportSourceHint = 'zendesk' | 'jira' | 'monday' | 'auto';
 
+export interface FileScanThreat {
+  code: string;
+  severity: 'critical' | 'high' | 'warning';
+  detail: string;
+}
+
+export interface FileScanReport {
+  clean: boolean;
+  engine: string;
+  sha256: string;
+  bytes_scanned: number;
+  duration_ms: number;
+  threats: FileScanThreat[];
+  warnings: string[];
+  formulas_neutralized?: number;
+  clamav_checked?: boolean;
+}
+
 export interface ImportFileRequest {
   format: ImportFormat;
   source_hint?: ImportSourceHint;
+  filename?: string;
   content: string;
 }
 
@@ -228,6 +247,7 @@ export interface ImportFileResponse {
   reconciled_arr_eur: number;
   source_detected: string;
   feedback_ids: string[];
+  security_scan?: FileScanReport;
 }
 
 export interface ReleaseQuarantineRequest {

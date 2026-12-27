@@ -15,6 +15,7 @@ from pulsepo.domain.models import (
     FeedbackCreateRequest,
     PrioritizeRequest,
 )
+from pulsepo.services.file_scanner import neutralize_csv_cell
 from pulsepo.services.workspace_modes import get_workspace_meta
 
 if TYPE_CHECKING:
@@ -229,7 +230,7 @@ def export_backlog_csv(svc: ServiceContainer) -> str:
     ])
     for feat in features:
         writer.writerow([
-            feat.rank, feat.id, feat.moscow, feat.title, feat.theme,
+            feat.rank, feat.id, feat.moscow, neutralize_csv_cell(feat.title), feat.theme,
             f"{feat.composite_score:.2f}", f"{feat.rice_score:.2f}", f"{feat.wsjf_score:.2f}",
             feat.story_points, feat.arr_at_risk_eur, str(feat.is_security_compliance).lower(),
             ";".join(feat.feedback_ids),

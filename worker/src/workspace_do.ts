@@ -7,6 +7,7 @@ import {
   prioritizeFeaturesInState,
   sanitizePii,
 } from './engine';
+import { scanImportContent } from './file_scanner';
 import { parseAndNormalizeImport } from './import_parser';
 import {
   buildBlankWorkspaceState,
@@ -318,6 +319,15 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
       return jsonRes(res);
     }
 
+    if (method === 'POST' && path === '/api/connectors/scan-file') {
+      const fmt = String(body.format ?? 'csv').toLowerCase();
+      if (fmt !== 'csv' && fmt !== 'json') return jsonRes({ detail: "Format 'csv' ou 'json' requis." }, 400);
+      const content = String(body.content ?? '');
+      const filename = typeof body.filename === 'string' ? body.filename : undefined;
+      const report = await scanImportContent(content, fmt, filename);
+      return jsonRes(report);
+    }
+
     if (method === 'POST' && path === '/api/connectors/import-file') {
       const fmt = String(body.format ?? 'csv').toLowerCase();
       if (fmt !== 'csv' && fmt !== 'json') return jsonRes({ detail: "Format 'csv' ou 'json' requis." }, 400);
@@ -325,6 +335,12 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
       if (!content.trim()) return jsonRes({ detail: "Le champ 'content' est requis." }, 400);
       if (new TextEncoder().encode(content).length > MAX_IMPORT_BYTES) {
         return jsonRes({ detail: 'Fichier trop volumineux (limite 2 Mo).' }, 413);
+      }
+      const filename = typeof body.filename === 'string' ? body.filename : undefined;
+      const scan = await scanImportContent(content, fmt, filename);
+      if (!scan.clean) {
+        const summary = scan.threats.map((t) => `${t.code}: ${t.detail}`).join('; ');
+        return jsonRes({ detail: `Import bloqué par l'analyse de sécurité : ${summary}`, security_scan: scan }, 422);
       }
       try {
         const bundle = parseAndNormalizeImport(fmt, content, String(body.source_hint ?? 'auto'));
@@ -356,6 +372,7 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
           reconciled_arr_eur: arrSum,
           source_detected: bundle.source_detected,
           feedback_ids: ids,
+          security_scan: scan,
         });
       } catch (err) {
         return jsonRes({ detail: err instanceof Error ? err.message : 'Import impossible' }, 400);

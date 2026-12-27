@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, FileJson, FileSpreadsheet, ShieldAlert, Upload, X } from 'lucide-react';
+import { CheckCircle2, FileJson, FileSpreadsheet, ShieldAlert, ShieldCheck, Upload, X } from 'lucide-react';
 import { pulsepoApi } from '../../api/pulsepo';
 import { useI18n } from '../../i18n/I18nContext';
 import type { ImportFileResponse, ImportFormat, ImportSourceHint } from '../../types/api';
@@ -50,8 +50,35 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setFormat(file.name.toLowerCase().endsWith('.json') ? 'json' : 'csv');
-    setContent(await file.text());
+    if (file.size > 2_000_000) {
+      setError(t('Fichier refusé : taille supérieure à 2 Mo.', 'File rejected: exceeds 2 MB limit.'));
+      setResult(null);
+      return;
+    }
+    const lowName = file.name.toLowerCase();
+    if (!lowName.endsWith('.csv') && !lowName.endsWith('.json') && !lowName.endsWith('.txt')) {
+      setError(
+        t(
+          'Format bloqué par sécurité : seuls les fichiers .csv et .json sont acceptés.',
+          'Blocked by security policy: only .csv and .json files are accepted.',
+        ),
+      );
+      setResult(null);
+      return;
+    }
+    const text = await file.text();
+    if (text.includes('\u0000') || text.startsWith('MZ') || text.startsWith('PK\u0003\u0004') || text.startsWith('%PDF-')) {
+      setError(
+        t(
+          'Fichier bloqué avant envoi : contenu binaire ou exécutable déguisé détecté.',
+          'File blocked before upload: disguised binary or executable content detected.',
+        ),
+      );
+      setResult(null);
+      return;
+    }
+    setFormat(lowName.endsWith('.json') ? 'json' : 'csv');
+    setContent(text);
     setFileName(file.name);
     setError(null);
     setResult(null);
@@ -72,7 +99,12 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
     setSubmitting(true);
     setError(null);
     try {
-      const res = await pulsepoApi.importFeedbackFile({ format, source_hint: sourceHint, content });
+      const res = await pulsepoApi.importFeedbackFile({
+        format,
+        source_hint: sourceHint,
+        filename: fileName ?? undefined,
+        content,
+      });
       setResult(res);
       await onImported(res);
     } catch (err) {
@@ -102,8 +134,8 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
             </h2>
             <p className="text-[11px] text-[#737373]">
               {t(
-                'Classement automatique, calcul du revenu impacté et lien direct avec votre backlog',
-                'Automatic categorization, revenue impact calculation, and direct backlog linking',
+                'Analyse sécurité & antivirus automatique avant import, puis classement et lien direct avec votre backlog',
+                'Automatic security & malware scan before import, followed by categorization and backlog linking',
               )}
             </p>
           </div>
@@ -154,8 +186,9 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
           />
 
           {error && (
-            <div className="rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/8 px-3 py-2 text-xs text-[#991B1B]">
-              {error}
+            <div className="flex items-start gap-2 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/8 px-3 py-2.5 text-xs text-[#991B1B]">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" />
+              <span>{error}</span>
             </div>
           )}
 
@@ -171,6 +204,12 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                {result.security_scan?.clean && (
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[#059669]/30 bg-white px-2 py-0.5 font-semibold text-[#065F46]">
+                    <ShieldCheck className="h-3 w-3 text-[#059669]" />
+                    {t('Fichier vérifié · 0 menace', 'File scanned · 0 threats')} ({result.security_scan.duration_ms} ms)
+                  </span>
+                )}
                 <span className="rounded-md border border-[#059669]/25 bg-white px-2 py-0.5 font-mono font-semibold text-[#065F46]">
                   {t(
                     `${result.imported_count} importés (${result.valid_count} valides)`,

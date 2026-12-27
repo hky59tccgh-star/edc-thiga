@@ -19,6 +19,8 @@
 | **Architecture Decision Records** | Décisions techniques & produit tracées (`ADR-001` à `ADR-008`) : stack locale, System-1/System-2, invariants, mémoire, evals, MCP & QA, UX adoption, Self-Improving Harness | [adr/](./adr/) |
 | **Pipeline Données Synthétiques (v2)** | Générateur Clean-Room stratifié 6 axes + 4 portes (Jaccard/Cosine, Meta-Verifier indépendant Jev 1.16, SHA-256) | [synthetic-eval-pipeline.md](./synthetic-eval-pipeline.md) |
 | **Guide MLflow (Self-Hosted & Databricks)** | Connexion MLflow Tracking REST v2.0 (buffer local, Self-Hosted Docker/Basic Auth, Managed Databricks) & export DPO | [mlflow-tracking-guide.md](./mlflow-tracking-guide.md) |
+| **Sécurité & Scan Antivirus Fichiers** | Chaîne de scan pré-import 5 couches (magic bytes, EICAR, scripts, OWASP CSV/DDE, ClamAV `INSTREAM`, Cloudflare WAF) | [file-import-security.md](./file-import-security.md) |
+| **Déploiement Cloudflare (`edc-thiga`)** | Architecture Pages + Workers + Durable Objects SQLite, secrets chiffrés & commandes de redéploiement | [cloudflare-deployment.md](./cloudflare-deployment.md) |
 | **Résultats Empiriques & Benchmarks** | Comparatif calibrage (ECE/Brier), latence, coût et fidélité de grounding entre Tier 0, System-1 Decision Models et LLMs | [benchmarks/empirical-results.md](./benchmarks/empirical-results.md) |
 | **Deck de Soutenance 16:9 (11 Slides)** | Plan des 11 slides exécutives Stitch 16:9 + liens directs canevas UI (7 écrans) & Deck | [slides-outline.md](./slides-outline.md) |
 | **Conducteur de Soutenance (30 min)** | Script chronométré (10 min démo live, 5 min architecture, 5 min démarche, 10 min Q&A jury) | [presentation-thiga-30min.md](./presentation-thiga-30min.md) |

@@ -1,3 +1,4 @@
+import { neutralizeCsvCell } from './file_scanner';
 import {
   CALIBRATION_ABSTENTION_THRESHOLD,
   CHURN_CUES,
@@ -423,7 +424,7 @@ export function exportBacklogCsvFromState(state: WorkspaceState): string {
     [
       f.rank,
       f.id,
-      `"${f.title.replace(/"/g, '""')}"`,
+      `"${neutralizeCsvCell(f.title).replace(/"/g, '""')}"`,
       f.moscow,
       f.composite_score,
       f.rice_score,
