@@ -11,7 +11,7 @@ export type PrioritizationFramework = 'composite' | 'rice' | 'wsjf' | 'moscow';
 export type MoSCoWLabel = 'Must' | 'Should' | 'Could' | 'Wont' | "Won't";
 export type MemoryTier = 'turn' | 'sprint' | 'evergreen' | 'inferred';
 export type MemoryScope = 'global' | 'enterprise' | 'mid_market' | 'smb';
-export type WorkspaceTab = 'inbox' | 'backlog' | 'stories' | 'copilot' | 'benchmarks' | 'mcp';
+export type WorkspaceTab = 'inbox' | 'backlog' | 'stories' | 'copilot' | 'integrations';
 
 export interface DecisionAudit {
   engine?: string;

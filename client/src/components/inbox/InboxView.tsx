@@ -104,12 +104,12 @@ export function InboxView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-sm font-bold text-[#1A1A1A]">
-            {t('Inbox Signaux Clients & Triage Layer 0', 'Customer Signals Inbox & Layer 0 Triage')}
+            {t('Retours clients centralisés', 'Centralized Customer Feedback')}
           </h1>
           <p className="text-xs text-[#737373]">
             {t(
-              `${feedbacks.length} signaux collectés · ${quarantinedCount} isolé(s) en quarantaine PO-I07`,
-              `${feedbacks.length} signals collected · ${quarantinedCount} isolated in PO-I07 quarantine`,
+              `${feedbacks.length} retours collectés · ${quarantinedCount} message(s) suspect(s) mis de côté`,
+              `${feedbacks.length} feedback items · ${quarantinedCount} suspicious item(s) set aside`,
             )}
           </p>
         </div>
@@ -154,7 +154,7 @@ export function InboxView({
                 }`}
               >
                 <ShieldAlert className="h-3.5 w-3.5" />
-                {t('Quarantaine', 'Quarantine')} ({quarantinedCount})
+                {t('À vérifier', 'Needs review')} ({quarantinedCount})
               </button>
 
               {hasFilters && (

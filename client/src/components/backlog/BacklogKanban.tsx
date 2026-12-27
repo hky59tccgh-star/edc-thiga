@@ -230,9 +230,9 @@ export function BacklogKanban({
                             </span>
                           )}
                           {feat.is_security_compliance && (
-                            <span className="inline-flex items-center gap-0.5 rounded bg-[#059669]/10 px-1.5 py-0.5 font-mono text-[#059669]">
+                            <span className="inline-flex items-center gap-0.5 rounded bg-[#059669]/10 px-1.5 py-0.5 text-[#059669]">
                               <ShieldCheck className="h-3 w-3" />
-                              PO-I08
+                              {t('Sécurité', 'Security')}
                             </span>
                           )}
                           {inSprint && (

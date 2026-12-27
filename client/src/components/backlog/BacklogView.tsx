@@ -6,7 +6,6 @@ import type { StrategyWeights } from '../../types/api';
 import type {
   FeatureItem,
   FeedbackItem,
-  PipelineTrace,
   PrioritizationFramework,
   StrategyPreset,
   UserStory,
@@ -30,7 +29,6 @@ interface BacklogViewProps {
   recommendedSprintIds: string[];
   recommendedSprintPoints: number | null;
   sprintCapacity: number | null;
-  trace: PipelineTrace | null;
   onSelectFeature: (featureId: string) => void;
   onSelectPreset: (preset: StrategyPreset) => void;
   onSelectFramework: (framework: PrioritizationFramework) => void;
@@ -60,7 +58,6 @@ export function BacklogView({
   recommendedSprintIds,
   recommendedSprintPoints,
   sprintCapacity,
-  trace,
   onSelectFeature,
   onSelectPreset,
   onSelectFramework,
@@ -119,7 +116,6 @@ export function BacklogView({
         explanationSummary={explanationSummary}
         recommendedSprintPoints={recommendedSprintPoints}
         sprintCapacity={sprintCapacity}
-        trace={trace}
         onSelectPreset={onSelectPreset}
         onSelectFramework={onSelectFramework}
         onApplyWeights={onApplyWeights}
@@ -140,8 +136,8 @@ export function BacklogView({
               {t('Vue d’arbitrage : ', 'Prioritization view: ')}
               <strong className="text-[#1A1A1A]">
                 {viewMode === 'matrix'
-                  ? t('Table comparative (style Monday)', 'Comparison table (Monday-style)')
-                  : t('Kanban (MoSCoW / Capacité Sprint)', 'Kanban (MoSCoW / Sprint Capacity)')}
+                  ? t('Tableau comparatif', 'Comparison table')
+                  : t('Kanban de capacité sprint', 'Sprint capacity Kanban')}
               </strong>
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -165,7 +161,7 @@ export function BacklogView({
                   }`}
                 >
                   <Rows3 className="h-3.5 w-3.5" />
-                  Table (Monday)
+                  {t('Tableau', 'Table')}
                 </button>
                 <button
                   type="button"
@@ -177,7 +173,7 @@ export function BacklogView({
                   }`}
                 >
                   <Columns3 className="h-3.5 w-3.5" />
-                  Kanban (MoSCoW / Sprint)
+                  {t('Kanban Sprint', 'Sprint Kanban')}
                 </button>
               </div>
             </div>

@@ -3,16 +3,14 @@ import { BacklogView } from './components/backlog/BacklogView';
 import { ErrorPanel, LoadingPanel } from './components/common/EmptyState';
 import { ToastStack } from './components/common/Toast';
 import { CopilotView } from './components/copilot/CopilotView';
-import { BenchmarksView } from './components/evals/BenchmarksView';
 import { InboxView } from './components/inbox/InboxView';
 import { SidebarRail } from './components/layout/SidebarRail';
 import { TabNav } from './components/layout/TabNav';
 import { TopBar } from './components/layout/TopBar';
-import { McpSurfaceView } from './components/mcp/McpSurfaceView';
+import { ConnectorsPanel } from './components/mcp/ConnectorsPanel';
 import { StoryStudioView } from './components/stories/StoryStudioView';
 import { useI18n } from './i18n/I18nContext';
 import { useWorkspace } from './hooks/useWorkspace';
-import type { HarnessFeedbackResponse } from './types/api';
 import type { WorkspaceTab } from './types/domain';
 
 export default function App() {
@@ -43,14 +41,13 @@ export default function App() {
     setActiveTab('stories');
   }
 
-  function handleHarnessSignal(res: HarnessFeedbackResponse) {
-    const { total_events, outer_loop_quorum, quorum_ready } = res.summary;
+  function handlePmFeedbackSaved() {
     ws.pushToast(
-      quorum_ready ? 'success' : 'info',
-      t('Signal HITL Harness enregistré', 'HITL Harness signal recorded'),
+      'success',
+      t('Retour enregistré', 'Feedback saved'),
       t(
-        `Quorum Outer Loop : ${total_events}/${outer_loop_quorum}${quorum_ready ? ' (prêt !)' : ''}.`,
-        `Outer Loop Quorum: ${total_events}/${outer_loop_quorum}${quorum_ready ? ' (ready!)' : ''}.`,
+        'Merci — vos retours affinent les prochaines recommandations.',
+        'Thanks — your feedback refines upcoming recommendations.',
       ),
     );
   }
@@ -70,8 +67,6 @@ export default function App() {
         activeTab={activeTab}
         collapsed={railCollapsed}
         mobileOpen={mobileNavOpen}
-        summary={data?.summary ?? null}
-        health={ws.health}
         counts={counts}
         onSelectTab={setActiveTab}
         onToggleCollapse={() => setRailCollapsed((prev) => !prev)}
@@ -84,9 +79,7 @@ export default function App() {
           productName={data?.product_name ?? 'Kairo PM'}
           summary={data?.summary ?? null}
           isAnalyzing={ws.isAnalyzing}
-          isResetting={ws.isResetting}
           onAnalyze={() => void ws.handleAnalyze()}
-          onResetDemo={() => void ws.handleResetDemo()}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
 
@@ -102,8 +95,8 @@ export default function App() {
               detail={
                 ws.error ??
                 t(
-                  'Démarrez le backend FastAPI (`make dev-backend`) sur http://127.0.0.1:8000 puis réessayez.',
-                  'Start the FastAPI backend (`make dev-backend`) on http://127.0.0.1:8000 and retry.',
+                  'Impossible de charger l’espace produit pour le moment. Réessayez dans un instant.',
+                  'Unable to load the product workspace right now. Please try again shortly.',
                 )
               }
               onRetry={ws.reload}
@@ -139,7 +132,6 @@ export default function App() {
                   recommendedSprintIds={ws.recommendedSprintIds}
                   recommendedSprintPoints={ws.recommendedSprintPoints}
                   sprintCapacity={ws.sprintCapacity}
-                  trace={ws.priorityTrace}
                   onSelectFeature={setSelectedFeatureId}
                   onSelectPreset={ws.handleSelectPreset}
                   onSelectFramework={ws.handleSelectFramework}
@@ -162,7 +154,7 @@ export default function App() {
                   onCopiedMarkdown={() =>
                     ws.pushToast(
                       'success',
-                      t('Markdown copié dans le presse-papiers', 'Markdown copied to clipboard'),
+                      t('Markdown copié', 'Markdown copied'),
                       t('Prêt à être collé dans Jira ou Linear.', 'Ready to paste into Jira or Linear.'),
                     )
                   }
@@ -170,16 +162,16 @@ export default function App() {
                     ws.pushToast(
                       'success',
                       t(
-                        `Draft ${target === 'jira' ? 'Jira' : 'Linear'} généré (PO-I09)`,
-                        `${target === 'jira' ? 'Jira' : 'Linear'} Draft generated (PO-I09)`,
+                        `Brouillon ${target === 'jira' ? 'Jira' : 'Linear'} prêt`,
+                        `${target === 'jira' ? 'Jira' : 'Linear'} draft ready`,
                       ),
                       t(
-                        `${storyId} · TC-01..TC-0${Math.min(qaCount, 9)} inclus · mode dry_run_draft.`,
-                        `${storyId} · TC-01..TC-0${Math.min(qaCount, 9)} included · dry_run_draft mode.`,
+                        `${storyId} avec ${qaCount} scénarios QA — prêt à relire avant publication.`,
+                        `${storyId} with ${qaCount} QA scenarios — ready to review before publishing.`,
                       ),
                     )
                   }
-                  onHarnessSignal={handleHarnessSignal}
+                  onHarnessSignal={handlePmFeedbackSaved}
                 />
               )}
 
@@ -193,19 +185,11 @@ export default function App() {
                   onDeleteMemory={ws.handleDeleteMemory}
                   onJumpToFeedback={jumpToFeedback}
                   onJumpToFeature={jumpToFeature}
-                  onHarnessSignal={handleHarnessSignal}
+                  onHarnessSignal={handlePmFeedbackSaved}
                 />
               )}
 
-              {activeTab === 'benchmarks' && (
-                <BenchmarksView
-                  benchmarks={ws.benchmarks}
-                  loading={ws.loadingBenchmarks}
-                  onRefresh={() => void ws.refreshBenchmarks()}
-                />
-              )}
-
-              {activeTab === 'mcp' && <McpSurfaceView onMutatedWorkspace={ws.reload} />}
+              {activeTab === 'integrations' && <ConnectorsPanel onMutatedWorkspace={ws.reload} />}
             </>
           )}
         </main>

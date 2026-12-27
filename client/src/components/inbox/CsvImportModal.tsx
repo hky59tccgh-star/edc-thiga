@@ -102,8 +102,8 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
             </h2>
             <p className="text-[11px] text-[#737373]">
               {t(
-                'Filtrage Layer 0 (PO-I07), réconciliation ARR et rattachement features automatique',
-                'Layer 0 filtering (PO-I07), ARR reconciliation, and automatic feature linking',
+                'Classement automatique, calcul du revenu impacté et lien direct avec votre backlog',
+                'Automatic categorization, revenue impact calculation, and direct backlog linking',
               )}
             </p>
           </div>
@@ -116,7 +116,7 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => applyPreset('zendesk')} className="inline-flex items-center gap-1.5 rounded-lg border border-[#5E0028]/30 bg-[#5E0028]/10 px-3 py-1.5 text-xs font-semibold text-[#5E0028] transition hover:bg-[#5E0028]/15">
               <FileSpreadsheet className="h-3.5 w-3.5" />
-              {t('Charger exemple Zendesk CSV (avec injection cachée)', 'Load Zendesk CSV sample (with hidden injection)')}
+              {t('Charger exemple Zendesk CSV', 'Load Zendesk CSV sample')}
             </button>
             <button type="button" onClick={() => applyPreset('jira')} className="inline-flex items-center gap-1.5 rounded-lg border border-[#C50041]/25 bg-[#C50041]/8 px-3 py-1.5 text-xs font-semibold text-[#C50041] transition hover:bg-[#C50041]/15">
               <FileJson className="h-3.5 w-3.5" />
@@ -180,8 +180,8 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
                 <span className="inline-flex items-center gap-1 rounded-md border border-[#DC2626]/25 bg-white px-2 py-0.5 font-mono font-semibold text-[#DC2626]">
                   <ShieldAlert className="h-3 w-3" />
                   {t(
-                    `${result.quarantined_count} mises en quarantaine PO-I07`,
-                    `${result.quarantined_count} quarantined (PO-I07)`,
+                    `${result.quarantined_count} message(s) à vérifier`,
+                    `${result.quarantined_count} item(s) to review`,
                   )}
                 </span>
                 <span className="rounded-md border border-[#C50041]/25 bg-white px-2 py-0.5 font-mono text-[#C50041]">
@@ -198,7 +198,7 @@ export function CsvImportModal({ open, onClose, onImported }: CsvImportModalProp
             </button>
             <button type="submit" disabled={submitting || !content.trim()} className="inline-flex items-center gap-1.5 rounded-lg bg-[#C50041] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50">
               <Upload className="h-3.5 w-3.5" />
-              {submitting ? t('Import & Triage Layer 0…', 'Importing & Layer 0 Triage…') : t('Lancer l’import', 'Run import')}
+              {submitting ? t('Import en cours…', 'Importing…') : t('Lancer l’import', 'Run import')}
             </button>
           </div>
         </form>

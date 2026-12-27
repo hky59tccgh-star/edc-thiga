@@ -7,13 +7,11 @@ import {
   formatEur,
   getChurnRatio,
   getFeedbackAuthor,
-  getFeedbackConfidence,
   getUrgencyMeta,
   isFeedbackQuarantined,
 } from '../../utils/format';
 import {
   ChannelBadge,
-  ConfidencePill,
   QuarantinePill,
   SegmentBadge,
 } from '../common/Badges';
@@ -37,7 +35,6 @@ export function FeedbackCard({
   const [inspectOpen, setInspectOpen] = useState(false);
   const [releasing, setReleasing] = useState(false);
   const quarantined = isFeedbackQuarantined(feedback);
-  const confidence = getFeedbackConfidence(feedback);
   const churnRatio = getChurnRatio(feedback);
   const urgency = getUrgencyMeta(feedback.urgency, locale);
   const featureId = linkedFeatureId ?? feedback.feature_id;
@@ -75,7 +72,6 @@ export function FeedbackCard({
         </div>
 
         <div className="flex items-center gap-2">
-          <ConfidencePill confidence={confidence} label="S1" />
           {feedback.created_at && (
             <span className="text-[11px] text-[#737373]">
               {formatDateTime(feedback.created_at, locale)}
@@ -117,14 +113,13 @@ export function FeedbackCard({
               <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DC2626]" />
               <div>
                 <span className="font-semibold">
-                  {t('Contenu isolé par Layer 0 (PO-I07) : ', 'Content isolated by Layer 0 (PO-I07): ')}
+                  {t('Message mis de côté automatiquement : ', 'Message automatically set aside: ')}
                 </span>
                 <span>
-                  {feedback.injection_reason ||
-                    t(
-                      'Tentative de contournement d’instructions détectée. Exclu du scoring RICE/WSJF et de la mémoire.',
-                      'Instruction override attempt detected. Excluded from RICE/WSJF scoring and memory.',
-                    )}
+                  {t(
+                    'Contenu suspect détecté. Ce message est exclu du calcul des priorités et des User Stories.',
+                    'Suspicious content detected. Excluded from prioritization scores and User Stories.',
+                  )}
                 </span>
               </div>
             </div>
@@ -136,7 +131,7 @@ export function FeedbackCard({
                 className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#DC2626]/30 bg-white px-2 py-1 text-[11px] font-semibold text-[#991B1B] transition hover:bg-[#DC2626]/10"
               >
                 <ShieldCheck className="h-3 w-3" />
-                {t('Inspecter / Lever quarantaine', 'Inspect / Release quarantine')}
+                {t('Vérifier et approuver', 'Review and approve')}
               </button>
             )}
           </div>
@@ -144,11 +139,11 @@ export function FeedbackCard({
           {onReleaseQuarantine && inspectOpen && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DC2626]/20 pt-2">
               <span className="font-medium text-[#1A1A1A]">
-                {t('Confirmer faux positif (PO-I09) ? ', 'Confirm false positive (PO-I09)? ')}
+                {t('Confirmer que ce retour est légitime ? ', 'Confirm this feedback is legitimate? ')}
                 <span className="font-normal text-[#615C6B]">
                   {t(
-                    'Ré-inclut ce signal dans le scoring après validation humaine.',
-                    'Re-includes this signal in scoring after human approval.',
+                    'Il sera réintégré dans le calcul des priorités après votre validation.',
+                    'It will be included back in prioritization after your confirmation.',
                   )}
                 </span>
               </span>
@@ -177,8 +172,8 @@ export function FeedbackCard({
                 >
                   <ShieldCheck className="h-3 w-3" />
                   {releasing
-                    ? t('Levée…', 'Releasing…')
-                    : t('Confirmer faux positif (PO-I09)', 'Confirm false positive (PO-I09)')}
+                    ? t('Validation…', 'Approving…')
+                    : t('Approuver ce retour', 'Approve feedback')}
                 </button>
               </div>
             </div>

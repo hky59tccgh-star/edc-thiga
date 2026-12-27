@@ -101,10 +101,10 @@ export function MemorySidebar({
             <Brain className="h-4 w-4 text-[#C50041]" />
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
-                {t('Mémoire Produit (4-Tier)', 'Product Memory (4-Tier)')}
+                {t('Règles produit actives', 'Active Product Rules')}
               </h3>
               <p className="text-[10px] text-[#737373]">
-                Turn &gt; Sprint &gt; Evergreen &gt; Inferred · Tombstone
+                {t('OKR, capacité sprint et garde-fous stratégiques', 'OKRs, sprint capacity & strategic guardrails')}
               </p>
             </div>
           </div>
@@ -190,17 +190,17 @@ export function MemorySidebar({
           />
           <ScopeChip
             active={viewFilter === 'sprint'}
-            label={`Sprint (${activeConstraints.filter((m) => m.tier === 'sprint').length})`}
+            label={`${t('Sprint actif', 'Active sprint')} (${activeConstraints.filter((m) => m.tier === 'sprint').length})`}
             onClick={() => setViewFilter('sprint')}
           />
           <ScopeChip
             active={viewFilter === 'evergreen'}
-            label={`Evergreen (${activeConstraints.filter((m) => m.tier === 'evergreen').length})`}
+            label={`${t('Durables', 'Durable')} (${activeConstraints.filter((m) => m.tier === 'evergreen').length})`}
             onClick={() => setViewFilter('evergreen')}
           />
           <ScopeChip
             active={viewFilter === 'segment'}
-            label={`Segment (${activeConstraints.filter((m) => m.scope !== 'global').length})`}
+            label={`${t('Par segment', 'By segment')} (${activeConstraints.filter((m) => m.scope !== 'global').length})`}
             onClick={() => setViewFilter('segment')}
           />
         </div>
@@ -219,8 +219,8 @@ export function MemorySidebar({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#C50041] border border-[#E8E1DA]">
-                        {item.tier}
+                      <span className="rounded border border-[#E8E1DA] bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#C50041]">
+                        {MEMORY_TIER_I18N[locale][item.tier as MemoryTier] ?? item.tier}
                       </span>
                       {item.scope !== 'global' ? (
                         <SegmentBadge segment={item.scope} />
@@ -240,7 +240,7 @@ export function MemorySidebar({
                     type="button"
                     disabled={deletingId === item.id}
                     onClick={() => void handleTombstone(item.id)}
-                    title="Retirer (Tombstone)"
+                    title={t('Archiver cette règle', 'Archive this rule')}
                     aria-label={`Supprimer la contrainte ${item.title}`}
                     className="rounded p-1 text-[#737373] transition hover:bg-red-50 hover:text-[#DC2626] disabled:opacity-40"
                   >

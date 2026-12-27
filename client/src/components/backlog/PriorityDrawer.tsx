@@ -10,11 +10,9 @@ import type { FeatureItem, FeedbackItem } from '../../types/domain';
 import {
   formatEur,
   getFeatureArr,
-  getFeatureConfidence,
   isFeatureSecurityVeto,
 } from '../../utils/format';
 import {
-  ConfidencePill,
   MoSCoWBadge,
   SecurityVetoPill,
   SegmentBadge,
@@ -57,7 +55,6 @@ export function PriorityDrawer({
 
   const sources = feature.feedback_ids ?? [];
   const arr = getFeatureArr(feature);
-  const confidence = getFeatureConfidence(feature);
   const securityVeto = isFeatureSecurityVeto(feature);
 
   return (
@@ -99,7 +96,6 @@ export function PriorityDrawer({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ConfidencePill confidence={confidence} label="System-1" />
           {securityVeto && <SecurityVetoPill reason={feature.guardrail_applied} />}
           {feature.segment_focus && feature.segment_focus !== 'global' && (
             <SegmentBadge segment={feature.segment_focus} />
@@ -111,14 +107,13 @@ export function PriorityDrawer({
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
             <div>
               <p className="font-semibold">
-                {t('Garde-fou Sécurité & Churn actif (PO-I08)', 'Security & Churn Guardrail Active (PO-I08)')}
+                {t('Prérequis sécurité & rétention protégé', 'Protected Security & Retention Requirement')}
               </p>
               <p className="mt-0.5 text-[11px] leading-relaxed">
-                {feature.guardrail_applied ||
-                  t(
-                    'Les exigences de sécurité, conformité et rétention critique ne peuvent pas être déclassées sous Must/Should.',
-                    'Security, compliance, and critical churn items cannot be downgraded below Must/Should.',
-                  )}
+                {t(
+                  'Les exigences de sécurité, de conformité ou à fort risque de churn restent protégées dans le backlog prioritaire.',
+                  'Security, compliance, and high-churn requirements stay protected in the top priority backlog.',
+                )}
               </p>
             </div>
           </div>
@@ -136,9 +131,8 @@ export function PriorityDrawer({
         <div className="space-y-2 border-t border-[#E8E1DA] pt-3">
           <div className="flex items-center justify-between">
             <h4 className="text-[11px] font-semibold uppercase tracking-wide text-[#615C6B]">
-              {t(`Traçabilité sources (${sources.length})`, `Source citations (${sources.length})`)}
+              {t(`Retours clients liés (${sources.length})`, `Linked customer feedback (${sources.length})`)}
             </h4>
-            <span className="font-mono text-[10px] text-[#737373]">PO-I03</span>
           </div>
 
           {sources.length === 0 ? (
@@ -187,10 +181,7 @@ export function PriorityDrawer({
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#615C6B]">
             <Lock className="h-3 w-3 text-[#C50041]" />
-            {t('Zéro écriture silencieuse · PO-I09', 'Zero silent write · PO-I09')}
-          </span>
-          <span className="rounded-full bg-[#F7F3EF] px-2 py-0.5 font-mono text-[9px] font-semibold text-[#615C6B]">
-            {t('Action PO', 'PO Action')}
+            {t('Validation humaine requise avant export', 'Human review required before export')}
           </span>
         </div>
 

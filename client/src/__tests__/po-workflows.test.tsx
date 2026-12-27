@@ -76,11 +76,11 @@ describe('PO Business Guardrails & Workflows', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText(/Quarantaine · PO-I07/)).toBeInTheDocument();
+    expect(screen.getByText(/À vérifier/)).toBeInTheDocument();
     expect(onRelease).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: /Inspecter \/ Lever quarantaine/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Confirmer faux positif \(PO-I09\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Vérifier et approuver/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Approuver ce retour/i }));
 
     await waitFor(() => expect(onRelease).toHaveBeenCalledWith('FB-045'));
   });
@@ -138,7 +138,7 @@ describe('PO Business Guardrails & Workflows', () => {
       </I18nProvider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Draft Jira/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Brouillon Jira/i }));
 
     await waitFor(() => {
       expect(spy).toHaveBeenCalledWith({
@@ -147,7 +147,7 @@ describe('PO Business Guardrails & Workflows', () => {
         confirm_human: true,
       });
       expect(onExported).toHaveBeenCalledWith('jira', 'US-01', 4);
-      expect(screen.getByText(/Draft Jira prêt/i)).toBeInTheDocument();
+      expect(screen.getByText(/Brouillon Jira prêt/i)).toBeInTheDocument();
     });
     spy.mockRestore();
   });

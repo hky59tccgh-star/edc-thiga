@@ -4,12 +4,10 @@ import { useI18n } from '../../i18n/I18nContext';
 import { FRAMEWORK_I18N, STRATEGY_I18N } from '../../i18n/messages';
 import type { StrategyWeights } from '../../types/api';
 import type {
-  PipelineTrace,
   PrioritizationFramework,
   StrategyPreset,
 } from '../../types/domain';
 import { FRAMEWORKS, STRATEGY_PRESETS } from '../../utils/ui';
-import { TraceBar } from '../common/Badges';
 
 interface StrategyBarProps {
   activePreset: StrategyPreset;
@@ -19,17 +17,16 @@ interface StrategyBarProps {
   explanationSummary: string | null;
   recommendedSprintPoints: number | null;
   sprintCapacity: number | null;
-  trace: PipelineTrace | null;
   onSelectPreset: (preset: StrategyPreset) => void;
   onSelectFramework: (framework: PrioritizationFramework) => void;
   onApplyWeights: (weights: StrategyWeights) => void;
 }
 
 const WEIGHT_FIELDS: Array<{ key: keyof StrategyWeights; fr: string; en: string }> = [
-  { key: 'rice', fr: 'RICE (Volume / Effort)', en: 'RICE (Reach / Effort)' },
-  { key: 'wsjf', fr: 'WSJF (Cost of Delay)', en: 'WSJF (Cost of Delay)' },
-  { key: 'decision_model', fr: 'System-1 Decision', en: 'System-1 Decision' },
-  { key: 'arr_risk', fr: 'ARR à risque', en: 'ARR at risk' },
+  { key: 'rice', fr: 'Portée & impact (RICE)', en: 'Reach & impact (RICE)' },
+  { key: 'wsjf', fr: 'Coût du délai (WSJF)', en: 'Cost of Delay (WSJF)' },
+  { key: 'decision_model', fr: 'Signal client récurrent', en: 'Recurring customer signal' },
+  { key: 'arr_risk', fr: 'Revenu menacé (ARR)', en: 'Revenue at risk (ARR)' },
 ];
 
 export function StrategyBar({
@@ -40,7 +37,6 @@ export function StrategyBar({
   explanationSummary,
   recommendedSprintPoints,
   sprintCapacity,
-  trace,
   onSelectPreset,
   onSelectFramework,
   onApplyWeights,
@@ -64,12 +60,12 @@ export function StrategyBar({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
-            {t('Simulation What-If · Arbitrage Stratégique', 'What-If Simulation · Strategic Trade-Offs')}
+            {t('Scénarios de priorisation (What-If)', 'Prioritization Scenarios (What-If)')}
           </h2>
           <p className="text-[11px] text-[#737373]">
             {t(
-              'Recalculez instantanément RICE, WSJF, MoSCoW et l’ordre du backlog (Tier 0 déterministe · 0 $)',
-              'Instantly recompute RICE, WSJF, MoSCoW, and backlog order (Tier 0 deterministic · $0)',
+              'Simulez l’impact de vos objectifs trimestriels sur l’ordre du backlog et le prochain sprint',
+              'Simulate how quarterly business goals reshape backlog ranking and the next sprint',
             )}
           </p>
         </div>
@@ -207,8 +203,6 @@ export function StrategyBar({
           {explanationSummary}
         </div>
       )}
-
-      {trace && <TraceBar trace={trace} />}
     </section>
   );
 }

@@ -1,5 +1,4 @@
 import {
-  BarChart3,
   Bot,
   FileCode2,
   Inbox,
@@ -26,8 +25,7 @@ const TAB_ICONS: Array<{ id: WorkspaceTab; icon: typeof Inbox }> = [
   { id: 'backlog', icon: ListOrdered },
   { id: 'stories', icon: FileCode2 },
   { id: 'copilot', icon: Bot },
-  { id: 'benchmarks', icon: BarChart3 },
-  { id: 'mcp', icon: Plug },
+  { id: 'integrations', icon: Plug },
 ];
 
 export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {

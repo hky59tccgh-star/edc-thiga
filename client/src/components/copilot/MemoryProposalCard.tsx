@@ -29,8 +29,8 @@ export function MemoryProposalCard({
           <Lock className="h-3.5 w-3.5" />
           <span>
             {t(
-              'Proposition mémoire · Validation PO requise (PO-I09)',
-              'Memory proposal · PO approval required (PO-I09)',
+              'Nouvelle règle à confirmer',
+              'New product rule to confirm',
             )}
           </span>
         </div>
@@ -70,8 +70,8 @@ export function MemoryProposalCard({
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] text-[#615C6B]">
             {t(
-              'Zéro écriture silencieuse : confirmez pour ancrer cette règle.',
-              'Zero silent write: confirm to anchor this rule.',
+              'Rien n’est appliqué sans votre validation explicite.',
+              'Nothing is applied without your explicit confirmation.',
             )}
           </span>
           <div className="flex items-center gap-2">

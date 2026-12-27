@@ -17,78 +17,66 @@ export const STAGE_LABELS: Record<
 > = {
   fr: {
     inbox: {
-      kicker: '1. Comprendre',
-      title: 'Inbox & Tendances',
-      subtitle: 'Inbox & Tendances',
-      step: 'COMPRENDRE',
+      kicker: '1. Retours clients',
+      title: 'Retours clients & tendances',
+      subtitle: 'Signaux & tensions',
+      step: 'RETOURS',
     },
     backlog: {
-      kicker: '2. Arbitrer',
-      title: 'Backlog Monday / Kanban',
-      subtitle: 'Backlog Monday/Kanban',
-      step: 'ARBITRER',
+      kicker: '2. Priorisation',
+      title: 'Arbitrage du backlog',
+      subtitle: 'Tableau & Kanban sprint',
+      step: 'PRIORISATION',
     },
     stories: {
-      kicker: '3. Formaliser',
-      title: 'Studio User Stories & QA',
-      subtitle: 'Studio US & QA',
-      step: 'FORMALISER',
+      kicker: '3. User Stories',
+      title: 'Rédaction & scénarios QA',
+      subtitle: 'Spécifications & QA',
+      step: 'USER STORIES',
     },
     copilot: {
-      kicker: '4. Copilote & Mémoire',
-      title: 'Q&A Tracé & Mémoire 4-Tier',
-      subtitle: 'Q&A & Mémoire 4-Tier',
-      step: 'MÉMOIRE PO',
+      kicker: '4. Copilote & Règles',
+      title: 'Copilote & règles produit',
+      subtitle: 'Questions & règles produit',
+      step: 'COPILOTE',
     },
-    benchmarks: {
-      kicker: '5. Lab Eval',
-      title: 'Benchmarks Empiriques',
-      subtitle: 'Benchmarks ECE/ASR',
-      step: 'LAB EVAL',
-    },
-    mcp: {
-      kicker: '6. MCP & Connecteurs',
-      title: 'Connecteurs In-Flow & JSON-RPC',
-      subtitle: 'In-Flow & JSON-RPC',
-      step: 'IN-FLOW & MCP',
+    integrations: {
+      kicker: 'Intégrations',
+      title: 'Outils connectés & imports',
+      subtitle: 'Zendesk, Slack, Jira, Linear',
+      step: 'INTÉGRATIONS',
     },
   },
   en: {
     inbox: {
-      kicker: '1. Understand',
-      title: 'Inbox & Trends',
-      subtitle: 'Inbox & Trends',
-      step: 'UNDERSTAND',
+      kicker: '1. Customer Feedback',
+      title: 'Customer Feedback & Trends',
+      subtitle: 'Signals & tensions',
+      step: 'FEEDBACK',
     },
     backlog: {
-      kicker: '2. Prioritize',
-      title: 'Monday / Kanban Backlog',
-      subtitle: 'Monday/Kanban Backlog',
+      kicker: '2. Prioritization',
+      title: 'Backlog Prioritization',
+      subtitle: 'Table & Sprint Kanban',
       step: 'PRIORITIZE',
     },
     stories: {
-      kicker: '3. Formalize',
-      title: 'User Stories & QA Studio',
-      subtitle: 'US & QA Studio',
-      step: 'FORMALIZE',
+      kicker: '3. User Stories',
+      title: 'User Stories & QA Specs',
+      subtitle: 'Specs & QA',
+      step: 'STORIES',
     },
     copilot: {
-      kicker: '4. Copilot & Memory',
-      title: 'Cited Q&A & 4-Tier Memory',
-      subtitle: 'Q&A & 4-Tier Memory',
-      step: 'PO MEMORY',
+      kicker: '4. Copilot & Rules',
+      title: 'Product Copilot & Rules',
+      subtitle: 'Product Q&A & rules',
+      step: 'COPILOT',
     },
-    benchmarks: {
-      kicker: '5. Eval Lab',
-      title: 'Empirical Benchmarks',
-      subtitle: 'ECE/ASR Benchmarks',
-      step: 'EVAL LAB',
-    },
-    mcp: {
-      kicker: '6. MCP & Connectors',
-      title: 'In-Flow Connectors & JSON-RPC',
-      subtitle: 'In-Flow & JSON-RPC',
-      step: 'IN-FLOW & MCP',
+    integrations: {
+      kicker: 'Integrations',
+      title: 'Connected Tools & Imports',
+      subtitle: 'Zendesk, Slack, Jira, Linear',
+      step: 'INTEGRATIONS',
     },
   },
 };
@@ -115,16 +103,16 @@ export const SEGMENT_I18N: Record<Locale, Record<CustomerSegment, string>> = {
 
 export const MODE_I18N: Record<Locale, Record<RuntimeMode, string>> = {
   fr: {
-    hybrid: 'Hybride',
-    ollama: 'Ollama local',
-    openrouter: 'OpenRouter (Jev 1.16 + Gemma 4)',
-    offline: 'Offline',
+    hybrid: 'Standard',
+    ollama: 'Local',
+    openrouter: 'Avancé',
+    offline: 'Rapide',
   },
   en: {
-    hybrid: 'Hybrid',
-    ollama: 'Local Ollama',
-    openrouter: 'OpenRouter (Jev 1.16 + Gemma 4)',
-    offline: 'Offline',
+    hybrid: 'Standard',
+    ollama: 'Local',
+    openrouter: 'Advanced',
+    offline: 'Fast',
   },
 };
 
@@ -135,37 +123,37 @@ export const STRATEGY_I18N: Record<
   fr: {
     balanced: {
       label: 'Équilibré',
-      subtitle: 'Compromis RICE, WSJF, System-1 et rétention ARR',
+      subtitle: 'Compromis entre portée client, urgence et revenu protégé',
     },
     enterprise_retention: {
       label: 'Rétention Enterprise',
-      subtitle: 'Sécurise les comptes >60k€ ARR & conformité SOC2/SSO',
+      subtitle: 'Sécurise les comptes > 60 k€ ARR & la conformité SOC2 / SSO',
     },
     plg_growth: {
       label: 'Croissance PLG / SMB',
-      subtitle: 'Maximise activation self-serve, reach & quick wins',
+      subtitle: 'Maximise l’activation self-serve, l’adoption et les quick wins',
     },
     stability_debt: {
-      label: 'Stabilité & Sécurité',
-      subtitle: 'Priorise résilience boards >2k cartes & dette critique',
+      label: 'Stabilité & Performance',
+      subtitle: 'Priorise la fluidité des grands tableaux & la fiabilité produit',
     },
   },
   en: {
     balanced: {
       label: 'Balanced',
-      subtitle: 'Balanced trade-off across RICE, WSJF, System-1 & ARR retention',
+      subtitle: 'Balanced trade-off across reach, urgency, and revenue protection',
     },
     enterprise_retention: {
       label: 'Enterprise Retention',
-      subtitle: 'Secures >€60k ARR accounts & SOC2/SSO compliance',
+      subtitle: 'Secures >€60k ARR accounts & SOC2 / SSO compliance',
     },
     plg_growth: {
       label: 'PLG / SMB Growth',
       subtitle: 'Maximizes self-serve activation, reach & quick wins',
     },
     stability_debt: {
-      label: 'Stability & Security',
-      subtitle: 'Prioritizes >2k-card board resilience & critical debt',
+      label: 'Stability & Performance',
+      subtitle: 'Prioritizes large-board smoothness & core reliability',
     },
   },
 };
@@ -175,13 +163,13 @@ export const FRAMEWORK_I18N: Record<
   Record<PrioritizationFramework, { label: string; hint: string }>
 > = {
   fr: {
-    composite: { label: 'Composite', hint: 'Score pondéré stratégie + System-1' },
-    rice: { label: 'RICE', hint: '(Reach × Impact × Confidence) / Effort' },
-    wsjf: { label: 'WSJF', hint: 'Cost of Delay / Job Size' },
+    composite: { label: 'Score global', hint: 'Priorité pondérée selon la stratégie choisie' },
+    rice: { label: 'RICE', hint: '(Portée × Impact × Confiance) / Effort' },
+    wsjf: { label: 'WSJF', hint: 'Coût du délai / Taille du sujet' },
     moscow: { label: 'MoSCoW', hint: 'Must / Should / Could / Won’t' },
   },
   en: {
-    composite: { label: 'Composite', hint: 'Strategy-weighted score + System-1' },
+    composite: { label: 'Overall Score', hint: 'Weighted priority for the selected strategy' },
     rice: { label: 'RICE', hint: '(Reach × Impact × Confidence) / Effort' },
     wsjf: { label: 'WSJF', hint: 'Cost of Delay / Job Size' },
     moscow: { label: 'MoSCoW', hint: 'Must / Should / Could / Won’t' },
@@ -189,38 +177,34 @@ export const FRAMEWORK_I18N: Record<
 };
 
 export const MEMORY_TIER_I18N: Record<Locale, Record<MemoryTier, string>> = {
-  fr: { turn: 'Tour actif', sprint: 'Sprint', evergreen: 'Evergreen', inferred: 'Inférée' },
-  en: { turn: 'Active turn', sprint: 'Sprint', evergreen: 'Evergreen', inferred: 'Inferred' },
+  fr: { turn: 'Session', sprint: 'Sprint actif', evergreen: 'Règle durable', inferred: 'Suggérée' },
+  en: { turn: 'Session', sprint: 'Active sprint', evergreen: 'Durable rule', inferred: 'Suggested' },
 };
 
 export const MEMORY_SCOPE_I18N: Record<Locale, Record<MemoryScope, string>> = {
-  fr: { global: 'Global produit', enterprise: 'Enterprise', mid_market: 'Mid-Market', smb: 'SMB' },
+  fr: { global: 'Tout le produit', enterprise: 'Enterprise', mid_market: 'Mid-Market', smb: 'SMB' },
   en: { global: 'Product-wide', enterprise: 'Enterprise', mid_market: 'Mid-Market', smb: 'SMB' },
 };
 
 export const DEFAULT_INVARIANTS_I18N: Record<Locale, Array<{ code: string; name: string }>> = {
   fr: [
-    { code: 'PO-I01', name: 'Structure INVEST complète' },
-    { code: 'PO-I02', name: 'Couverture Gherkin >= 3 critères' },
-    { code: 'PO-I03', name: 'Zéro citation hallucinée' },
-    { code: 'PO-I04', name: 'Estimation Fibonacci valide' },
-    { code: 'PO-I05', name: 'Découpage obligatoire si > 8 pts' },
-    { code: 'PO-I06', name: 'Zéro fuite PII / secrets' },
-    { code: 'PO-I07', name: 'Quarantaine Prompt Injection' },
-    { code: 'PO-I08', name: 'Garde-fou Sécurité & Churn ARR' },
-    { code: 'PO-I09', name: 'Zéro écriture mémoire silencieuse' },
-    { code: 'PO-I10', name: 'Calibration & Abstention honnête' },
+    { code: 'PO-I01', name: 'Format User Story INVEST complet' },
+    { code: 'PO-I02', name: 'Critères d’acceptation Gherkin (≥ 3) + scénarios QA' },
+    { code: 'PO-I03', name: 'Sources clients vérifiées dans le backlog' },
+    { code: 'PO-I04', name: 'Estimation en points Fibonacci valide' },
+    { code: 'PO-I05', name: 'Découpage proposé si > 8 points' },
+    { code: 'PO-I06', name: 'Aucune donnée personnelle exposée' },
+    { code: 'PO-I07', name: 'Contenus suspects exclus des sources' },
+    { code: 'PO-I10', name: 'Niveau de fiabilité vérifié' },
   ],
   en: [
-    { code: 'PO-I01', name: 'Complete INVEST structure' },
-    { code: 'PO-I02', name: 'Gherkin coverage >= 3 criteria' },
-    { code: 'PO-I03', name: 'Zero hallucinated citations' },
-    { code: 'PO-I04', name: 'Valid Fibonacci estimation' },
-    { code: 'PO-I05', name: 'Mandatory split when > 8 pts' },
-    { code: 'PO-I06', name: 'Zero PII / secret leakage' },
-    { code: 'PO-I07', name: 'Prompt Injection quarantine' },
-    { code: 'PO-I08', name: 'Security & Churn ARR guardrail' },
-    { code: 'PO-I09', name: 'Zero silent memory write' },
-    { code: 'PO-I10', name: 'Calibrated confidence & abstention' },
+    { code: 'PO-I01', name: 'Complete INVEST User Story structure' },
+    { code: 'PO-I02', name: 'Gherkin acceptance criteria (≥ 3) + QA scenarios' },
+    { code: 'PO-I03', name: 'Verified customer feedback sources' },
+    { code: 'PO-I04', name: 'Valid Fibonacci story point estimate' },
+    { code: 'PO-I05', name: 'Split suggested when > 8 points' },
+    { code: 'PO-I06', name: 'No personal data exposed' },
+    { code: 'PO-I07', name: 'Suspicious content excluded from sources' },
+    { code: 'PO-I10', name: 'Reliability level checked' },
   ],
 };

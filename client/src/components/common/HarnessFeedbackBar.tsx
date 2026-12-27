@@ -29,7 +29,6 @@ export function HarnessFeedbackBar({
   const [showReasons, setShowReasons] = useState(false);
   const [sentRating, setSentRating] = useState<'up' | 'down' | null>(null);
   const [sentReason, setSentReason] = useState<string | null>(null);
-  const [quorumLabel, setQuorumLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function sendSignal(rating: 'up' | 'down', reasonTag?: string) {
@@ -47,13 +46,12 @@ export function HarnessFeedbackBar({
       setSentRating(rating);
       setSentReason(reasonTag ?? null);
       setShowReasons(false);
-      setQuorumLabel(`${res.summary.total_events}/${res.summary.outer_loop_quorum}`);
       onSubmitted?.(res);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : t('Erreur enregistrement signal HITL', 'Failed to record HITL signal'),
+          : t('Erreur lors de l’enregistrement du retour', 'Failed to save feedback'),
       );
     } finally {
       setSubmitting(false);
@@ -68,23 +66,18 @@ export function HarnessFeedbackBar({
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[11px] font-medium text-[#615C6B]">
-          {t('Signal HITL Harness :', 'HITL Harness Signal:')}
+          {t('Cette proposition est-elle utile ?', 'Is this helpful?')}
         </span>
 
         {sentRating ? (
           <span className="inline-flex items-center gap-1 rounded-md border border-[#059669]/25 bg-[#059669]/10 px-2 py-0.5 text-[11px] font-semibold text-[#065F46]">
             <CheckCircle2 className="h-3 w-3 text-[#059669]" />
             {sentRating === 'up'
-              ? t('Validé utile', 'Marked helpful')
+              ? t('Merci pour votre retour', 'Thanks for your feedback')
               : t(
-                  `Correction signalée${sentReason ? ` · ${sentReason}` : ''}`,
-                  `Correction flagged${sentReason ? ` · ${sentReason}` : ''}`,
+                  `Point à améliorer noté${sentReason ? ` · ${sentReason}` : ''}`,
+                  `Feedback noted${sentReason ? ` · ${sentReason}` : ''}`,
                 )}
-            {quorumLabel && (
-              <span className="ml-1 font-mono text-[10px] opacity-80">
-                (Quorum {quorumLabel})
-              </span>
-            )}
           </span>
         ) : (
           <div className="flex items-center gap-1.5">

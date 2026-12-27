@@ -21,24 +21,22 @@ describe('I18n FR/EN & Formatters', () => {
             mode: 'hybrid',
           }}
           isAnalyzing={false}
-          isResetting={false}
           onAnalyze={vi.fn()}
-          onResetDemo={vi.fn()}
           onOpenMobileNav={vi.fn()}
         />
       </I18nProvider>,
     );
 
     expect(document.documentElement.lang).toBe('fr');
-    expect(screen.getByText('2. Arbitrer')).toBeInTheDocument();
-    expect(screen.getByText('ARR à risque')).toBeInTheDocument();
+    expect(screen.getByText('2. Priorisation')).toBeInTheDocument();
+    expect(screen.getByText('ARR menacé')).toBeInTheDocument();
     expect(screen.getByText('245 k€')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
 
     expect(document.documentElement.lang).toBe('en');
     expect(window.localStorage.getItem('pulsepo_locale')).toBe('en');
-    expect(screen.getByText('2. Prioritize')).toBeInTheDocument();
+    expect(screen.getByText('2. Prioritization')).toBeInTheDocument();
     expect(screen.getByText('ARR at risk')).toBeInTheDocument();
     expect(screen.getByText('€245k')).toBeInTheDocument();
   });

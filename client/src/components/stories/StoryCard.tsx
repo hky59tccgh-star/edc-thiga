@@ -15,7 +15,7 @@ import { useI18n } from '../../i18n/I18nContext';
 import type { HarnessFeedbackResponse } from '../../types/api';
 import type { FeatureItem, UserStory } from '../../types/domain';
 import { getStoryTShirt } from '../../utils/format';
-import { ConfidencePill, MoSCoWBadge } from '../common/Badges';
+import { MoSCoWBadge } from '../common/Badges';
 import { HarnessFeedbackBar } from '../common/HarnessFeedbackBar';
 
 interface StoryCardProps {
@@ -112,11 +112,8 @@ export function StoryCard({
             </span>
             {feature && <MoSCoWBadge value={feature.moscow} />}
             <span className="font-mono text-[11px] text-[#737373]">
-              Feature {story.feature_id}
+              {story.feature_id}
             </span>
-            {typeof story.confidence === 'number' && (
-              <ConfidencePill confidence={story.confidence} label="Calib." />
-            )}
           </div>
           <h2 className="text-base font-bold tracking-tight text-[#1A1A1A]">
             {story.title}
@@ -145,8 +142,8 @@ export function StoryCard({
           <div className="space-y-1.5">
             <p className="font-semibold">
               {t(
-                `Découpage obligatoire détecté (PO-I05) · Complexité ${points} points (> 8 pts)`,
-                `Mandatory split required (PO-I05) · Complexity ${points} points (> 8 pts)`,
+                `Découpage recommandé · Estimation ${points} points (> 8 pts)`,
+                `Split recommended · Estimate ${points} points (> 8 pts)`,
               )}
             </p>
             {story.split_proposals && story.split_proposals.length > 0 ? (
@@ -171,13 +168,13 @@ export function StoryCard({
       <section className="rounded-xl border border-[#C50041]/20 bg-[#C50041]/[0.03] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C50041]">
-            {t('Format INVEST (PO-I01)', 'INVEST Format (PO-I01)')}
+            {t('User Story · Format INVEST', 'User Story · INVEST Format')}
           </span>
           <div className="flex items-center gap-2">
             {savedEditDiff && !editingDraft && (
               <span className="inline-flex items-center gap-1 rounded-md border border-[#059669]/25 bg-[#059669]/10 px-2 py-0.5 text-[10px] font-semibold text-[#065F46]">
                 <CheckCircle2 className="h-3 w-3 text-[#059669]" />
-                {t('PO-Edit Diff enregistré', 'PO-Edit Diff saved')}
+                {t('Modifications enregistrées', 'Edits saved')}
               </span>
             )}
             <button
@@ -207,18 +204,19 @@ export function StoryCard({
             {editError && <p className="text-[11px] text-[#DC2626]">{editError}</p>}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] text-[#615C6B]">
-                {t('Capture un diff vérifié', 'Captures a verified diff')}{' '}
-                <code className="font-mono">PO_EDIT_VERIFIED</code>{' '}
-                {t('pour l’Outer Loop.', 'for the Outer Loop.')}
+                {t(
+                  'Vos corrections affinent automatiquement les prochaines rédactions.',
+                  'Your edits help refine upcoming User Story drafts.',
+                )}
               </span>
               <button
                 type="button"
                 disabled={savingEdit || !draftText.trim()}
                 onClick={() => void handleSavePoEdit()}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#C50041] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-[6px] bg-[#C50041] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50"
               >
                 <Save className="h-3 w-3" />
-                {savingEdit ? t('Enregistrement…', 'Saving…') : t('Enregistrer PO-Edit', 'Save PO-Edit')}
+                {savingEdit ? t('Enregistrement…', 'Saving…') : t('Enregistrer', 'Save changes')}
               </button>
             </div>
           </div>
@@ -260,7 +258,6 @@ export function StoryCard({
               `Gherkin Acceptance Criteria (${story.acceptance_criteria.length})`,
             )}
           </h3>
-          <span className="font-mono text-[10px] text-[#737373]">PO-I02</span>
         </div>
 
         <div className="space-y-2.5">
@@ -305,11 +302,10 @@ export function StoryCard({
             <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#615C6B]">
               <Shield className="h-3.5 w-3.5 text-[#C50041]" />
               {t(
-                `Cas de tests QA intégrés (${story.test_cases.length})`,
-                `Embedded QA Test Cases (${story.test_cases.length})`,
+                `Scénarios de test QA (${story.test_cases.length})`,
+                `QA Test Scenarios (${story.test_cases.length})`,
               )}
             </h3>
-            <span className="font-mono text-[10px] text-[#737373]">Shift-Left QA</span>
           </div>
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {story.test_cases.map((tc) => (
@@ -384,7 +380,7 @@ export function StoryCard({
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#615C6B]">
             <Gauge className="h-3.5 w-3.5 text-[#C50041]" />
-            {t('Estimation de complexité (PO-I04)', 'Complexity estimation (PO-I04)')}
+            {t('Estimation de complexité', 'Complexity estimate')}
           </h3>
           <span className="font-mono text-[11px] font-semibold text-[#1A1A1A] tabular-nums">
             {t('Total Fibonacci :', 'Fibonacci Total:')} {points} pts ({tshirt})
@@ -422,7 +418,7 @@ export function StoryCard({
       {story.source_feedback_ids.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E8E1DA] pt-3">
           <span className="text-[11px] font-semibold text-[#615C6B]">
-            {t('Sources tracées (PO-I03) :', 'Cited sources (PO-I03):')}
+            {t('Retours clients liés :', 'Linked customer feedback:')}
           </span>
           {story.source_feedback_ids.map((id) => (
             <button

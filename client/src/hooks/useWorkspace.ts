@@ -157,15 +157,15 @@ export function useWorkspace() {
       );
       if (blocked) {
         pushToast(
-          'danger',
-          t(`Prompt injection bloquée (${res.feedback.id})`, `Prompt injection blocked (${res.feedback.id})`),
-          t('Isolée en quarantaine par Layer 0 (PO-I07). Aucun impact sur le backlog.', 'Isolated in Layer 0 quarantine (PO-I07). Zero backlog impact.'),
+          'warning',
+          t(`Message mis de côté (${res.feedback.id})`, `Message set aside (${res.feedback.id})`),
+          t('Contenu suspect détecté et exclu du calcul des priorités.', 'Suspicious content detected and excluded from prioritization.'),
         );
       } else {
         pushToast(
           'success',
-          t(`Feedback ingéré (${res.feedback.id})`, `Feedback ingested (${res.feedback.id})`),
-          t('Classifié et calibré par Layer 0 + System-1.', 'Classified and calibrated by Layer 0 + System-1.'),
+          t(`Retour ajouté (${res.feedback.id})`, `Feedback added (${res.feedback.id})`),
+          t('Classé automatiquement et relié au backlog.', 'Automatically categorized and linked to the backlog.'),
         );
       }
       return res;
@@ -300,8 +300,8 @@ export function useWorkspace() {
           res.invariant_report.total_checks ?? res.invariant_report.checks.length;
         pushToast(
           res.invariant_report.passed ? 'success' : 'warning',
-          t(`User Story générée (${res.story.id})`, `User Story generated (${res.story.id})`),
-          t(`Firewall PO-I01..I10 : ${passed}/${total} invariants validés.`, `PO-I01..I10 Firewall: ${passed}/${total} invariants passed.`),
+          t(`User Story prête (${res.story.id})`, `User Story ready (${res.story.id})`),
+          t(`Contrôle qualité : ${passed}/${total} critères validés.`, `Quality check: ${passed}/${total} checks passed.`),
         );
       } catch (err) {
         pushToast('danger', t('Erreur génération User Story', 'User Story generation failed'), err instanceof Error ? err.message : undefined);
@@ -327,13 +327,13 @@ export function useWorkspace() {
         await refreshWorkspace();
         pushToast(
           'warning',
-          'Proposition mémoire détectée (PO-I09)',
-          'Validation PO explicite requise avant toute écriture durable.',
+          t('Nouvelle règle produit à confirmer', 'New product rule to confirm'),
+          t('Validez cette règle avant qu’elle ne s’applique au backlog.', 'Approve this rule before it applies to the backlog.'),
         );
       }
       return res;
     },
-    [pushToast, refreshWorkspace],
+    [pushToast, refreshWorkspace, t],
   );
 
   const handleDecideProposal = useCallback(
@@ -345,8 +345,8 @@ export function useWorkspace() {
           decision === 'accept' ? 'success' : 'info',
           decision === 'accept' ? 'Mémoire produit mise à jour' : 'Proposition rejetée',
           decision === 'accept'
-            ? 'Contrainte confirmée et ancrée dans la mémoire 4-tier.'
-            : 'Aucune modification enregistrée.',
+            ? t('Règle enregistrée et prise en compte dans les priorités.', 'Rule saved and applied to prioritization.')
+            : t('Aucune modification enregistrée.', 'No change saved.'),
         );
       } catch (err) {
         pushToast(
@@ -356,7 +356,7 @@ export function useWorkspace() {
         );
       }
     },
-    [pushToast, refreshWorkspace],
+    [pushToast, refreshWorkspace, t],
   );
 
   const handleCreateMemory = useCallback(
@@ -381,7 +381,7 @@ export function useWorkspace() {
       try {
         await pulsepoApi.deleteMemory(constraintId);
         await refreshWorkspace();
-        pushToast('info', 'Contrainte archivée (Tombstone)');
+        pushToast('info', t('Règle archivée', 'Rule archived'));
       } catch (err) {
         pushToast(
           'danger',
@@ -390,7 +390,7 @@ export function useWorkspace() {
         );
       }
     },
-    [pushToast, refreshWorkspace],
+    [pushToast, refreshWorkspace, t],
   );
 
   const handleImportedFile = useCallback(
@@ -399,7 +399,7 @@ export function useWorkspace() {
       pushToast(
         result.quarantined_count > 0 ? 'warning' : 'success',
         `Import ${result.source_detected} terminé (${result.imported_count} signaux)`,
-        `${result.valid_count} valides · ${result.quarantined_count} quarantaine PO-I07 · ${result.matched_feature_ids.length} feature(s) liée(s).`,
+        `${result.valid_count} valides · ${result.quarantined_count} à vérifier · ${result.matched_feature_ids.length} sujet(s) lié(s).`,
       );
     },
     [pushToast, refreshWorkspace],
@@ -413,8 +413,8 @@ export function useWorkspace() {
         if (res.released) {
           pushToast(
             'success',
-            `Quarantaine levée (${res.feedback_id})`,
-            'Validation PO-I09 confirmée. Signal ré-inclus dans le workspace.',
+            `Retour approuvé (${res.feedback_id})`,
+            'Ce retour est désormais pris en compte dans le backlog.',
           );
         }
       } catch (err) {

@@ -129,11 +129,11 @@ export function QuarantinePill({ reason }: { reason?: string | null }) {
   const { t } = useI18n();
   return (
     <span
-      title={reason ?? t('Prompt injection détectée et isolée (PO-I07)', 'Prompt injection detected and isolated (PO-I07)')}
+      title={reason ?? t('Contenu suspect mis de côté automatiquement', 'Suspicious content set aside automatically')}
       className="inline-flex items-center gap-1 rounded-md border border-[#DC2626]/30 bg-[#DC2626]/10 px-2 py-0.5 text-[11px] font-semibold text-[#DC2626]"
     >
       <ShieldAlert className="h-3.5 w-3.5" />
-      {t('Quarantaine · PO-I07', 'Quarantine · PO-I07')}
+      {t('À vérifier', 'Needs review')}
     </span>
   );
 }
@@ -142,11 +142,11 @@ export function SecurityVetoPill({ reason }: { reason?: string | null }) {
   const { t } = useI18n();
   return (
     <span
-      title={reason ?? t('Veto Sécurité / Conformité actif (PO-I08)', 'Security / Compliance veto active (PO-I08)')}
+      title={reason ?? t('Prérequis sécurité ou conformité protégé', 'Protected security or compliance requirement')}
       className="inline-flex items-center gap-1 rounded-md border border-[#059669]/30 bg-[#059669]/10 px-2 py-0.5 text-[11px] font-semibold text-[#059669]"
     >
       <ShieldCheck className="h-3.5 w-3.5" />
-      {t('Veto Sécurité · PO-I08', 'Security Veto · PO-I08')}
+      {t('Prérequis sécurité', 'Security requirement')}
     </span>
   );
 }
