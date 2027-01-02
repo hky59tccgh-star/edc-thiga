@@ -64,7 +64,7 @@ Les décisions d'architecture structurantes sont consignées dans [`docs/adr/`](
 
 ## Skills d'ingénierie du dépôt (`.agents/skills/`)
 
-Les agents de développement (Codex, Claude Code, Antigravity) s'appuient sur **10 skills ciblés** (6 métier + 4 transverses), synchronisés via liens symboliques dans `.claude/skills/` :
+Les agents de développement (Codex, Claude Code, Antigravity) s'appuient sur **11 skills ciblés** (6 métier + 5 transverses), synchronisés via liens symboliques dans `.claude/skills/` :
 
 | Skill | Objectif opérationnel | Fichier |
 | :--- | :--- | :--- |
@@ -78,6 +78,7 @@ Les agents de développement (Codex, Claude Code, Antigravity) s'appuient sur **
 | `repo-security-audit` | Auditer vulnérabilités, OWASP LLM, secrets, CORS, DoS et dépendances | [SKILL.md](../.agents/skills/repo-security-audit/SKILL.md) |
 | `code-quality-refactor` | Standards partagés qualité de code, lint Ruff/ESLint, couverture et refactoring | [SKILL.md](../.agents/skills/code-quality-refactor/SKILL.md) |
 | `ai-finops-cost-guard` | Auditer en continu les coûts IA/Cloud (règles F1..F5, Vectorize, Lakebase, alertes Databricks) | [SKILL.md](../.agents/skills/ai-finops-cost-guard/SKILL.md) |
+| `pulsepo-gitflow` | Appliquer le Gitflow trunk-based `main`-only (`feat/<topic>` & `fix/<topic>`, rebase, hook `pre-push`, PR) | [SKILL.md](../.agents/skills/pulsepo-gitflow/SKILL.md) |
 
 ---
 
