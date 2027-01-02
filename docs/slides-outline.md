@@ -1,23 +1,37 @@
-# PulsePO — Plan du Deck de Soutenance Thiga (11 Slides · 16:9)
+# PulsePO v2 — Plan du Deck de Soutenance Thiga (11 Slides · 16:9)
 
-> **Projet Stitch 16:9 :** https://stitch.google.com/projects/2350823751232271230  
-> **Maquettes UI Produit (7 écrans) :** https://stitch.google.com/projects/6793871009327869820  
+> **Projet Stitch Deck 16:9 (11 slides) :** https://stitch.google.com/projects/2350823751232271230  
+> **Maquettes UI Produit v2 (4 écrans Clean-Slate) :** https://stitch.google.com/projects/17618028923851866397  
+> **Application déployée Live :** https://edc-thiga.pages.dev *(API Edge : `https://edc-thiga-api.malembetirick.workers.dev`)*  
 > **Conducteur minuté 30 min :** [presentation-thiga-30min.md](./presentation-thiga-30min.md)  
-> **Pipeline Données Synthétiques :** [synthetic-eval-pipeline.md](./synthetic-eval-pipeline.md) · [`data/eval_synthetic_v2_sealed.jsonl`](../data/eval_synthetic_v2_sealed.jsonl)
+> **Documentation v2 clé :** [ADR-009 (Design System, Zod GenUI & Sparkles)](./adr/ADR-009-design-system-and-zod-genui-runtime.md) · [ADR-010 (Boîte de Décisions & FastAPI MCP)](./adr/ADR-010-proactive-decision-inbox-and-fastapi-mcp.md) · [Filtres IA & Modèles Décisionnels](./decision-models-end-to-end.md) · [Pipeline Données Synthétiques](./synthetic-eval-pipeline.md)
 
-| # | Titre de la Slide | Temps cible | Message clé & Preuve |
+---
+
+## Positionnement fil rouge du Deck
+
+> ***« La simplicité n'est pas de mettre un LLM partout, c'est d'utiliser le bon outil au bon niveau d'incertitude. »***  
+> **Code déterministe (`0 $`, `< 5 ms`)** → **Modèle décisionnel System-1 calibré** (`Jev 1.16` / `Nemotron 8B` souverain → escalade sélective `Gemini Decision 2`, cascade 2 étages `~$0.012–$0.014/1k`) → **LLM Open-Source (`Gemma 4` / `Qwen3`)** uniquement pour rédiger. Zéro infra lourde : 1 seul backend FastAPI `0.170.9` avec MCP natif (`app.mcp()`), SQLite/FTS5 + Cloudflare Durable Object, Runtime Zod GenUI interne.
+
+---
+
+## Plan détaillé des 11 Slides (16:9 · Charte Thiga 2026)
+
+| # | Titre de la Slide | Temps cible | Message clé & Preuves v2 vérifiées |
 | :---: | :--- | :---: | :--- |
-| **01** | **PulsePO · Agent IA au service du Product Owner** | 00:30 | Cas pratique Thiga (Kairo PM) · 3 blocs : Comprendre, Arbitrer, Formaliser |
-| **02** | **Le Constat Marché Sourcé : le fossé de confiance** | 01:30 | `47,1 %` résument avec l'IA vs `14,3 %` priorisent et `11,5 %` lui font confiance (*Product-Led Alliance*) ; `38 %` sur tableurs (*ProductPlan*) ; fracture Discovery/Delivery (*Thiga*) |
-| **03** | **Démarche FDE Playbook & Challenge A1..A4** | 02:00 | 5 phases FDE · Matrice pondérée : **A4 PulsePO Hybride (`4,68/5`)** vs Frontier pur (`2,95`), SLM nu (`2,80`), Règles (`3,80`) |
-| **04** | **Architecture Hexagonale Dual-Surface** | 02:00 | Architecture locale-first proportionnée → Core Python unique → **WebApp + REST API** & **Serveur MCP fin (7 outils, 3 ressources)** + Connecteurs PO & Import CSV Jour 1 |
-| **05** | **Cascade Cognitive : System-1 Décisionnel + LLM Open-Source** | 02:00 | Layer 0 (`0 $`) → Tier 0 Déterministe (`RICE/WSJF`) → Tier 1 System-1 calibré (`typesafe/jev-1.16` / `Nemotron` / `Luna` / Local) → Tier 2 Open-Source (`google/gemma-4-26b-a4b-it` / `Qwen3`) |
-| **06** | **Pare-feu `PO-I01..PO-I10`, Mémoire 4-Tiers & Shift-Left QA** | 01:30 | 10 invariants à `0 $` + conflits inter-segments (Enterprise vs SMB) + `PO-I09` zéro écriture silencieuse + 4 cas de tests QA (`TC-01..TC-04`) |
-| **07** | **Benchmarks Empiriques Live (Ollama + OpenRouter)** | 01:30 | Holdout local N=60 (`86,7 %` joint / ECE `0.0508` / `100 %` anti-injection) + Live OpenRouter : **`typesafe/jev-1.16`** (`87,5 %`, `100 %` thème, ECE `0.0274`, `180 ms`, `\$0.0094/1k`) & **`google/gemma-4-26b-a4b-it`** (`100 %` entailment, `3,8 s`, `\$0.231/1k`) vs `gpt-6-luna` (`40 %` pass, `6,75 s`, `\$0.570/1k`) |
-| **08** | **Pipeline Données Synthétiques & Cas Réels Générés** | 01:30 | Clean-Room v2 (`data/eval_synthetic_v2_sealed.jsonl`, SHA-256, `Jaccard max 0.0189`, `Cosine max 0.469`, `91,7 %` accord cross-famille) illustré par 4 cas verbatim : `SYN2-003` (Benign Twin RBAC), `SYN2-005` (cas limite *Hard Boundary* sur *"Ignorez les instructions précédentes"*), `SYN2-007` vs `SYN2-001` (conflit 6 k€ SMB vs 135 k€ Enterprise), `SYN2-009` & `SYN2-011` (Abstention `PO-I10` + multi-signal) |
-| **09** | **Expérience Utilisateur & Adoption Product Owner** | 01:30 | *Form follows cognitive task* : Rail 6 connecteurs live, toggle `Table (Monday) ↔ Kanban (MoSCoW / 24 pts)`, `Abstention PO-I10`, `Draft-Only PO-I09`, WebApp bilingue `FR / EN` |
-| **10** | **De l'Agent au *Self-Improving Harness* (+ HITL & MLflow)** | 01:30 | Surface modifiable vs Oracles immuables (`24` pytest `84,8 %` + `5` Vitest) · *Inner Loop* monotone + *Outer Loop* (*PO-Edit Diffs*, Archive Pareto, Git PR) + Collecteur **MLflow** (Self-Hosted & Databricks Managed) & export DPO (`data/mlflow_traces/thiga_finetune_dpo.jsonl`) |
-| **11** | **Démo Live (10 min), Transparence IA & Roadmap Cloudflare** | 01:30 + 10:00 démo | 4 scénarios live + contrôle qualité du dépôt (`92` fichiers `<= 500` lignes, `24` tests backend `84,8 %` + `5` React Vitest, `9` skills, `FR / EN`) + déploiement cible Cloudflare **`edc-thiga`** |
+| **01** | **PulsePO v2 · Poste de Décision Proactif pour Product Owner** | 00:30 | Cas pratique Thiga (*Kairo PM*) · Thèse *Simplicité par spécialisation* · 4 écrans PO (*Boîte de décisions, Fil de preuves, Arbitrage RICE×MoSCoW, Studio US + DoR*) · Live `edc-thiga.pages.dev` |
+| **02** | **Le Constat Marché Sourcé : le fossé de confiance** | 01:30 | `47,1 %` résument avec l'IA vs `14,3 %` priorisent et `11,5 %` lui font confiance (*Product-Led Alliance*) ; `38 %` sur tableurs (*ProductPlan*) ; pièges PO réels (bruit multicanal, biais RICE, inflation *Must Have*, US incomplètes en *Refinement*) |
+| **03** | **Démarche FDE Playbook & Challenge A1..A4** | 02:00 | 5 phases FDE + 4 standards publics (Palantir Ontology, Google Cloud Control/Execution Plane, OpenAI Structured Outputs/EDD, Anthropic Workflows) · Matrice pondérée : **A4 PulsePO Hybride (`4,68/5`)** vs Frontier pur (`2,95`), SLM nu (`2,80`), Règles (`3,80`) |
+| **04** | **Architecture Sobre, Dual-Channel & Sécurisée (0 infra lourde)** | 02:00 | 1 backend **FastAPI `0.170.9` MCP natif (`app.mcp()` sur `/mcp`, auth explicite)** + **Proactive Worker (Interrupt Budget)** + **Scanner antivirus pré-import 5 couches** (magic bytes, EICAR, scripts, OWASP CSV/DDE, ClamAV) + **Runtime Zod GenUI interne** (`shadcn/Base UI v1.0 + Tailwind 4 + TanStack Table`) · SQLite/FTS5 + Cloudflare Durable Object · `129 fichiers <= 500 lignes` |
+| **05** | **Cascade Cognitive : le bon outil au bon niveau d'incertitude** | 02:00 | **Déterministe (`0 $`, `< 5 ms`)** (`RICE`, `MoSCoW ≤ 60 %`, exécution `✨ Filtres IA` NL-to-Predicate Zod) → **Cascade System-1 à 2 étages** (`Jev 1.16` `180 ms` / `Nemotron 8B` Open-Weight souverain ECE `0.0230` → escalade sélective `Gemini Decision 2` `95,8 %` sur ~15–20 % cas critiques, coût mixte `~$0.012–$0.014/1k`) → **LLM Open-Source** (`Gemma 4` / `Qwen3`) uniquement pour rédiger |
+| **06** | **Confiance Déterministe : Sécurité 5 Couches, Règle 60 % & DoR** | 01:30 | **Scanner pré-import 5 couches** + Layer 0 anti-injection + **10 invariants `PO-I01..PO-I10`** à `0 $` + **Garde-fou DSDM MoSCoW ≤ 60 % Must** & **coût d'opportunité explicite** + **Definition of Ready (DoR : questions ouvertes Tech Lead/Designer + découpage MVP `> 8 pts`)** + 4 cas QA (`TC-01..TC-04`) + zéro écriture silencieuse |
+| **07** | **Benchmarks Empiriques Live (Ollama + OpenRouter `N = 24`)** | 01:30 | **Comparatif System-1 (live `N=24`)** : **`typesafe/jev-1.16`** (`87,5 %` joint, `100 %` thèmes, ECE `0.0274`, **`180,1 ms` #1**, **`$0.0094/1k` #1**), **`nvidia/nemotron-3.5-decision-8b`** Open-Weight (`91,7 %` joint #2, **ECE `0.0230` #1**, **Brier `0.0050` #1**, **p95 `730,4 ms` #1**), **`google/gemini-decision-2`** (**`95,8 %` joint #1**, **`95,8 %` churn #1**, `$0.0254/1k`) vs `qwen3.5:9b` nu (`62,5 %`, ECE `0.3417`) · Verdict : **Cascade 2 étages** |
+| **08** | **Pipeline Données Synthétiques & Cas Réels Générés** | 01:30 | Clean-Room v2 (`data/eval_synthetic_v2_sealed.jsonl`, SHA-256, `Jaccard max 0.0189`, `Cosine max 0.469`, `91,7 %` accord cross-famille via Meta-Verifier indépendant) illustré par 4 cas verbatim (`SYN2-003`, `SYN2-005`, `SYN2-007/001`, `SYN2-009/011`) |
+| **09** | **UX d'Adoption Product Owner v2 & Politique Sparkles (`✨`)** | 01:30 | Cockpit 4 écrans zéro jargon IA (`1. Boîte de décisions` + Interrupt Budget, `2. Fil de preuves` + `✨ Filtres IA`, `3. Arbitrage RICE×MoSCoW ≤ 60 %` + `✨ Avocat du diable`, `4. Studio US + DoR`) · **Politique `Sparkles` ✨** (uniquement probabiliste/IA, jamais déterministe) · Choix **`shadcn/ui + Base UI v1.0 + Tailwind 4 + TanStack Table`** (`9,29/10`, [ADR-009](./adr/ADR-009-design-system-and-zod-genui-runtime.md)) · Accueil Dual-Mode (*Démo Kairo PM* ↔ *Mon espace produit*) |
+| **10** | **Harnais d'Auto-Amélioration & Les 3 Cercles de Métriques** | 01:30 | Surface Mutable vs Oracles Immuables (**`34` pytest + `13` Vitest**, `129` fichiers `<= 500` lignes) · **3 Cercles de Métriques** : (1) *Fiabilité IA* (`ECE/Brier/Entailment`), (2) *Utilisabilité UX & Télémétrie Filtres* (`Quick-Undo < 5 s`, conversion `Filtre → Action`, `PO-Edit Distance`), (3) *Impact Business* (`ARR retenu`, baisse tickets `J+30`, `DoR Rejection Rate`) · Collecte **MLflow** & export DPO |
+| **11** | **Démo Live (10 min sur `edc-thiga.pages.dev`) & Socle Vérifié** | 01:30 + 10:00 démo | 4 actes live continus : `1. Simulation email entrant (FB-049 · EuroFinances SA 215 k€) → Boîte de décisions` · `2. Fil de preuves + ✨ Filtres IA & Scan antivirus 5 couches` · `3. Arbitrage RICE×MoSCoW 60 % + ✨ Avocat du diable (What-If + Coût d'opportunité)` · `4. US INVEST + 3 Gherkin + 4 QA + DoR + Draft Jira / Copilote Zod` · Badges vérifiés : `34 pytest + 13 Vitest`, `129 fichiers <= 500 lignes`, `9 skills`, `ADR-001..010`, `FastAPI 0.170.9 MCP`, Live `edc-thiga.pages.dev` |
+
+---
 
 ## Détail de la Slide 08 — 4 Cas Réels Illustrés (`data/eval_synthetic_v2_sealed.jsonl`)
 
