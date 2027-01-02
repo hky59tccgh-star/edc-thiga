@@ -12,6 +12,9 @@ from pulsepo.domain.models import (
     PrioritizeRequest,
     StoryGenerateRequest,
 )
+from pulsepo.services.devils_advocate import run_devils_advocate
+from pulsepo.services.file_scanner import ScanFormat, scan_import_content
+from pulsepo.services.proactive_decisions import build_decision_inbox
 from pulsepo.storage.repository import REPO_ROOT
 
 if TYPE_CHECKING:
@@ -91,6 +94,37 @@ TOOLS: list[dict[str, Any]] = [
         "name": "pulsepo_get_benchmarks",
         "description": "Retourne le rapport empirique comparatif (Règles vs Qwen 2B/9B vs PulsePO Hybride : ECE, ASR, latence).",
         "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "get_decision_inbox",
+        "description": "Retourne la Boîte de décisions proactive (Interrupt Budget, jauge MoSCoW 60 % et propositions ancrées).",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "run_devils_advocate",
+        "description": "Exécute la contre-analyse Avocat du diable (sensibilité Effort, biais RICE, coût d'opportunité et ui_patches Zod).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "feature_id": {"type": "string", "default": "FEAT-01"},
+                "simulated_effort": {"type": "number", "minimum": 0.5, "maximum": 20.0},
+                "force_must": {"type": "boolean", "default": False},
+            },
+            "required": ["feature_id"],
+        },
+    },
+    {
+        "name": "scan_import_file",
+        "description": "Exécute le scanner sécurité & antivirus pré-import 5 couches (magic bytes, EICAR, scripts, CSV DDE, ClamAV).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "format": {"type": "string", "enum": ["csv", "json"], "default": "csv"},
+                "content": {"type": "string"},
+                "filename": {"type": "string"},
+            },
+            "required": ["content"],
+        },
     },
 ]
 
@@ -181,7 +215,7 @@ class PulsePOMCPServer:
             )
             return self.services.ingestion.ingest_feedback(req).model_dump()
 
-        if name == "pulsepo_analyze_trends":
+        if name in {"pulsepo_analyze_trends", "analyze_feedbacks"}:
             feedbacks = self.services.repo.list_feedbacks(include_quarantined=True)
             trends, conflicts = self.services.ingestion.compute_trends_and_conflicts(feedbacks)
             return {
@@ -190,7 +224,7 @@ class PulsePOMCPServer:
                 "quarantined_injections": sum(1 for f in feedbacks if f.quarantined),
             }
 
-        if name == "pulsepo_prioritize_backlog":
+        if name in {"pulsepo_prioritize_backlog", "prioritize_backlog"}:
             req = PrioritizeRequest(
                 strategy=arguments.get("strategy", "balanced"),
                 sprint_capacity=int(arguments.get("sprint_capacity", 24)),
@@ -198,14 +232,14 @@ class PulsePOMCPServer:
             )
             return self.services.prioritization.prioritize(req).model_dump()
 
-        if name == "pulsepo_generate_user_story":
+        if name in {"pulsepo_generate_user_story", "generate_user_story"}:
             req = StoryGenerateRequest(
                 feature_id=arguments["feature_id"],
                 mode=arguments.get("mode", "hybrid"),
             )
             return self.services.story_generator.generate(req).model_dump()
 
-        if name == "pulsepo_ask_copilot":
+        if name in {"pulsepo_ask_copilot", "ask_copilot"}:
             req = AskRequest(
                 question=arguments["question"],
                 mode=arguments.get("mode", "hybrid"),
@@ -214,6 +248,29 @@ class PulsePOMCPServer:
 
         if name == "pulsepo_get_benchmarks":
             return _load_benchmarks()
+
+        if name in {"get_decision_inbox", "pulsepo_get_decision_inbox"}:
+            return build_decision_inbox(self.services)
+
+        if name in {"run_devils_advocate", "pulsepo_run_devils_advocate"}:
+            raw_eff = arguments.get("simulated_effort")
+            sim_eff = float(raw_eff) if raw_eff is not None else None
+            return run_devils_advocate(
+                self.services,
+                feature_id=str(arguments["feature_id"]),
+                simulated_effort=sim_eff,
+                force_must=bool(arguments.get("force_must", False)),
+            )
+
+        if name in {"scan_import_file", "pulsepo_scan_import_file"}:
+            raw_fmt = str(arguments.get("format", arguments.get("fmt", "csv"))).strip().lower()
+            fmt: ScanFormat = "json" if raw_fmt == "json" else "csv"
+            filename = str(arguments["filename"]).strip() if arguments.get("filename") else None
+            return scan_import_content(
+                str(arguments["content"]),
+                fmt=fmt,
+                filename=filename,
+            ).to_dict()
 
         raise ValueError(f"Outil MCP inconnu : {name}")
 

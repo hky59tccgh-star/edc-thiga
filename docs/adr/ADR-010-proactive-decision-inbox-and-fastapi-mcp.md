@@ -3,7 +3,7 @@
 - **Statut :** Accepté (PulsePO v2 — Clean-Slate PO Decision Cockpit)
 - **Date :** 2027-01-02
 - **Décideur :** FDE & Harness Principal Architect / Product Builder
-- **Liens :** [ADR-006](./ADR-006-dual-surface-mcp-extensibility.md) · [ADR-009](./ADR-009-design-system-and-zod-genui-runtime.md) · [Sécurité Import Fichiers](../file-import-security.md) · [Guide MLflow](../mlflow-tracking-guide.md) · [Hub Documentation](../README.md)
+- **Liens :** [ADR-006](./ADR-006-dual-surface-mcp-extensibility.md) · [ADR-009](./ADR-009-design-system-and-zod-genui-runtime.md) · [Comparatif Architectures & Setup Production](../architecture-comparison-and-production-setup.md) · [Sécurité Import Fichiers](../file-import-security.md) · [Guide MLflow](../mlflow-tracking-guide.md) · [Hub Documentation](../README.md)
 
 ---
 
@@ -154,14 +154,35 @@ Pour maximiser simultanément l'expérience utilisateur (15 % du barème) et la 
 
 ---
 
-## 6. Proportionnalité : MVP v2 démontrable vs Horizon 2
+## 6. Caching 4 Niveaux, Trajectoire 3 Paliers Vecteurs & FinOps (`ai-finops-cost-guard`)
 
-- **Construit & démontré en MVP v2 (30 min)** : ontologie complète SQLite WAL + FTS5, Proactive Worker + déclencheur démo local en 1 clic (`POST /api/proactive/simulate-incoming`), Interrupt Budget, FastAPI `app.mcp()`, moteur déterministe RICE × MoSCoW 60 % + *Avocat du diable* + *Opportunity Cost*, DoR + découpage MVP, Zod `UIPatch` ciblé, export *Draft-Only* et traces locales compatibles MLflow.
-- **Assumé en Horizon 2 (hors sur-ingénierie MVP)** : connecteurs OAuth bidirectionnels temps réel (Zendesk/Intercom/Slack/Jira/Linear), serveur MLflow hébergé avec pipeline CI/CD d'optimisation `@staging → @production`, multi-tenant PostgreSQL/pgvector, adaptateurs A2UI / MCP Apps (`ui://`), et briefing vocal sur OpenAI Realtime API.
+Pour maîtriser la latence et les coûts à grande échelle sans alourdir le MVP, PulsePO v2 associe une stratégie de **caching sur 4 couches**, une **trajectoire data/vecteurs en 3 paliers** et un **audit FinOps automatisé** ([architecture-comparison-and-production-setup.md](../architecture-comparison-and-production-setup.md)) :
+
+### 6.1 Stratégie de Caching 4 niveaux
+1. **Niveau 1 — Exact Hash Cache (Layer 0, `0 $`)** : empreinte normalisée des feedbacks entrants pour absorber les ré-imports CSV/webhooks identiques sans ré-invoquer aucun modèle.
+2. **Niveau 2 — Cache Sémantique & Clusters (`384` dims)** : réutilisation des centroïdes de thèmes et scores de similarité avant tout nouvel appel d'embedding ou de classification System-1.
+3. **Niveau 3 — Prompt Prefix Cache** : préfixes système et schémas structurés figés côté backend pour maximiser le taux de *prefix cache hit* lors des générations User Story / DoR.
+4. **Niveau 4 — UI & Decision Snapshot Cache** : mise en cache des snapshots déterministes de la *Boîte de décisions* et invalidation différentielle (`UIPatch`) uniquement sur mutation d'état.
+
+### 6.2 Trajectoire 3 Paliers Vecteurs & Arbitrage Lakebase vs Self-Hosted
+- **Palier 1 — Local (`SQLite WAL + FTS5 + sqlite-vec`, `384` dims)** : `0 $`, `< 5 ms`, souveraineté totale pour pilote 1–5 POs et démo 30 min.
+- **Palier 2 — Edge (`Cloudflare Durable Objects + Vectorize`)** : Free tier (`5M` dims requêtées / `30M` dims stockées), Paid `$0.01/M` dims requêtées et `$0.05/100M` dims stockées, **`0 $` egress** (`384` dims = 4× moins cher que `1536` dims).
+- **Palier 3 — Production Entreprise (`PostgreSQL + pgvector` / `lakebase_vector` + `lakebase_text` sur Databricks Lakebase)** : préféré au self-hosted (`Postgres/FAISS/Qdrant/Milvus`) pour les déploiements **internes multi-squads et SaaS externes multi-tenants** grâce au **Zero-ETL**, **Unity Catalog**, ***Scale-to-Zero***, **MLflow Managed intégré**, **TCO réduit** et à la **portabilité PostgreSQL standard sans lock-in**. Le self-hosted reste réservé aux environnements **air-gapped**.
+
+### 6.3 Gouvernance FinOps IA (`ai-finops-cost-guard` & Alertes Coûts Databricks)
+- **Audit automatisé `make finops` (`scripts/finops_audit.py`)** : vérifie en continu les 5 règles **F1..F5** (F1 sur-usage Tier 2 ≤ 25 %, F2 front de Pareto System-1, F3 doublons/caching 4 niveaux, F4 bruit proactif/Interrupt Budget, F5 vecteurs `384` dims & *Scale-to-Zero*) et projette les coûts à `1k / 10k / 100k` feedbacks.
+- **Alertes coûts journaliers Databricks** (`Account Budget Policies` + `SQL Alerts` sur `system.billing.usage`) : **`$10/j` Warning** (`make finops`), **`$25/j` Action** (bascule Cascade Tier 1 + TTL cache étendu), **`$50/j` Critique** (Circuit-Breaker Tier 2 + maintien Tier 0 déterministe), complétées par un plafond quotidien sur la clé OpenRouter.
 
 ---
 
-## 7. Références publiques
+## 7. Proportionnalité : MVP v2 démontrable vs Horizon 2
+
+- **Construit & démontré en MVP v2 (30 min)** : ontologie complète SQLite WAL + FTS5, Proactive Worker + déclencheur démo local en 1 clic (`POST /api/proactive/simulate-incoming`), Interrupt Budget, FastAPI `app.mcp()`, moteur déterministe RICE × MoSCoW 60 % + *Avocat du diable* + *Opportunity Cost*, DoR + découpage MVP, Zod `UIPatch` ciblé, export *Draft-Only*, audit FinOps (`make finops`) et traces locales compatibles MLflow.
+- **Assumé en Horizon 2 (hors sur-ingénierie MVP)** : connecteurs OAuth bidirectionnels temps réel (Zendesk/Intercom/Slack/Jira/Linear), bascule plug-and-play vers **Databricks Lakebase (`pgvector` + *Scale-to-Zero*) + MLflow Managed**, adaptateurs A2UI / MCP Apps (`ui://`), et briefing vocal sur OpenAI Realtime API.
+
+---
+
+## 8. Références publiques
 
 - **Thiga** — *Product Builder à l'ère de l'IA* & guides de priorisation produit (RICE / MoSCoW) — `https://www.thiga.co/`
 - **Sean McBride (Intercom, 2018)** — *RICE: Simple prioritization for product managers* (`Reach /trimestre`, échelle Impact, Confidence, Effort)

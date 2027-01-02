@@ -1,7 +1,9 @@
 import { APP_NAME, APP_VERSION } from './policy';
 import { computeTrendsAndConflicts, evaluateFeedback, getEffectiveConstraints, prioritizeFeaturesInState } from './engine';
+import { scanImportContent } from './file_scanner';
 import { BENCHMARK_REPORT_DATA } from './seed';
 import { askCopilotInState, generateStoryInState } from './story_copilot';
+import { buildDecisionInbox, runDevilsAdvocateInState } from './v2_proactive';
 import type { CustomerSegment, StrategyPreset, WorkerEnv, WorkspaceState } from './types';
 
 export const MCP_PROTOCOL_VERSION = '2024-11-05';
@@ -73,6 +75,37 @@ export const MCP_TOOLS = [
     name: 'pulsepo_get_benchmarks',
     description: 'Retourne le rapport empirique comparatif (Règles vs Qwen 2B/9B vs PulsePO Hybride + OpenRouter Live).',
     inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'get_decision_inbox',
+    description: 'Retourne la Boîte de décisions proactive (Interrupt Budget, jauge MoSCoW 60 % et propositions tracées).',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'run_devils_advocate',
+    description: 'Contre-analyse Avocat du Diable : sensibilité Effort, signal mono-client, coût d’opportunité et ui_patches Zod.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        feature_id: { type: 'string' },
+        simulated_effort: { type: 'number', minimum: 0.5 },
+        force_must: { type: 'boolean', default: false },
+      },
+      required: ['feature_id'],
+    },
+  },
+  {
+    name: 'scan_import_file',
+    description: 'Exécute le scan sécurité & antivirus pré-import 5 couches (EICAR, CSV DDE, scripts, binaires déguisés).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        format: { type: 'string', enum: ['csv', 'json'], default: 'csv' },
+        content: { type: 'string' },
+        filename: { type: 'string' },
+      },
+      required: ['content'],
+    },
   },
 ];
 
@@ -303,24 +336,55 @@ export async function handleMcpRpc(
         story_count: state.stories.length,
         top_features: state.features.slice(0, 5).map((f) => ({ id: f.id, title: f.title, moscow: f.moscow, composite_score: f.composite_score })),
       };
-    } else if (name === 'pulsepo_analyze_trends') {
+    } else if (name === 'pulsepo_analyze_trends' || name === 'analyze_feedbacks') {
       const { trends, conflicts } = computeTrendsAndConflicts(state.feedbacks);
       output = { trends, conflicts, quarantined_injections: state.feedbacks.filter((f) => f.quarantined).length };
-    } else if (name === 'pulsepo_prioritize_backlog') {
+    } else if (name === 'pulsepo_prioritize_backlog' || name === 'prioritize_backlog') {
       output = prioritizeFeaturesInState(state, {
         strategy: (args.strategy as StrategyPreset) ?? 'balanced',
         sprint_capacity: Number(args.sprint_capacity ?? 24),
         mode: 'offline',
       });
-    } else if (name === 'pulsepo_generate_user_story') {
+    } else if (name === 'pulsepo_generate_user_story' || name === 'generate_user_story') {
       output = await generateStoryInState(state, env, {
         feature_id: String(args.feature_id ?? state.features[0]?.id ?? 'FEAT-01'),
         mode: String(args.mode ?? 'hybrid'),
       });
-    } else if (name === 'pulsepo_ask_copilot') {
+    } else if (name === 'pulsepo_ask_copilot' || name === 'ask_copilot') {
       output = askCopilotInState(state, { question: String(args.question ?? ''), mode: String(args.mode ?? 'hybrid') });
     } else if (name === 'pulsepo_get_benchmarks') {
       output = { available: true, report: BENCHMARK_REPORT_DATA };
+    } else if (name === 'get_decision_inbox' || name === 'pulsepo_get_decision_inbox') {
+      output = buildDecisionInbox(state);
+    } else if (name === 'run_devils_advocate' || name === 'pulsepo_run_devils_advocate') {
+      const featureId = String(args.feature_id ?? state.features[0]?.id ?? 'FEAT-01');
+      try {
+        output = runDevilsAdvocateInState(state, {
+          feature_id: featureId,
+          simulated_effort:
+            typeof args.simulated_effort === 'number'
+              ? args.simulated_effort
+              : args.simulated_effort !== undefined
+                ? Number(args.simulated_effort)
+                : undefined,
+          force_must: Boolean(args.force_must),
+        });
+      } catch (err) {
+        return {
+          jsonrpc: '2.0',
+          id,
+          result: {
+            content: [{ type: 'text', text: err instanceof Error ? err.message : 'Feature introuvable.' }],
+            isError: true,
+          },
+        };
+      }
+    } else if (name === 'scan_import_file' || name === 'pulsepo_scan_import_file') {
+      const rawFmt = String(args.format ?? args.fmt ?? 'csv').toLowerCase();
+      const fmt: 'csv' | 'json' = rawFmt === 'json' ? 'json' : 'csv';
+      const content = String(args.content ?? '');
+      const filename = typeof args.filename === 'string' ? args.filename : undefined;
+      output = await scanImportContent(content, fmt, filename);
     } else if (name === 'pulsepo_ingest_feedback') {
       const seg = (args.segment as CustomerSegment) ?? 'mid_market';
       const arr = Number(args.arr_eur ?? 15000);

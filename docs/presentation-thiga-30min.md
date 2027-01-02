@@ -11,8 +11,9 @@
 
 - [ ] Ouvrir **`https://edc-thiga.pages.dev`** dans le navigateur (plein écran, zoom 100 %, onglet propre) et vérifier l'accès Dual-Mode (*Bac à sable Kairo PM* ↔ *Mon espace produit*).
 - [ ] Avoir un terminal prêt en arrière-plan (pour les **10 min de Q&A technique**, jamais ouvert pendant les 10 min de démo PO) :
-  - `make check` → `129` fichiers sources `<= 500` lignes, `0` secret client, `9` skills valides ;
-  - `make test-backend` (`34` tests `pytest`) & `pnpm test` (`13` tests `Vitest`) ;
+  - `make check` → fichiers sources `<= 500` lignes, `0` secret client, skills valides (`skills-doctor`) ;
+  - `make finops` → audit FinOps `F1..F5`, projections `1k/10k/100k` et seuils d'alertes coûts journaliers Databricks (`$10 / $25 / $50/j`) ;
+  - `make test-backend` (`34` tests `pytest`) & `pnpm test` (tests `Vitest` incluant `Developer Playground MCP`) ;
   - `uv run fastmcp list http://127.0.0.1:8000/mcp` (serveur MCP natif FastAPI `0.170.9`).
 - [ ] Garder dans le presse-papiers un exemple de requête **`✨ Filtres IA`** (`Enterprise churn > 50k sur SSO`) et un fichier CSV/EICAR de démonstration pour le scanner antivirus 5 couches.
 
@@ -115,7 +116,11 @@
   1. **Code déterministe (`0 $`, `< 5 ms`)** : scanner antivirus pré-import 5 couches, anti-injection Layer 0, filtrage TanStack/FTS5, formules RICE/MoSCoW ≤ 60 %, coût d'opportunité, 10 invariants métier (`PO-I01..PO-I10`).
   2. **Modèles décisionnels System-1 calibrés (`choice` / `noul` / `score`)** : triage, churn, détection de conflits, routage dans l'Interrupt Budget, abstention honnête sous `0,60`.
   3. **LLM Open-Source (`google/gemma-4-26b-a4b-it` / `qwen3`)** : mobilisé *uniquement* pour la nuance rédactionnelle (Avocat du diable, User Story INVEST/Gherkin/DoR), borné à `max_iterations = 2` avec garde-fou de non-régression monotone.
-- **Zéro infra lourde** : **1 seul backend FastAPI (`0.170.9`)** exposant REST + **MCP natif (`app.mcp()` sur `/mcp`)**, persistance **SQLite WAL + FTS5** (parité **Cloudflare Durable Object** en edge sur `edc-thiga.pages.dev`), et **Runtime Zod Generative UI interne** (~150–350 lignes, sans framework tiers lourd).
+- **Zéro infra lourde & Trajectoire Data/Vecteurs en 3 paliers ([architecture-comparison-and-production-setup.md](./architecture-comparison-and-production-setup.md))** :
+  - **Palier 1 · Local-First** : **1 seul backend FastAPI (`0.170.9`)** exposant REST + **MCP natif (`app.mcp()` sur `/mcp`)**, `SQLite WAL + FTS5 + sqlite-vec` (`384` dims, `0 $`).
+  - **Palier 2 · Cloudflare Edge** : Durable Objects SQLite + **Cloudflare Vectorize** (`$0.01/M` dims requêtées, `$0.05/100M` dims stockées, **`0 $` egress**), déployé live sur `edc-thiga.pages.dev`.
+  - **Palier 3 · Production Entreprise** : **Databricks Lakebase (`PostgreSQL + pgvector` · `lakebase_vector` + `lakebase_text`)** — supérieur au self-hosted pour usages internes multi-squads & SaaS externes (**Zero-ETL**, **Unity Catalog**, ***Scale-to-Zero***, **MLflow Managed**, portabilité Postgres standard sans lock-in ; self-hosted réservé à l'*air-gapped*).
+  - **Setup Plug-and-Play** documenté en 3 étapes copiables par mode (`Local`, `Cloudflare edc-thiga`, `Databricks Lakebase`) + **Runtime Zod Generative UI interne** (~150–350 lignes, sans framework tiers lourd).
 
 ### 11:15 – 12:45 | Cascade System-1 à 2 étages & Benchmarks Live (`N = 24` · [decision-models-end-to-end.md](./decision-models-end-to-end.md))
 
@@ -161,17 +166,19 @@
 | **2. Utilisabilité UX & Télémétrie Filtres** | **`Quick-Undo < 5 s`** (annulation rapide d'un filtre/action IA), **Taux de conversion `Filtre → Action`** (filtre menant à un arbitrage ou une US), **`PO-Edit Distance`** (diff brouillon IA vs version validée PO), temps de revue matinale | Revue matinale `< 3 min`, suppression bruit `> 80 %`, collecte locale des *PO-Edit Diffs* au format MLflow |
 | **3. Impact Business Produit** | **ARR retenu / churn évité** sur comptes Enterprise, **baisse des tickets support / rework à `J+30`**, **`DoR Rejection Rate`** en *Sprint Refinement* | Réduction mesurable des allers-retours Dev/Design grâce aux questions ouvertes DoR et au découpage `> 8 pts` |
 
-- **Contrôle rigoureux des assistants IA en développement** : `make check` (`scripts/check_repo.py` : **`129` fichiers `<= 500` lignes**, `0` secret client, **`9` skills** vérifiés), **`34` tests `pytest`** + **`13` tests `Vitest`** (47 tests automatisés), `ruff` + `eslint` + `tsc` à 0 erreur, traçabilité complète dans **`ADR-001` à `ADR-010`**.
+- **Contrôle rigoureux des assistants IA & FinOps continu** : `make check` (`scripts/check_repo.py` : fichiers `<= 500` lignes, `0` secret client, skills vérifiés dont **`ai-finops-cost-guard`**), **`make finops`** (`scripts/finops_audit.py` vérifiant les 5 règles **F1..F5**, Caching 4 niveaux et **alertes coûts journaliers Databricks `$10/j Warning` · `$25/j Action Cascade Tier 1` · `$50/j Circuit-Breaker`** sur `system.billing.usage`), tests automatisés `pytest` + `Vitest`, `ruff` + `eslint` + `tsc` à 0 erreur, et traçabilité complète **`ADR-001` à `ADR-010`**.
 
 ---
 
 ## Séquence 4 — 20:00 à 30:00 : Q&A Jury Blindé (Questions Pièges + Preuves CLI)
 
 ### Boîte à outils Q&A Technique (exécutable en < 15 s si demandé)
-- `make check` → garde-fou repo (`129` fichiers `<= 500` lignes, `0` secret client, `9` skills).
-- `make test-backend` → `34` tests métier `pytest` (Layer 0, EICAR/CSV, RICE/MoSCoW 60 %, Avocat du diable, DoR, MCP `/mcp`).
-- `cd client && pnpm test` → `13` tests `Vitest` (Zod `UIPatch`, `✨ Smart Filters`, `AiSparkleBadge`, `DecisionInboxView`).
-- `uv run fastmcp list http://127.0.0.1:8000/mcp` → preuve live des 7 outils MCP natifs FastAPI `0.170.9`.
+- **Dans le navigateur (accès discret en pied de barre latérale, sans polluer l'UI PO)** : **`Developer Playground`** — testeur **MCP JSON-RPC 2.0 en direct** (`POST /api/mcp`, 10 outils dont `get_decision_inbox`, `run_devils_advocate`, `scan_import_file` avec payload EICAR pré-rempli) + **tutoriels pas-à-pas copiables** pour **Claude Desktop / Claude Code**, **ChatGPT Connectors**, **Gemini CLI / Google Antigravity** et **Cursor / FastMCP CLI**.
+- `make check` → garde-fou repo (fichiers `<= 500` lignes, `0` secret client, skills vérifiés).
+- `make finops` → audit **FinOps IA (`F1..F5`)**, projections `1k / 10k / 100k` (`sqlite-vec`, `Cloudflare Vectorize`, `Databricks Lakebase`) et **seuils d'alertes coûts Databricks (`$10 / $25 / $50/j`)**.
+- `make test-backend` → tests métier `pytest` (Layer 0, EICAR/CSV, RICE/MoSCoW 60 %, Avocat du diable, DoR, MCP `/mcp` & `/api/mcp`).
+- `cd client && pnpm test` → tests `Vitest` (Zod `UIPatch`, `✨ Smart Filters`, `AiSparkleBadge`, `DecisionInboxView`, `DeveloperPlaygroundView`).
+- `uv run fastmcp list http://127.0.0.1:8000/mcp` → preuve live des outils MCP natifs FastAPI `0.170.9`.
 - `make benchmark` / [`evals/results/benchmark_report.json`](../evals/results/benchmark_report.json) & logs MLflow locaux (*PO-Edit Diffs*).
 
 ---
@@ -207,8 +214,11 @@
 ### Q7. « Comment garantissez-vous la souveraineté RGPD pour un client Enterprise européen ? »
 **Réponse** : Mode **local-first souverain** par défaut (SQLite + Ollama local = `0` octet sorti) et, à l'échelle Enterprise, **Cascade Souveraine** avec **`nvidia/nemotron-3.5-decision-8b`** (Open-Weight auto-hébergeable en VPC UE, ECE `0.0230`) + **`google/gemma-4-26b-a4b-it`** / **`qwen3`** en génération, avec pseudonymisation PII avant toute éventuelle escalade externe.
 
-### Q8. « Pourquoi FastAPI MCP natif (`app.mcp()`) + Cloudflare Durable Objects plutôt qu'une stack microservices ? »
-**Réponse** : Proportionnalité assumée. **FastAPI `0.170.9`** monte `/mcp` nativement sur les mêmes services Python que REST (avec `auth=` explicite côté MCP) sans microservice supplémentaire ; SQLite/FTS5 en local et Durable Objects SQLite sur Cloudflare Pages/Workers permettent une démo mondiale à latence edge avec zéro cluster Kubernetes à opérer.
+### Q8. « Pourquoi FastAPI MCP natif (`app.mcp()`) + Cloudflare Durable Objects, et comment passez-vous en production Entreprise sans exploser les coûts ? »
+**Réponse** : Proportionnalité assumée sur **3 paliers** sans réécrire une ligne métier ([architecture-comparison-and-production-setup.md](./architecture-comparison-and-production-setup.md)) :
+1. **Local (`SQLite + sqlite-vec`)** puis **Edge (`Cloudflare Durable Objects + Vectorize`, `$0` egress, `384` dims)** pour la démo mondiale `edc-thiga.pages.dev`, avec **Developer Playground MCP** discret pour connecter Claude, ChatGPT, Gemini, Antigravity ou Cursor en 2 minutes.
+2. **Entreprise (`Databricks Lakebase · PostgreSQL + pgvector`)** : **Zero-ETL**, **Unity Catalog**, ***Scale-to-Zero***, **MLflow Managed** et portabilité Postgres standard sans lock-in (le self-hosted n'est gardé que pour l'*air-gapped*).
+3. **Garde-fous FinOps natifs (`make finops`, règles `F1..F5`)** + **alertes coûts journaliers Databricks** (`system.billing.usage` : `$10/j Warning`, `$25/j Cascade Tier 1`, `$50/j Circuit-Breaker`) + plafond quotidien sur la clé OpenRouter.
 
 ### Q9. « Comment prouvez-vous que l'outil s'améliore vraiment dans le temps sans dériver ? »
 **Réponse** : Par la séparation hermétique **Surface Mutable** (prompts, seuils de calibration/proactivité, futurs LoRA) vs **Oracles Immuables** (`PO-I01..PO-I10`, holdout scellé Jaccard `≤ 0,45`, scanner EICAR/CSV, `34` pytest + `13` Vitest). Les **PO-Edit Diffs** et rejets d'alertes sont journalisés localement au format **MLflow** pour recalibrer hors-ligne — zéro auto-modification silencieuse en production.

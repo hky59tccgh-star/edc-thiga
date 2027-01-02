@@ -22,6 +22,7 @@
 | **Guide MLflow (Self-Hosted & Databricks)** | Connexion MLflow Tracking REST v2.0 (buffer local, Self-Hosted Docker/Basic Auth, Managed Databricks) & export DPO | [mlflow-tracking-guide.md](./mlflow-tracking-guide.md) |
 | **Sécurité & Scan Antivirus Fichiers** | Chaîne de scan pré-import 5 couches (magic bytes, EICAR, scripts, OWASP CSV/DDE, ClamAV `INSTREAM`, Cloudflare WAF) | [file-import-security.md](./file-import-security.md) |
 | **Déploiement Cloudflare (`edc-thiga`)** | Architecture Pages + Workers + Durable Objects SQLite, secrets chiffrés & commandes de redéploiement | [cloudflare-deployment.md](./cloudflare-deployment.md) |
+| **Comparatif Architectures, Setup Production & FinOps** | Trajectoire 3 paliers (`sqlite-vec` → `Cloudflare Vectorize` → `Databricks Lakebase pgvector` vs Self-Hosted), Setup Plug-and-Play 3 modes & Alertes Coûts Databricks (`$10/$25/$50/j`) | [architecture-comparison-and-production-setup.md](./architecture-comparison-and-production-setup.md) |
 | **Résultats Empiriques & Benchmarks** | Comparatif calibrage (ECE/Brier), latence, coût et fidélité de grounding entre Tier 0, System-1 Decision Models et LLMs | [benchmarks/empirical-results.md](./benchmarks/empirical-results.md) |
 | **Deck de Soutenance 16:9 (11 Slides)** | Plan des 11 slides exécutives Stitch 16:9 + liens directs canevas UI (7 écrans) & Deck | [slides-outline.md](./slides-outline.md) |
 | **Conducteur de Soutenance (30 min)** | Script chronométré (10 min démo live, 5 min architecture, 5 min démarche, 10 min Q&A jury) | [presentation-thiga-30min.md](./presentation-thiga-30min.md) |
@@ -63,7 +64,7 @@ Les décisions d'architecture structurantes sont consignées dans [`docs/adr/`](
 
 ## Skills d'ingénierie du dépôt (`.agents/skills/`)
 
-Les agents de développement (Codex, Claude Code, Antigravity) s'appuient sur **9 skills ciblés** (6 métier + 3 transverses), synchronisés via liens symboliques dans `.claude/skills/` :
+Les agents de développement (Codex, Claude Code, Antigravity) s'appuient sur **10 skills ciblés** (6 métier + 4 transverses), synchronisés via liens symboliques dans `.claude/skills/` :
 
 | Skill | Objectif opérationnel | Fichier |
 | :--- | :--- | :--- |
@@ -76,6 +77,7 @@ Les agents de développement (Codex, Claude Code, Antigravity) s'appuient sur **
 | `skills-doctor` | Auditer la santé, la taille et la parité `.agents/skills` ↔ `.claude/skills` | [SKILL.md](../.agents/skills/skills-doctor/SKILL.md) |
 | `repo-security-audit` | Auditer vulnérabilités, OWASP LLM, secrets, CORS, DoS et dépendances | [SKILL.md](../.agents/skills/repo-security-audit/SKILL.md) |
 | `code-quality-refactor` | Standards partagés qualité de code, lint Ruff/ESLint, couverture et refactoring | [SKILL.md](../.agents/skills/code-quality-refactor/SKILL.md) |
+| `ai-finops-cost-guard` | Auditer en continu les coûts IA/Cloud (règles F1..F5, Vectorize, Lakebase, alertes Databricks) | [SKILL.md](../.agents/skills/ai-finops-cost-guard/SKILL.md) |
 
 ---
 
@@ -83,6 +85,7 @@ Les agents de développement (Codex, Claude Code, Antigravity) s'appuient sur **
 
 ```bash
 make check          # Garde-fous repo (<= 500 lignes/fichier, 0 secret client, intégrité skills)
+make finops         # Audit FinOps IA (règles F1..F5, projections 1k/10k/100k, alertes Databricks)
 make test-backend   # Tests métier & fonctionnels pytest (invariants, anti-injection, RICE/WSJF)
 make test-frontend  # Vérification TypeScript + build de production Vite
 make benchmark      # Génération synthétique stratifiée + benchmark empirique System-1 vs LLM

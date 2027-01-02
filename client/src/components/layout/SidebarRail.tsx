@@ -9,6 +9,7 @@ import {
   PanelLeftOpen,
   Plug,
   RotateCcw,
+  Terminal,
   X,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
@@ -69,6 +70,8 @@ export function SidebarRail({
   function renderRailBody(isCompact: boolean, isMobile = false) {
     const intMeta = stageMeta.integrations;
     const isIntActive = activeTab === 'integrations';
+    const devMeta = stageMeta.developer;
+    const isDevActive = activeTab === 'developer';
 
     return (
       <div className="flex h-full flex-col border-r border-[#E8E1DA] bg-white">
@@ -233,6 +236,31 @@ export function SidebarRail({
                 <div className="min-w-0 flex-1 leading-tight">
                   <span className="block truncate text-[12px] font-semibold">{intMeta.kicker}</span>
                   <span className="block truncate text-[10px] text-[#737373]">{intMeta.subtitle}</span>
+                </div>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelect('developer')}
+              title={isCompact ? devMeta.title : undefined}
+              className={`group flex w-full items-center rounded-lg border transition ${
+                isCompact ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-2 text-left'
+              } ${
+                isDevActive
+                  ? 'border-[#C50041]/25 bg-[#FAE9F0] text-[#C50041]'
+                  : 'border-transparent text-[#615C6B] hover:border-[#E8E1DA] hover:bg-[#FFFCF9] hover:text-[#1A1A1A]'
+              }`}
+            >
+              <Terminal
+                className={`h-4 w-4 shrink-0 ${
+                  isDevActive ? 'text-[#C50041]' : 'text-[#737373] group-hover:text-[#1A1A1A]'
+                }`}
+              />
+              {!isCompact && (
+                <div className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate text-[12px] font-semibold">{devMeta.kicker}</span>
+                  <span className="block truncate text-[10px] text-[#737373]">{devMeta.subtitle}</span>
                 </div>
               )}
             </button>

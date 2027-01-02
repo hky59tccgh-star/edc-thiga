@@ -5,6 +5,7 @@ import { ErrorPanel, LoadingPanel } from './components/common/EmptyState';
 import { ToastStack } from './components/common/Toast';
 import { CopilotView } from './components/copilot/CopilotView';
 import { DecisionInboxView } from './components/decisions/DecisionInboxView';
+import { DeveloperPlaygroundView } from './components/developer/DeveloperPlaygroundView';
 import { HomeLanding } from './components/home/HomeLanding';
 import { InboxView } from './components/inbox/InboxView';
 import { SidebarRail } from './components/layout/SidebarRail';
@@ -317,6 +318,8 @@ export default function App() {
               )}
 
               {activeTab === 'integrations' && <ConnectorsPanel onMutatedWorkspace={ws.reload} />}
+
+              {activeTab === 'developer' && <DeveloperPlaygroundView />}
             </>
           )}
         </main>

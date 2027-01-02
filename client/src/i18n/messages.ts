@@ -52,6 +52,12 @@ export const STAGE_LABELS: Record<
       subtitle: 'Zendesk, Slack, Jira, Linear',
       step: 'INTÉGRATIONS',
     },
+    developer: {
+      kicker: 'Developer Playground',
+      title: 'Playground MCP & Clients IA',
+      subtitle: 'JSON-RPC 2.0 & tutoriels MCP',
+      step: 'MCP',
+    },
   },
   en: {
     decisions: {
@@ -89,6 +95,12 @@ export const STAGE_LABELS: Record<
       title: 'Connected Tools & Imports',
       subtitle: 'Zendesk, Slack, Jira, Linear',
       step: 'INTEGRATIONS',
+    },
+    developer: {
+      kicker: 'Developer Playground',
+      title: 'MCP Playground & AI Clients',
+      subtitle: 'JSON-RPC 2.0 & MCP setup',
+      step: 'MCP',
     },
   },
 };

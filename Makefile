@@ -1,4 +1,4 @@
-.PHONY: setup dev-backend dev-frontend dev-mcp lint test-backend test-frontend coverage check benchmark clean-db
+.PHONY: setup dev-backend dev-frontend dev-mcp lint test-backend test-frontend coverage check finops benchmark clean-db
 
 setup:
 	cd backend && uv sync
@@ -29,6 +29,9 @@ coverage:
 
 check:
 	python3 scripts/check_repo.py
+
+finops:
+	python3 scripts/finops_audit.py
 
 benchmark:
 	cd backend && uv run python ../evals/generate_synthetic_data.py

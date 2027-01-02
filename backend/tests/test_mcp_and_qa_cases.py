@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from pulsepo.api.app import _build_services, _seed_and_rank, create_app
 from pulsepo.domain.models import StoryGenerateRequest
 from pulsepo.mcp_server import PulsePOMCPServer
+from pulsepo.services.file_scanner import EICAR_SIGNATURE
 
 
 def test_generated_story_includes_shift_left_qa_test_cases_and_exports(tmp_path: Path) -> None:
@@ -97,8 +98,10 @@ def test_dual_surface_http_mcp_shares_state_and_resources_with_rest(tmp_path: Pa
         info = client.get("/api/mcp/info")
         assert info.status_code == 200
         info_data = info.json()
-        assert len(info_data["tools"]) == 7
+        assert len(info_data["tools"]) == 10
         assert len(info_data["resources"]) == 3
+        tool_names = {t["name"] for t in info_data["tools"]}
+        assert {"get_decision_inbox", "run_devils_advocate", "scan_import_file"}.issubset(tool_names)
 
         # Read MCP resource pulsepo://memory/constraints
         res_read = client.post(
@@ -140,3 +143,54 @@ def test_dual_surface_http_mcp_shares_state_and_resources_with_rest(tmp_path: Pa
         after_ws = client.get("/api/workspace").json()
         assert len(after_ws["feedbacks"]) == before_count + 1
         assert any(fb["company"] == "DualSurface Corp" for fb in after_ws["feedbacks"])
+
+        # Execute the 3 new v2 tools directly through JSON-RPC /api/mcp (Developer Playground)
+        inbox_rpc = client.post(
+            "/api/mcp",
+            json={"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {"name": "get_decision_inbox", "arguments": {}}},
+        )
+        assert inbox_rpc.status_code == 200
+        assert inbox_rpc.json()["result"]["isError"] is False
+        inbox_out = json.loads(inbox_rpc.json()["result"]["content"][0]["text"])
+        assert inbox_out["interrupt_budget"]["max_critical_alerts_per_day"] == 1
+        assert inbox_out["moscow_capacity"]["must_cap_pct"] == 60
+
+        devil_rpc = client.post(
+            "/api/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 13,
+                "method": "tools/call",
+                "params": {
+                    "name": "run_devils_advocate",
+                    "arguments": {"feature_id": "FEAT-01", "simulated_effort": 5.0, "force_must": True},
+                },
+            },
+        )
+        assert devil_rpc.status_code == 200
+        assert devil_rpc.json()["result"]["isError"] is False
+        devil_out = json.loads(devil_rpc.json()["result"]["content"][0]["text"])
+        assert devil_out["feature_id"] == "FEAT-01"
+        assert len(devil_out["ui_patches"]) == 3
+
+        scan_rpc = client.post(
+            "/api/mcp",
+            json={
+                "jsonrpc": "2.0",
+                "id": 14,
+                "method": "tools/call",
+                "params": {
+                    "name": "scan_import_file",
+                    "arguments": {
+                        "format": "csv",
+                        "content": f"company,text\nTestCo,{EICAR_SIGNATURE}\n",
+                        "filename": "eicar_test.csv",
+                    },
+                },
+            },
+        )
+        assert scan_rpc.status_code == 200
+        assert scan_rpc.json()["result"]["isError"] is False
+        scan_out = json.loads(scan_rpc.json()["result"]["content"][0]["text"])
+        assert scan_out["clean"] is False
+        assert any(t["code"] == "MALWARE_EICAR_SIGNATURE" for t in scan_out["threats"])

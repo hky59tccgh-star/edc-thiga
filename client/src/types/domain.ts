@@ -17,7 +17,8 @@ export type WorkspaceTab =
   | 'backlog'
   | 'stories'
   | 'copilot'
-  | 'integrations';
+  | 'integrations'
+  | 'developer';
 
 export interface DecisionAudit {
   engine?: string;
