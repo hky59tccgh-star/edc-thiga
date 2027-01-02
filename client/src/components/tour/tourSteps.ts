@@ -140,6 +140,7 @@ export const GUIDED_TOUR_STEPS: readonly TourStep[] = [
     tab: 'stories',
     targetSelector: '[data-tour="story-studio-header"]',
     placement: 'bottom',
+    isAiStep: true,
     badge: { fr: 'Étape 4 · Delivery & DoR', en: 'Step 4 · Delivery & DoR' },
     title: {
       fr: 'Studio User Story, DoR & 4 Scénarios QA',
@@ -150,8 +151,8 @@ export const GUIDED_TOUR_STEPS: readonly TourStep[] = [
       en: 'Turn any prioritized item into a complete INVEST User Story: 3 Gherkin criteria, 4 QA test cases, open Tech/Design questions (Definition of Ready), MVP split > 8 pts, and Draft-Only Jira/Linear export.',
     },
     tryIt: {
-      fr: 'Cliquez sur « Générer la User Story » puis inspectez le pare-feu qualité et les questions ouvertes prêtes pour le Refinement.',
-      en: 'Click "Generate User Story" then inspect the quality checks and open questions ready for Backlog Refinement.',
+      fr: 'Après la visite, cliquez sur « Générer la Story » puis inspectez le pare-feu qualité et les questions ouvertes prêtes pour le Refinement.',
+      en: 'After the tour, click "Generate Story" then inspect the quality checks and open questions ready for Backlog Refinement.',
     },
   },
   {

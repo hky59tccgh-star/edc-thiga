@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { pulsepoApi } from './api/pulsepo';
 import { BacklogView } from './components/backlog/BacklogView';
 import { ErrorPanel, LoadingPanel } from './components/common/EmptyState';
@@ -54,6 +54,7 @@ export default function App() {
 
   function persistEnteredMode(mode: 'demo' | 'live' | null) {
     setEnteredMode(mode);
+    if (!mode) setTourOpen(false);
     try {
       if (mode) window.sessionStorage.setItem(MODE_SESSION_KEY, mode);
       else window.sessionStorage.removeItem(MODE_SESSION_KEY);
@@ -84,17 +85,21 @@ export default function App() {
     }
   }
 
-  function handleStartTour() {
+  const handleStartTour = useCallback(() => {
     setTourStepIndex(0);
     setActiveTab(GUIDED_TOUR_STEPS[0].tab);
     setTourOpen(true);
-  }
+  }, []);
 
-  function handleTourStepChange(nextIndex: number) {
+  const handleTourStepChange = useCallback((nextIndex: number) => {
     const clamped = Math.min(Math.max(0, nextIndex), GUIDED_TOUR_STEPS.length - 1);
     setTourStepIndex(clamped);
     setActiveTab(GUIDED_TOUR_STEPS[clamped].tab);
-  }
+  }, []);
+
+  const handleCloseTour = useCallback(() => {
+    setTourOpen(false);
+  }, []);
 
   async function handleEnterLive(productName: string, sprintCapacity: number, openImport: boolean) {
     setBusyEntry('live');
@@ -162,14 +167,7 @@ export default function App() {
           onEnterDemo={handleEnterDemo}
           onEnterLive={handleEnterLive}
         />
-        <GuidedTourOverlay
-        open={tourOpen}
-        stepIndex={tourStepIndex}
-        onStepChange={handleTourStepChange}
-        onClose={() => setTourOpen(false)}
-      />
-
-      <ToastStack toasts={ws.toasts} onDismiss={ws.dismissToast} />
+        <ToastStack toasts={ws.toasts} onDismiss={ws.dismissToast} />
       </>
     );
   }
@@ -357,7 +355,7 @@ export default function App() {
         open={tourOpen}
         stepIndex={tourStepIndex}
         onStepChange={handleTourStepChange}
-        onClose={() => setTourOpen(false)}
+        onClose={handleCloseTour}
       />
 
       <ToastStack toasts={ws.toasts} onDismiss={ws.dismissToast} />

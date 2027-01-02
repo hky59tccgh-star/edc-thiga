@@ -328,14 +328,16 @@ export function BacklogView({
                 onSelect={onSelectFeature}
                 onOpenStory={onOpenStoryStudio}
               />
-              <DevilsAdvocateDrawer
-                feature={selectedFeature}
-                rank={selectedIndex >= 0 ? selectedIndex + 1 : null}
-                feedbackMap={feedbackMap}
-                hasStory={Boolean(selectedFeature && storyFeatureIds.has(selectedFeature.id))}
-                onJumpToFeedback={onJumpToFeedback}
-                onGenerateStory={onOpenStoryStudio}
-              />
+              <div data-tour="backlog-devils-advocate">
+                <DevilsAdvocateDrawer
+                  feature={selectedFeature}
+                  rank={selectedIndex >= 0 ? selectedIndex + 1 : null}
+                  feedbackMap={feedbackMap}
+                  hasStory={Boolean(selectedFeature && storyFeatureIds.has(selectedFeature.id))}
+                  onJumpToFeedback={onJumpToFeedback}
+                  onGenerateStory={onOpenStoryStudio}
+                />
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

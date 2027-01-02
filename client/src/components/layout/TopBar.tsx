@@ -95,6 +95,7 @@ export function TopBar({
             <button
               type="button"
               onClick={onStartTour}
+              aria-label={t('Lancer la visite guidée', 'Start guided tour')}
               className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#C50041]/30 bg-[#FAE9F0]/65 px-2.5 text-xs font-semibold text-[#C50041] transition hover:border-[#C50041] hover:bg-[#FAE9F0]"
             >
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
