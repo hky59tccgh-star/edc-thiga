@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,13 +10,22 @@ import {
   X,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
-import { GUIDED_TOUR_STEPS, pickTourText, type TourStep } from './tourSteps';
+import {
+  MARGIN,
+  POPOVER_DEFAULT_H,
+  POPOVER_W,
+  computePopoverPosition,
+  findVisibleTarget,
+  isEditableOrSliderTarget,
+  measureTarget,
+  sameRect,
+  type SpotlightRect,
+} from './tourGeometry';
+import { GUIDED_TOUR_STEPS, pickTourText } from './tourSteps';
 
-interface SpotlightRect {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
+interface SpotlightState {
+  stepId: string;
+  rect: SpotlightRect | null;
 }
 
 interface GuidedTourOverlayProps {
@@ -26,78 +35,8 @@ interface GuidedTourOverlayProps {
   onClose: () => void;
 }
 
-const PAD = 8;
-const POPOVER_W = 400;
-const POPOVER_DEFAULT_H = 420;
-const MARGIN = 16;
-
-function measureTarget(selector: string): SpotlightRect | null {
-  if (typeof document === 'undefined' || typeof window === 'undefined') return null;
-  const el = document.querySelector<HTMLElement>(selector);
-  if (!el) return null;
-  const rect = el.getBoundingClientRect();
-  if (rect.width < 4 || rect.height < 4) return null;
-  const top = Math.max(0, rect.top - PAD);
-  const left = Math.max(0, rect.left - PAD);
-  const right = Math.min(window.innerWidth, rect.right + PAD);
-  const bottom = Math.min(window.innerHeight, rect.bottom + PAD);
-  return {
-    top,
-    left,
-    width: Math.max(0, right - left),
-    height: Math.max(0, bottom - top),
-  };
-}
-
-function computePopoverPosition(
-  rect: SpotlightRect | null,
-  placement: TourStep['placement'],
-  cardH: number,
-): { top: number; left: number; centered: boolean } {
-  if (typeof window === 'undefined') return { top: 80, left: 24, centered: true };
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const cardW = Math.min(POPOVER_W, vw - MARGIN * 2);
-  const effectiveH = Math.min(Math.max(cardH, 260), vh - MARGIN * 2);
-
-  if (!rect || vw < 768 || placement === 'center') {
-    return {
-      top: Math.max(MARGIN, Math.round((vh - effectiveH) / 2)),
-      left: Math.max(MARGIN, Math.round((vw - cardW) / 2)),
-      centered: true,
-    };
-  }
-
-  const gap = 14;
-  let top: number;
-  let left: number;
-
-  if (placement === 'right' && rect.left + rect.width + gap + cardW + MARGIN <= vw) {
-    left = rect.left + rect.width + gap;
-    top = rect.top;
-  } else if (placement === 'left' && rect.left - gap - cardW >= MARGIN) {
-    left = rect.left - gap - cardW;
-    top = rect.top;
-  } else if (placement === 'top' && rect.top - gap - effectiveH >= MARGIN) {
-    top = rect.top - gap - effectiveH;
-    left = rect.left;
-  } else if (rect.top + rect.height + gap + effectiveH <= vh - MARGIN) {
-    top = rect.top + rect.height + gap;
-    left = rect.left;
-  } else if (rect.top - gap - effectiveH >= MARGIN) {
-    top = rect.top - gap - effectiveH;
-    left = rect.left;
-  } else {
-    top = Math.max(MARGIN, vh - effectiveH - MARGIN);
-    left = Math.max(MARGIN, vw - cardW - MARGIN);
-  }
-
-  return {
-    top: Math.min(Math.max(MARGIN, Math.round(top)), Math.max(MARGIN, vh - effectiveH - MARGIN)),
-    left: Math.min(Math.max(MARGIN, Math.round(left)), Math.max(MARGIN, vw - cardW - MARGIN)),
-    centered: false,
-  };
-}
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function GuidedTourOverlay({
   open,
@@ -106,40 +45,126 @@ export function GuidedTourOverlay({
   onClose,
 }: GuidedTourOverlayProps) {
   const { locale, setLocale, t } = useI18n();
-  const [spot, setSpot] = useState<SpotlightRect | null>(null);
+  const [spotState, setSpotState] = useState<SpotlightState>({ stepId: '', rect: null });
   const [cardHeight, setCardHeight] = useState<number>(POPOVER_DEFAULT_H);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const safeIndex = Math.min(Math.max(0, stepIndex), GUIDED_TOUR_STEPS.length - 1);
   const step = GUIDED_TOUR_STEPS[safeIndex];
   const isFirst = safeIndex === 0;
   const isLast = safeIndex === GUIDED_TOUR_STEPS.length - 1;
 
-  const refreshMeasurement = useCallback(() => {
-    if (!open || !step) return;
-    setSpot(measureTarget(step.targetSelector));
-    const measuredH = dialogRef.current?.getBoundingClientRect().height;
-    if (measuredH && measuredH > 0) {
-      setCardHeight(Math.ceil(measuredH));
-    }
-  }, [open, step]);
+  // Effect 1: Modal focus entry & focus restoration on close
+  useEffect(() => {
+    if (!open) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const frame = window.requestAnimationFrame(() => {
+      dialogRef.current?.focus({ preventScroll: true });
+    });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      const prev = previousFocusRef.current;
+      if (prev && prev.isConnected) {
+        prev.focus({ preventScroll: true });
+      }
+      previousFocusRef.current = null;
+    };
+  }, [open]);
 
+  // Effect 2: External DOM spotlight tracking & scroll sync (isolated from callbacks)
   useEffect(() => {
     if (!open || !step) return;
 
-    const el = document.querySelector<HTMLElement>(step.targetSelector);
-    if (el && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    const updateMetrics = () => {
+      const nextRect = measureTarget(step.targetSelector);
+      setSpotState((prev) =>
+        prev.stepId === step.id && sameRect(prev.rect, nextRect)
+          ? prev
+          : { stepId: step.id, rect: nextRect },
+      );
+      const measuredH = dialogRef.current?.getBoundingClientRect().height;
+      if (measuredH && measuredH > 0) {
+        const rounded = Math.ceil(measuredH);
+        setCardHeight((prev) => (prev === rounded ? prev : rounded));
+      }
+    };
+
+    const targetEl = findVisibleTarget(step.targetSelector);
+    if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
     }
 
-    const frame = window.requestAnimationFrame(refreshMeasurement);
-    const settleTimer = window.setTimeout(refreshMeasurement, 220);
+    const frame = window.requestAnimationFrame(updateMetrics);
+    const settleTimer = window.setTimeout(updateMetrics, 220);
+
+    window.addEventListener('resize', updateMetrics);
+    window.addEventListener('scroll', updateMetrics, true);
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (targetEl && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateMetrics);
+      resizeObserver.observe(targetEl);
+    }
+
+    let mutationObserver: MutationObserver | null = null;
+    if (!targetEl && typeof MutationObserver !== 'undefined') {
+      mutationObserver = new MutationObserver(() => {
+        const appeared = findVisibleTarget(step.targetSelector);
+        if (appeared) {
+          updateMetrics();
+          mutationObserver?.disconnect();
+        }
+      });
+      mutationObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener('resize', updateMetrics);
+      window.removeEventListener('scroll', updateMetrics, true);
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+    };
+  }, [open, step, locale]);
+
+  // Effect 3: Keyboard navigation (Escape, ArrowLeft/Right with input guard) & Tab focus trap
+  useEffect(() => {
+    if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
-      } else if (event.key === 'ArrowRight') {
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey) {
+          if (document.activeElement === first || document.activeElement === dialogRef.current) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey || event.altKey || isEditableOrSliderTarget(event.target)) {
+        return;
+      }
+
+      if (event.key === 'ArrowRight') {
         event.preventDefault();
         if (isLast) onClose();
         else onStepChange(safeIndex + 1);
@@ -149,28 +174,13 @@ export function GuidedTourOverlay({
       }
     };
 
-    window.addEventListener('resize', refreshMeasurement);
-    window.addEventListener('scroll', refreshMeasurement, true);
     window.addEventListener('keydown', handleKeyDown);
-
-    let observer: ResizeObserver | null = null;
-    if (el && typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(refreshMeasurement);
-      observer.observe(el);
-    }
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(settleTimer);
-      window.removeEventListener('resize', refreshMeasurement);
-      window.removeEventListener('scroll', refreshMeasurement, true);
-      window.removeEventListener('keydown', handleKeyDown);
-      observer?.disconnect();
-    };
-  }, [open, step, safeIndex, isFirst, isLast, onClose, onStepChange, refreshMeasurement]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, safeIndex, isFirst, isLast, onClose, onStepChange]);
 
   if (!open || !step) return null;
 
+  const spot = spotState.stepId === step.id ? spotState.rect : null;
   const pos = computePopoverPosition(spot, step.placement, cardHeight);
   const progressPct = Math.round(((safeIndex + 1) / GUIDED_TOUR_STEPS.length) * 100);
   const titleText = pickTourText(step.title, locale);
@@ -180,7 +190,6 @@ export function GuidedTourOverlay({
 
   return (
     <div className="fixed inset-0 z-[70]" data-testid="guided-tour-overlay">
-      {/* 4-panel spotlight mask so the highlighted target stays crisp & readable */}
       {spot ? (
         <>
           <div
@@ -230,9 +239,9 @@ export function GuidedTourOverlay({
         />
       )}
 
-      {/* Floating Tour Card */}
       <div
         ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="pulsepo-tour-title"
@@ -242,9 +251,8 @@ export function GuidedTourOverlay({
           left: pos.left,
           width: `min(${POPOVER_W}px, calc(100vw - ${MARGIN * 2}px))`,
         }}
-        className="fixed z-[75] max-h-[calc(100vh-32px)] overflow-y-auto rounded-2xl border border-[#D8CEC5] bg-white shadow-2xl transition-all duration-200"
+        className="fixed z-[75] max-h-[calc(100vh-32px)] overflow-y-auto rounded-2xl border border-[#D8CEC5] bg-white shadow-2xl outline-none transition-all duration-200"
       >
-        {/* Top Thiga Burgundy Header */}
         <div className="flex items-center justify-between gap-2 border-b-2 border-[#C50041] bg-[#5E0028] px-4 py-2.5 text-[#FFFCF9]">
           <div className="flex items-center gap-2">
             <Compass className="h-4 w-4 text-[#FDE5ED]" aria-hidden="true" />
@@ -288,20 +296,25 @@ export function GuidedTourOverlay({
               aria-label={t('Fermer la visite guidée', 'Close guided tour')}
               className="rounded p-1 text-white/80 transition hover:bg-white/15 hover:text-white"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="h-1 w-full bg-[#F7F3EF]">
+        <div
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={GUIDED_TOUR_STEPS.length}
+          aria-valuenow={safeIndex + 1}
+          aria-label={t('Progression de la visite guidée', 'Guided tour progress')}
+          className="h-1 w-full bg-[#F7F3EF]"
+        >
           <div
             className="h-full bg-[#C50041] transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
 
-        {/* Step Content */}
         <div className="space-y-3 p-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center rounded-full border border-[#E8E1DA] bg-[#F7F3EF] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[#5E0028]">
@@ -335,8 +348,8 @@ export function GuidedTourOverlay({
             <span>{tryItText}</span>
           </div>
 
-          {/* Clickable Step Dots */}
           <div
+            role="group"
             className="flex items-center justify-between gap-2 pt-1"
             aria-label={t('Étapes de la visite', 'Tour steps')}
           >
@@ -364,7 +377,6 @@ export function GuidedTourOverlay({
           </div>
         </div>
 
-        {/* Footer Controls */}
         <div className="flex items-center justify-between gap-2 border-t border-[#E8E1DA] bg-[#FFFCF9] px-4 py-3">
           <button
             type="button"
@@ -381,7 +393,7 @@ export function GuidedTourOverlay({
                 onClick={() => onStepChange(safeIndex - 1)}
                 className="inline-flex h-8 items-center gap-1 rounded-md border border-[#E8E1DA] bg-white px-3 text-xs font-semibold text-[#1B0442] transition hover:border-[#C50041]/40 hover:bg-[#FAE9F0]/40"
               >
-                <ArrowLeft className="h-3.5 w-3.5" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('Précédent', 'Previous')}</span>
               </button>
             )}
@@ -396,13 +408,13 @@ export function GuidedTourOverlay({
             >
               {isLast ? (
                 <>
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t('Terminer', 'Finish')}</span>
                 </>
               ) : (
                 <>
                   <span>{t('Suivant', 'Next')}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </>
               )}
             </button>
