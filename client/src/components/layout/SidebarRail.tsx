@@ -137,6 +137,7 @@ export function SidebarRail({
         </div>
 
         <nav
+          data-tour="sidebar-nav"
           aria-label={t('Navigation produit', 'Product navigation')}
           className="flex flex-1 flex-col justify-between overflow-y-auto px-2 py-3 scrollbar-thin"
         >

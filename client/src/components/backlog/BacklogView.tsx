@@ -169,7 +169,8 @@ export function BacklogView({
 
   return (
     <div className="space-y-5">
-      <StrategyBar
+      <div data-tour="backlog-strategy">
+        <StrategyBar
         activePreset={activePreset}
         activeFramework={activeFramework}
         weights={weights}
@@ -181,6 +182,7 @@ export function BacklogView({
         onSelectFramework={onSelectFramework}
         onApplyWeights={onApplyWeights}
       />
+      </div>
 
       {sortedFeatures.length > 0 && (
         <>
@@ -349,7 +351,7 @@ export function BacklogView({
                 />
               </div>
 
-              <div className="lg:col-span-4">
+              <div className="lg:col-span-4" data-tour="backlog-devils-advocate">
                 <DevilsAdvocateDrawer
                   feature={selectedFeature}
                   rank={selectedIndex >= 0 ? selectedIndex + 1 : null}

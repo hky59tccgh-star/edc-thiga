@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Compass,
   FileCheck2,
   Globe,
   Inbox,
@@ -18,6 +19,7 @@ interface TopBarProps {
   summary: WorkspaceSummary | null;
   isAnalyzing: boolean;
   onAnalyze: () => void;
+  onStartTour?: () => void;
   onOpenMobileNav: () => void;
 }
 
@@ -27,6 +29,7 @@ export function TopBar({
   summary,
   isAnalyzing,
   onAnalyze,
+  onStartTour,
   onOpenMobileNav,
 }: TopBarProps) {
   const { locale, setLocale, t } = useI18n();
@@ -88,6 +91,17 @@ export function TopBar({
         )}
 
         <div className="order-2 flex shrink-0 items-center gap-2 2xl:order-3">
+          {onStartTour && (
+            <button
+              type="button"
+              onClick={onStartTour}
+              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#C50041]/30 bg-[#FAE9F0]/65 px-2.5 text-xs font-semibold text-[#C50041] transition hover:border-[#C50041] hover:bg-[#FAE9F0]"
+            >
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('Visite guidée', 'Guided tour')}</span>
+            </button>
+          )}
+
           <div
             role="group"
             aria-label={t('Langue de l’interface', 'Interface language')}

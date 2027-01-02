@@ -106,7 +106,8 @@ export function DecisionInboxView({
   return (
     <div className="space-y-5">
       {/* Executive Morning Briefing Header + Interrupt Budget + 1-Click Demo Trigger */}
-      <SurfaceCard className="p-4 sm:p-5">
+      <div data-tour="decision-inbox-header">
+        <SurfaceCard className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -196,6 +197,7 @@ export function DecisionInboxView({
           </div>
         )}
       </SurfaceCard>
+      </div>
 
       {/* 4 Deterministic KPI Cards (ZERO AI sparkles) */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
