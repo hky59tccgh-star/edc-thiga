@@ -269,7 +269,7 @@ export function CapacityGauge({
           </SectionBadge>
           {showProactiveAlert && (
             <ProactiveBadge
-              label={t('Alerte proactive', 'Proactive alert')}
+              label={t('Alerte capacité', 'Capacity alert')}
               tone={overCap ? 'danger' : 'emerald'}
             />
           )}

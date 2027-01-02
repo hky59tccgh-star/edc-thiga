@@ -13,7 +13,7 @@
 - [ ] Avoir un terminal prêt en arrière-plan (pour les **10 min de Q&A technique**, jamais ouvert pendant les 10 min de démo PO) :
   - `make check` → fichiers sources `<= 500` lignes, `0` secret client, skills valides (`skills-doctor`) ;
   - `make finops` → audit FinOps `F1..F5`, projections `1k/10k/100k` et seuils d'alertes coûts journaliers Databricks (`$10 / $25 / $50/j`) ;
-  - `make test-backend` (`34` tests `pytest`) & `pnpm test` (tests `Vitest` incluant `Developer Playground MCP`) ;
+  - `make test-backend` (`42` tests `pytest`, incluant déduplication ARR par compte distinct) & `pnpm test` (`20` tests `Vitest`, incluant `Developer Playground MCP` & tutoriel guidé FR/EN) ;
   - `uv run fastmcp list http://127.0.0.1:8000/mcp` (serveur MCP natif FastAPI `0.170.9`).
 - [ ] Garder dans le presse-papiers un exemple de requête **`✨ Filtres IA`** (`Enterprise churn > 50k sur SSO`) et un fichier CSV/EICAR de démonstration pour le scanner antivirus 5 couches.
 
@@ -48,7 +48,7 @@
 ### Temps 1 (00:45 – 02:30) | `1. Boîte de décisions` — Proactivité gouvernée & Simulation temps réel
 
 - **Action à l'écran** :
-  1. Montrer l'écran d'arrivée par défaut **`1. Boîte de décisions`** : pilule **Interrupt Budget** (`Max 1 alerte critique / jour · Digest matin · Cooldown 72 h`), bandeau de santé **capacité MoSCoW ≤ 60 % Must**, et cartes de décision sourcées (`✨ Proposition IA`, ARR exposé, clients distincts, `[Approuver]`, `[✨ Avocat du diable]`, `[Reporter]`).
+  1. Montrer l'écran d'arrivée par défaut **`1. Boîte de décisions`** : panneau **Veille · 3 niveaux** (*N1 Silencieux · N2 Briefing matin · N3 Alerte critique ≤ 1/j + cooldown 72 h*), bandeau de santé **capacité MoSCoW ≤ 60 % Must**, et cartes de décision sourcées (`✨ Proposition IA`, **ARR dédupliqué par compte client distinct**, `[Approuver]`, `[✨ Avocat du diable]`, `[Reporter]`). *(Parti pris UX : zéro jargon « proactif » dans le cockpit quotidien — la mécanique proactive est expliquée dans le **tutoriel guidé 4 étapes FR/EN** et les slides).*
   2. Cliquer en 1 clic sur **`Simuler email client entrant`** → un nouvel email critique arrive en direct (**`FB-049 · EuroFinances SA · 215 k€ ARR`**), passe le pare-feu de sécurité et génère immédiatement une carte actionnable sourcée dans la Boîte de décisions.
 - **Ce que le jury voit** :
   - L'agent absorbe le bruit en arrière-plan et ne dérange le PO que dans un budget d'interruption strict.
@@ -221,7 +221,13 @@
 3. **Garde-fous FinOps natifs (`make finops`, règles `F1..F5`)** + **alertes coûts journaliers Databricks** (`system.billing.usage` : `$10/j Warning`, `$25/j Cascade Tier 1`, `$50/j Circuit-Breaker`) + plafond quotidien sur la clé OpenRouter.
 
 ### Q9. « Comment prouvez-vous que l'outil s'améliore vraiment dans le temps sans dériver ? »
-**Réponse** : Par la séparation hermétique **Surface Mutable** (prompts, seuils de calibration/proactivité, futurs LoRA) vs **Oracles Immuables** (`PO-I01..PO-I10`, holdout scellé Jaccard `≤ 0,45`, scanner EICAR/CSV, `34` pytest + `13` Vitest). Les **PO-Edit Diffs** et rejets d'alertes sont journalisés localement au format **MLflow** pour recalibrer hors-ligne — zéro auto-modification silencieuse en production.
+**Réponse** : Par la séparation hermétique **Surface Mutable** (prompts, seuils de calibration/proactivité, futurs LoRA) vs **Oracles Immuables** (`PO-I01..PO-I10`, holdout scellé Jaccard `≤ 0,45`, scanner EICAR/CSV, `42` pytest + `20` Vitest). Les **PO-Edit Diffs** et rejets d'alertes sont journalisés localement au format **MLflow** pour recalibrer hors-ligne — zéro auto-modification silencieuse en production.
 
 ### Q10. « Avec 2 semaines de plus sur ce projet, quelle serait votre priorité n°1 ? »
 **Réponse** : Brancher les connecteurs OAuth en mode **Draft-Only** (Zendesk/Intercom/Slack en entrée, Jira/Linear en sortie) sur un pilote de 2 sprints avec de vrais POs, afin de mesurer en conditions réelles nos **Cercles 2 et 3** (`Quick-Undo < 5 s`, conversion `Filtre → Action`, `PO-Edit Distance` et baisse du `DoR Rejection Rate`).
+
+### Q11. « Comment votre approche proactive évolue-t-elle après la livraison, s'adapte-t-elle à un produit interne (hors SaaS B2B) et reste-t-elle activable par module ? »
+**Réponse** ([proactive-roadmap-and-feature-modules.md](./proactive-roadmap-and-feature-modules.md)) :
+1. **5 capacités proactives V2.1** (toujours sous *Interrupt Budget* et sans écriture silencieuse) : **Boucle Post-Livraison (*Product Intelligence Loop* `J+0 → J+21/30`)** mesurant la baisse réelle des irritants vs l'hypothèse RICE initiale, **Radar Pré-Renouvellement CRM (`J-90/60/30`)**, **Hygiène *Backlog Rot* (`> 90 j`)**, **Détection de Dérive Stratégique (*Memory Drift `±15 %`*)** et **Briefs Pré-Cérémonies automatiques** (*Refinement / Review*).
+2. **Modèle de valeur adaptable** : l'ARR est dédupliqué par **compte client distinct** (`compute_distinct_at_risk_arr`), mais l'unité de valeur est configurable (`arr_eur` en SaaS B2B, `hours_saved_qtr` / `cost_avoided_eur` sur un produit interne) avec option de suivi justificatif **R&D CIR (30 %) / CII (20 %)**.
+3. **Package réutilisable `packages/feature-modules`** : activation/désactivation par *feature flags* sur un schéma partagé (`module-flags.schema.json`), composants `<ModuleGate>` / `useFeatureModule` (React/Worker) + `require_module` (FastAPI) compatibles **OpenFeature / Cloudflare Flagship** et réutilisables dans d'autres projets.

@@ -281,8 +281,8 @@ export function DecisionInboxView({
                 </h4>
                 <p className="text-xs text-[#615C6B]">
                   {t(
-                    'Aucun retour client n’est encore chargé. Importez vos données pour activer le tri proactif et la priorisation.',
-                    'No customer feedback is loaded yet. Import your data to activate proactive triage and prioritization.',
+                    'Aucun retour client n’est encore chargé. Importez vos données pour activer la veille automatique et la priorisation.',
+                    'No customer feedback is loaded yet. Import your data to activate automatic signal watch and prioritization.',
                   )}
                 </p>
               </div>
@@ -327,7 +327,7 @@ export function DecisionInboxView({
               <p className="mt-1 text-xs text-[#615C6B]">
                 {isLiveMode
                   ? t('Votre backlog est équilibré. Ajoutez de nouveaux retours ou lancez une analyse pour détecter de nouveaux arbitrages.', 'Your backlog is balanced. Add new customer feedback or run an analysis to surface new trade-offs.')
-                  : t('Votre backlog est équilibré. Simulez un email client entrant dans le Radar Proactif pour tester une remontée.', 'Your backlog is balanced. Simulate an incoming customer email in the Proactive Radar to test live triage.')}
+                  : t('Votre backlog est équilibré. Simulez un email client entrant dans le panneau Veille pour tester une remontée.', 'Your backlog is balanced. Simulate an incoming customer email in the Signal Watch panel to test live triage.')}
               </p>
             </SurfaceCard>
           ) : (

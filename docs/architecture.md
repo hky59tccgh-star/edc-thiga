@@ -269,4 +269,15 @@ La discipline du dépôt est vérifiée automatiquement par `python3 scripts/che
 - **Plafond strict de 500 lignes par fichier source** (`.py`, `.ts`, `.tsx`, `.css`) pour prévenir la dérive monolithique.
 - **Centralisation des constantes métier** dans `backend/src/pulsepo/constants/` (poids RICE/WSJF, seuil d'abstention `0.60`, bornes Fibonacci, règles PII/injection).
 - **Zéro secret côté client** : contrôle statique empêchant toute fuite de clé API dans `client/src/`.
-- **Tests métier et fonctionnels uniquement** : chaque test prouve un invariant observable (`PO-I01..PO-I10`, blocage d'injection, résolution de conflit mémoire, non-régression monotone, flux API complet).
+- **Tests métier et fonctionnels uniquement** : chaque test prouve un invariant observable (`PO-I01..PO-I10`, blocage d'injection, résolution de conflit mémoire, non-régression monotone, déduplication ARR par compte distinct, flux API complet).
+
+---
+
+## 9. Veille Proactive V2.1, Modèle de Valeur & Modularité (`Feature Modules`)
+
+L'architecture hexagonale découple la veille temps réel, l'unité de valeur métier et l'activation des modules fonctionnels :
+- **Veille 3 niveaux & Feuille de route V2.1** : au socle live (*Niveau 1 Silencieux · Niveau 2 Briefing matin · Niveau 3 Alerte critique ≤ 1/j*) s'ajoutent 5 capacités proactives gouvernées par le même *Interrupt Budget* : **Boucle Post-Livraison (*Product Intelligence Loop* `J+0 → J+30`)**, **Radar Pré-Renouvellement CRM (*Renewal Countdown*)**, **Hygiène & Obsolescence (*Backlog Rot `> 90 j`*)**, **Détection de Dérive Stratégique (*Memory Drift `±15 %`*)** et **Briefs Pré-Cérémonies automatiques**.
+- **Modèle de valeur adaptable** : l'ARR exposé est dédupliqué de manière déterministe par **compte client distinct** (`compute_distinct_at_risk_arr` · parité Python/Worker), reconfigurable pour un **produit interne** (heures économisées / coût évité) avec un suivi optionnel **CIR (30 %) / CII (20 %)**.
+- **Package réutilisable `packages/feature-modules`** : activation/désactivation granulaire des capacités via un contrat partagé `module-flags.schema.json`, exposant `<ModuleGate>` / `useFeatureModule` côté React/Worker (`@thiga/feature-modules`) et `require_module` côté FastAPI (`thiga-feature-modules`), compatible **OpenFeature** et **Cloudflare Flagship**.
+
+Détail complet : [proactive-roadmap-and-feature-modules.md](./proactive-roadmap-and-feature-modules.md).
