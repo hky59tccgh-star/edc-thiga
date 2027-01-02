@@ -78,7 +78,7 @@ export function ProactiveRadarPanel({
     <SurfaceCard tone="sand" className="space-y-3.5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1B0442]">
-          {t('Radar Proactif · 3 niveaux', 'Proactive Radar · 3 tiers')}
+          {t('Veille · 3 niveaux', 'Signal Watch · 3 tiers')}
         </h3>
         <ProactiveBadge label={t('Veille active', 'Live watch')} pulse />
       </div>
@@ -110,7 +110,7 @@ export function ProactiveRadarPanel({
           <div className="flex items-center gap-1.5">
             <BellRing className="h-3.5 w-3.5 text-[#059669]" aria-hidden="true" />
             <p className="font-display text-[11px] font-semibold uppercase tracking-wide text-[#1B0442]">
-              {t('Tester la proactivité en direct', 'Test proactivity live')}
+              {t('Tester la veille en direct', 'Test live signal intake')}
             </p>
           </div>
 
@@ -170,8 +170,8 @@ export function ProactiveRadarPanel({
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8E1DA] pt-2.5 text-[10px] text-[#615C6B]">
         <span className="inline-flex items-center gap-1.5">
-          <ProactiveBadge label={t('Veille proactive', 'Proactive watch')} />
-          <span>{t('Détecté auto', 'Auto-detected')}</span>
+          <ProactiveBadge label={t('Détecté auto', 'Auto-detected')} />
+          <span>{t('Veille continue', 'Background watch')}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <AiSparkleBadge label={t('Assistance IA', 'AI Assistance')} tone="rose" />

@@ -198,8 +198,9 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     expect(screen.getByText('Niveau 1 · Silencieux')).toBeInTheDocument();
     expect(screen.getByText('Niveau 2 · Briefing matin')).toBeInTheDocument();
     expect(screen.getByText('Niveau 3 · Alerte critique')).toBeInTheDocument();
-    expect(screen.getByText('Veille proactive')).toBeInTheDocument();
+    expect(screen.getByText('Veille continue')).toBeInTheDocument();
     expect(screen.getByText('Assistance IA')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/proacti/i);
 
     // DecisionProposalCard automatic trigger proactive-badge
     const proactiveBadges = Array.from(container.querySelectorAll('[data-slot="proactive-badge"]'));
@@ -247,7 +248,7 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     expect(screen.getByText('Niveau 1 · Silencieux')).toBeInTheDocument();
     expect(screen.getByText('Niveau 2 · Briefing matin')).toBeInTheDocument();
     expect(screen.getByText('Niveau 3 · Alerte critique')).toBeInTheDocument();
-    expect(screen.getByText('Veille proactive')).toBeInTheDocument();
+    expect(screen.getByText('Veille continue')).toBeInTheDocument();
     expect(screen.getByText('Assistance IA')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Simuler email client entrant/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Simuler doublon/i })).not.toBeInTheDocument();
