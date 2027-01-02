@@ -27,10 +27,16 @@ Ce dépôt implémente **PulsePO**, un agent IA au service d'un Product Owner (c
    - **Tests métier et fonctionnels uniquement** : chaque test prouve un comportement métier observable (invariant `PO-I01..PO-I10`, blocage prompt injection, calcul RICE/MoSCoW/WSJF, résolution de conflit mémoire, non-régression monotone, parcours API complet). Aucun test superflu de constantes ou de mocks circulaires.
    - **React 19 propre** : privilégier les états dérivés, gestionnaires d'événements explicites et effets strictement réservés à la synchronisation externe avec nettoyage.
 
+5. **Gitflow trunk-based `main`-only (`feat/` & `fix/`)** :
+   - `main` est l'unique branche durable (zéro push direct sur `main`, zéro `develop` / `staging` / `release/*`).
+   - Toute branche temporaire est créée depuis `origin/main` et nommée `feat/<topic>` (fonctionnalité / doc) ou `fix/<topic>` (correction de bug), rebasée sans merge commit et fusionnée exclusivement par Pull Request vérifiée en CI.
+
 ## Commandes de vérification
 
 ```bash
 make check          # Garde-fous repo (<=500 lignes, secrets, skills-doctor)
+make git-install    # Installe le hook pre-push (bloque push/delete main + vérifie feat/ ou fix/)
+make git-check      # Vérifie la branche courante (nom feat/|fix/, rebase origin/main, 0 merge commit)
 make lint           # Ruff (backend) + ESLint (frontend)
 make test-backend   # Tests métier & fonctionnels pytest
 make test-frontend  # ESLint + Typecheck + Vitest + build production client
@@ -50,3 +56,5 @@ Consulter `.agents/skills/` avant toute évolution majeure :
 - `skills-doctor` — Auditer la santé et la parité des skills (`.agents` ↔ `.claude`)
 - `repo-security-audit` — Auditer vulnérabilités, OWASP LLM, secrets, CORS et bornes DoS
 - `code-quality-refactor` — Guide partagé de qualité de code, lint, tests et refactoring
+- `ai-finops-cost-guard` — Auditer en continu les coûts IA/Cloud (règles F1..F5, alertes Databricks)
+- `pulsepo-gitflow` — Appliquer le Gitflow trunk-based `main`-only (`feat/<topic>` & `fix/<topic>`)

@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # pulsepo-gitflow: PR branches are created from main, rebased on it, with zero merge commits.
+  git-main:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR branch with full history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify trunk-based git-flow rules
+        env:
+          GIT_MAIN_BRANCH: ${{ github.head_ref }}
+          GIT_BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$GIT_BASE_REF" != "main" ]; then
+            echo "x pulsepo-gitflow: PR target must be main (got $GIT_BASE_REF)." >&2
+            exit 1
+          fi
+          python3 scripts/git_main.py check --no-fetch
+
+  repo-guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Repo invariants (<=500 lines, 0 secrets, skills-doctor)
+        run: python3 scripts/check_repo.py
+      - name: AI FinOps cost audit (F1..F5)
+        run: python3 scripts/finops_audit.py
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Sync & test backend
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run ruff check src tests
+          uv run pytest -v
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: client/pnpm-lock.yaml
+      - name: Lint, typecheck, test & build client
+        working-directory: client
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build
+
+  worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: worker/pnpm-lock.yaml
+      - name: Typecheck Cloudflare Worker
+        working-directory: worker
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec tsc --noEmit

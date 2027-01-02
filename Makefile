@@ -1,4 +1,4 @@
-.PHONY: setup dev-backend dev-frontend dev-mcp lint test-backend test-frontend coverage check finops benchmark clean-db
+.PHONY: setup dev-backend dev-frontend dev-mcp lint test-backend test-frontend coverage check finops git-install git-check git-doctor benchmark clean-db
 
 setup:
 	cd backend && uv sync
@@ -32,6 +32,15 @@ check:
 
 finops:
 	python3 scripts/finops_audit.py
+
+git-install:
+	python3 scripts/git_main.py install
+
+git-check:
+	python3 scripts/git_main.py check
+
+git-doctor:
+	python3 scripts/git_main.py doctor
 
 benchmark:
 	cd backend && uv run python ../evals/generate_synthetic_data.py
