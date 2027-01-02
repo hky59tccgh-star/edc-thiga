@@ -22,9 +22,11 @@
   --color-thiga-rose: #FAE9F0;
   --color-thiga-lavender: #E6DEFA;
 
-  /* Semantic Status Tokens (WCAG AA) */
+  /* Semantic Status Tokens (WCAG AA graphics + small-text >= 4.5:1) */
   --color-emerald-ok: #059669;
+  --color-emerald-text: #047857;
   --color-amber-warn: #D97706;
+  --color-amber-text: #B45309;
   --color-crimson-alert: #DC2626;
 }
 

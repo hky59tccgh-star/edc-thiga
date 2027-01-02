@@ -27,6 +27,7 @@ from pulsepo.services.memory import MemoryService
 from pulsepo.services.mlflow_telemetry import MLflowTelemetryCollector
 from pulsepo.services.prioritization import PrioritizationService
 from pulsepo.services.router import RouterCopilotService
+from pulsepo.services.story_dor import build_story_dor
 from pulsepo.services.story_generator import StoryGeneratorService
 from pulsepo.storage.repository import PulsePORepository
 
@@ -126,6 +127,8 @@ def generate_story(payload: StoryGenerateRequest, request: Request) -> StoryGene
     svc = _get_services(request)
     try:
         res = svc.story_generator.generate(payload)
+        feat = svc.repo.get_feature(payload.feature_id)
+        res.dor = build_story_dor(feat, res.story) if feat is not None else None
         svc.mlflow.log_interaction(
             interaction_type="story_generation",
             input_text=f"feature_id={payload.feature_id} mode={payload.mode}",

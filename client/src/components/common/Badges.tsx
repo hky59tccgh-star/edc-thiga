@@ -101,16 +101,16 @@ export function RoutingTierPill({ tier }: { tier?: string }) {
   const isTier2 = lower.includes('2') || lower.includes('llm') || lower.includes('recursive');
 
   const label = isTier0
-    ? t('Tier 0 · Déterministe', 'Tier 0 · Deterministic')
+    ? t('Calcul vérifié', 'Verified rule')
     : isTier2
-      ? t('Tier 2 · LLM Réflexion', 'Tier 2 · LLM Reflection')
-      : 'Tier 1 · System-1 SLM';
+      ? t('Synthèse IA', 'AI synthesis')
+      : t('Analyse rapide IA', 'Fast AI analysis');
 
   const style = isTier0
-    ? 'bg-emerald-50 text-[#059669] border-[#059669]/25'
+    ? 'bg-emerald-50 text-[#047857] border-[#059669]/25'
     : isTier2
-      ? 'bg-[#C50041]/10 text-[#C50041] border-[#C50041]/25'
-      : 'bg-[#5E0028]/10 text-[#5E0028] border-[#5E0028]/25';
+      ? 'bg-[#FAE9F0] text-[#5E0028] border-[#5E0028]/25'
+      : 'bg-[#FAE9F0] text-[#5E0028] border-[#5E0028]/20';
 
   const Icon = isTier0 ? Zap : isTier2 ? Sparkles : Cpu;
 
@@ -143,7 +143,7 @@ export function SecurityVetoPill({ reason }: { reason?: string | null }) {
   return (
     <span
       title={reason ?? t('Prérequis sécurité ou conformité protégé', 'Protected security or compliance requirement')}
-      className="inline-flex items-center gap-1 rounded-md border border-[#059669]/30 bg-[#059669]/10 px-2 py-0.5 text-[11px] font-semibold text-[#059669]"
+      className="inline-flex items-center gap-1 rounded-md border border-[#059669]/30 bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-semibold text-[#047857]"
     >
       <ShieldCheck className="h-3.5 w-3.5" />
       {t('Prérequis sécurité', 'Security requirement')}

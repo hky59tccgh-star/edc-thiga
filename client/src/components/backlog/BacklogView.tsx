@@ -11,9 +11,10 @@ import type {
   UserStory,
 } from '../../types/domain';
 import { EmptyState } from '../common/EmptyState';
+import { CapacityGauge } from '../ui/primitives';
 import { BacklogKanban } from './BacklogKanban';
-import { FeatureRow } from './FeatureRow';
-import { PriorityDrawer } from './PriorityDrawer';
+import { BacklogTable } from './BacklogTable';
+import { DevilsAdvocateDrawer } from './DevilsAdvocateDrawer';
 import { StrategyBar } from './StrategyBar';
 
 interface BacklogViewProps {
@@ -106,6 +107,37 @@ export function BacklogView({
   const selectedIndex = sortedFeatures.findIndex((f) => f.id === effectiveSelectedId);
   const selectedFeature = selectedIndex >= 0 ? sortedFeatures[selectedIndex] : null;
 
+  const moscowMetrics = useMemo(() => {
+    const cap = sprintCapacity ?? 24;
+    let mustPts = 0;
+    let shouldPts = 0;
+    let couldPts = 0;
+    for (const feat of features) {
+      const pts = feat.story_points ?? 5;
+      const bucket = feat.moscow.toLowerCase();
+      if (bucket === 'must') mustPts += pts;
+      else if (bucket === 'should') shouldPts += pts;
+      else if (bucket === 'could') couldPts += pts;
+    }
+    const mustRatioPct = cap > 0 ? Math.round((mustPts / cap) * 100) : 0;
+    const dropCandidate = [...features]
+      .filter((f) => f.moscow.toLowerCase() === 'must' && !f.is_security_compliance)
+      .sort((a, b) => (a.story_points ?? 5) - (b.story_points ?? 5))[0];
+    const projectedMustPct =
+      mustRatioPct > 60 && dropCandidate
+        ? Math.max(0, Math.round(((mustPts - (dropCandidate.story_points ?? 5)) / cap) * 100))
+        : null;
+    return {
+      cap,
+      mustPts,
+      shouldPts,
+      couldPts,
+      mustRatioPct,
+      projectedMustPct,
+      dropTitle: dropCandidate?.title ?? null,
+    };
+  }, [features, sprintCapacity]);
+
   return (
     <div className="space-y-5">
       <StrategyBar
@@ -120,6 +152,22 @@ export function BacklogView({
         onSelectFramework={onSelectFramework}
         onApplyWeights={onApplyWeights}
       />
+
+      {sortedFeatures.length > 0 && (
+        <CapacityGauge
+          mustPoints={moscowMetrics.mustPts}
+          sprintCapacity={moscowMetrics.cap}
+          mustRatioPct={moscowMetrics.mustRatioPct}
+          shouldPoints={moscowMetrics.shouldPts}
+          couldPoints={moscowMetrics.couldPts}
+          projectedMustPct={moscowMetrics.projectedMustPct}
+          proposedDropTitle={moscowMetrics.dropTitle}
+          label={t(
+            'Capacité MoSCoW · Garde-fou 60 % Must',
+            'MoSCoW Capacity · 60% Must Guardrail',
+          )}
+        />
+      )}
 
       {sortedFeatures.length === 0 ? (
         <EmptyState
@@ -191,7 +239,7 @@ export function BacklogView({
                 onSelect={onSelectFeature}
                 onOpenStory={onOpenStoryStudio}
               />
-              <PriorityDrawer
+              <DevilsAdvocateDrawer
                 feature={selectedFeature}
                 rank={selectedIndex >= 0 ? selectedIndex + 1 : null}
                 feedbackMap={feedbackMap}
@@ -202,23 +250,20 @@ export function BacklogView({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              <div className="space-y-2.5 lg:col-span-8">
-                {sortedFeatures.map((feature, idx) => (
-                  <FeatureRow
-                    key={feature.id}
-                    feature={feature}
-                    rank={idx + 1}
-                    selected={feature.id === effectiveSelectedId}
-                    hasStory={storyFeatureIds.has(feature.id)}
-                    inRecommendedSprint={recommendedSet.has(feature.id)}
-                    onSelect={() => onSelectFeature(feature.id)}
-                    onOpenStory={() => onOpenStoryStudio(feature.id)}
-                  />
-                ))}
+              <div className="lg:col-span-8">
+                <BacklogTable
+                  features={sortedFeatures}
+                  feedbackMap={feedbackMap}
+                  selectedFeatureId={effectiveSelectedId}
+                  storyFeatureIds={storyFeatureIds}
+                  recommendedSet={recommendedSet}
+                  onSelectFeature={onSelectFeature}
+                  onOpenStory={onOpenStoryStudio}
+                />
               </div>
 
               <div className="lg:col-span-4">
-                <PriorityDrawer
+                <DevilsAdvocateDrawer
                   feature={selectedFeature}
                   rank={selectedIndex >= 0 ? selectedIndex + 1 : null}
                   feedbackMap={feedbackMap}

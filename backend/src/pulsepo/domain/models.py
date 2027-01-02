@@ -246,6 +246,7 @@ class StoryGenerateResponse(BaseModel):
     story: UserStory
     invariant_report: InvariantReport
     trace: PipelineTrace
+    dor: dict[str, object] | None = None
 
 
 class MemoryConstraint(BaseModel):

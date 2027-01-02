@@ -16,7 +16,7 @@
 | **Démarche FDE Playbook** | Du problème Kairo PM à l'agent : hypothèses, impasses, itérations, usage contrôlé des assistants IA (20 % barème) | [demarche-fde-playbook.md](./demarche-fde-playbook.md) |
 | **Architecture Technique** | Flux de bout en bout, architecture hexagonale locale-first, invariants `PO-I01..PO-I10`, schéma SQLite/FTS5, API & modes runtime | [architecture.md](./architecture.md) |
 | **Principes d'Ingénierie IA** | Standards publics (calibration ECE/Brier, séparation System-1/System-2, garde-fous déterministes, Shift-Left QA, autonomie contrôlée) | [engineering-principles.md](./engineering-principles.md) |
-| **Architecture Decision Records** | Décisions techniques & produit tracées (`ADR-001` à `ADR-008`) : stack locale, System-1/System-2, invariants, mémoire, evals, MCP & QA, UX adoption, Self-Improving Harness | [adr/](./adr/) |
+| **Architecture Decision Records** | Décisions techniques & produit tracées (`ADR-001` à `ADR-010`) : stack locale, System-1/System-2, invariants, mémoire, evals, MCP & QA, UX adoption, Self-Improving Harness, Design System & Zod GenUI, Proactivité & FastAPI MCP | [adr/](./adr/) |
 | **Pipeline Données Synthétiques (v2)** | Générateur Clean-Room stratifié 6 axes + 4 portes (Jaccard/Cosine, Meta-Verifier indépendant Jev 1.16, SHA-256) | [synthetic-eval-pipeline.md](./synthetic-eval-pipeline.md) |
 | **Guide MLflow (Self-Hosted & Databricks)** | Connexion MLflow Tracking REST v2.0 (buffer local, Self-Hosted Docker/Basic Auth, Managed Databricks) & export DPO | [mlflow-tracking-guide.md](./mlflow-tracking-guide.md) |
 | **Sécurité & Scan Antivirus Fichiers** | Chaîne de scan pré-import 5 couches (magic bytes, EICAR, scripts, OWASP CSV/DDE, ClamAV `INSTREAM`, Cloudflare WAF) | [file-import-security.md](./file-import-security.md) |
@@ -55,6 +55,8 @@ Les décisions d'architecture structurantes sont consignées dans [`docs/adr/`](
 - [ADR-006 — Architecture Hexagonale Dual-Surface (WebApp/API + Serveur MCP fin) & Cas de Tests QA](./adr/ADR-006-dual-surface-mcp-extensibility.md) : extensibilité multi-surfaces sans duplication et Shift-Left QA dans les User Stories.
 - [ADR-007 — Stratégie UX d'adoption PO, Périmètre Interne → Externe (SaaS) & Vues (Monday vs Kanban)](./adr/ADR-007-ux-adoption-vues-decisionnelles-et-perimetre-saas.md) : *In-Flow First*, *Form follows cognitive task* et trajectoire *dogfooding* SaaS.
 - [ADR-008 — Concevoir PulsePO comme un *Self-Improving Agent Harness*](./adr/ADR-008-self-improving-agent-harness.md) : différence Agent vs Harness, boucle Inner/Outer à 2 niveaux, surface modifiable vs oracles immuables, archive Pareto et promotion par PR.
+- [ADR-009 — Design System (`shadcn/ui` + Base UI v1.0 + Tailwind CSS 4 + TanStack Table), Runtime Zod Generative UI et Politique de Signifiants IA](./adr/ADR-009-design-system-and-zod-genui-runtime.md) : benchmark pondéré 5 options, contrats Zod `UI/Action/Data` avec `UIPatch` différentiel et politique stricte d'icônes `Sparkles` (✨) matérialisant la frontière Déterminisme vs IA.
+- [ADR-010 — Architecture Clean-Slate v2 : Boîte de Décisions Proactive, FastAPI MCP Natif, Garde-fous d'Arbitrage PO et Stratégie de Preuve Jury](./adr/ADR-010-proactive-decision-inbox-and-fastapi-mcp.md) : architecture FDE Playbook v2 (Palantir, Google Cloud, OpenAI, Anthropic), `app.mcp()` vs Proactive Worker + Interrupt Budget, garde-fous RICE × MoSCoW ≤ 60 % / Coût d'opportunité / DoR et stratégie Q&A jury.
 
 ---
 

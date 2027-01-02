@@ -28,7 +28,7 @@ describe('I18n FR/EN & Formatters', () => {
     );
 
     expect(document.documentElement.lang).toBe('fr');
-    expect(screen.getByText('2. Priorisation')).toBeInTheDocument();
+    expect(screen.getByText('3. Arbitrage')).toBeInTheDocument();
     expect(screen.getByText('ARR menacé')).toBeInTheDocument();
     expect(screen.getByText('245 k€')).toBeInTheDocument();
 
@@ -36,7 +36,7 @@ describe('I18n FR/EN & Formatters', () => {
 
     expect(document.documentElement.lang).toBe('en');
     expect(window.localStorage.getItem('pulsepo_locale')).toBe('en');
-    expect(screen.getByText('2. Prioritization')).toBeInTheDocument();
+    expect(screen.getByText('3. Prioritization')).toBeInTheDocument();
     expect(screen.getByText('ARR at risk')).toBeInTheDocument();
     expect(screen.getByText('€245k')).toBeInTheDocument();
   });

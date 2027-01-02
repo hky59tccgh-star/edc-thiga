@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BellDot,
   Bot,
   FileCode2,
   Inbox,
@@ -21,7 +22,13 @@ interface SidebarRailProps {
   collapsed: boolean;
   mobileOpen: boolean;
   isResetting: boolean;
-  counts: { feedbacks: number; features: number; stories: number; pendingProposals: number };
+  counts: {
+    decisions: number;
+    feedbacks: number;
+    features: number;
+    stories: number;
+    pendingProposals: number;
+  };
   onSelectTab: (tab: WorkspaceTab) => void;
   onReturnHome: () => void;
   onResetDemo: () => void;
@@ -30,6 +37,7 @@ interface SidebarRailProps {
 }
 
 const PRIMARY_STAGES: Array<{ id: WorkspaceTab; icon: typeof Inbox }> = [
+  { id: 'decisions', icon: BellDot },
   { id: 'inbox', icon: Inbox },
   { id: 'backlog', icon: ListOrdered },
   { id: 'stories', icon: FileCode2 },
@@ -140,16 +148,20 @@ export function SidebarRail({
                 const stage = stageMeta[id];
                 const isActive = activeTab === id;
                 const badge =
-                  id === 'inbox'
-                    ? counts.feedbacks
-                    : id === 'backlog'
-                      ? counts.features
-                      : id === 'stories'
-                        ? counts.stories
-                        : id === 'copilot' && counts.pendingProposals > 0
-                          ? counts.pendingProposals
-                          : null;
-                const isPending = id === 'copilot' && counts.pendingProposals > 0;
+                  id === 'decisions'
+                    ? counts.decisions
+                    : id === 'inbox'
+                      ? counts.feedbacks
+                      : id === 'backlog'
+                        ? counts.features
+                        : id === 'stories'
+                          ? counts.stories
+                          : id === 'copilot' && counts.pendingProposals > 0
+                            ? counts.pendingProposals
+                            : null;
+                const isPending =
+                  (id === 'decisions' && counts.decisions > 0) ||
+                  (id === 'copilot' && counts.pendingProposals > 0);
 
                 return (
                   <li key={id}>

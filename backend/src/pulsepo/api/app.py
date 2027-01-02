@@ -12,7 +12,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from pulsepo.api.extra_routes import extra_router
+from pulsepo.api.native_mcp import NATIVE_MCP_TOOLS, mount_native_mcp
 from pulsepo.api.routes import ServiceContainer, router
+from pulsepo.api.v2_routes import v2_router
 from pulsepo.constants.env import load_local_env
 from pulsepo.constants.policy import APP_NAME, APP_VERSION, PRODUCT_NAME
 from pulsepo.domain.models import (
@@ -165,6 +167,8 @@ def create_app(
     )
     application.include_router(router)
     application.include_router(extra_router)
+    application.include_router(v2_router)
+    application.state.native_mcp = mount_native_mcp(application, path="/mcp")
 
     @application.get("/api/health", response_model=HealthResponse, tags=["system"])
     def health(request: Request) -> HealthResponse:
@@ -209,13 +213,16 @@ def create_app(
             return BenchmarksResponse(available=False, generated_at=None, report=None)
 
     @application.get("/api/mcp/info", tags=["mcp"])
-    def mcp_info() -> dict[str, object]:
+    def mcp_info(request: Request) -> dict[str, object]:
+        native_mounted = getattr(request.app.state, "native_mcp", None) is not None
         return {
             "server": f"{APP_NAME.lower()}-mcp",
             "version": APP_VERSION,
             "protocol_version": MCP_PROTOCOL_VERSION,
-            "transports": ["stdio", "http_jsonrpc"],
+            "transports": ["stdio", "http_jsonrpc", "streamable_http"] if native_mounted else ["stdio", "http_jsonrpc"],
             "http_endpoint": "/api/mcp",
+            "native_mcp_endpoint": "/mcp" if native_mounted else None,
+            "native_mcp_tools": list(NATIVE_MCP_TOOLS) if native_mounted else [],
             "stdio_command": "cd backend && uv run python -m pulsepo.mcp_server",
             "tools": TOOLS,
             "resources": RESOURCES,

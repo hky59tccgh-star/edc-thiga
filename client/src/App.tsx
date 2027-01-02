@@ -4,6 +4,7 @@ import { BacklogView } from './components/backlog/BacklogView';
 import { ErrorPanel, LoadingPanel } from './components/common/EmptyState';
 import { ToastStack } from './components/common/Toast';
 import { CopilotView } from './components/copilot/CopilotView';
+import { DecisionInboxView } from './components/decisions/DecisionInboxView';
 import { HomeLanding } from './components/home/HomeLanding';
 import { InboxView } from './components/inbox/InboxView';
 import { SidebarRail } from './components/layout/SidebarRail';
@@ -11,6 +12,7 @@ import { TabNav } from './components/layout/TabNav';
 import { TopBar } from './components/layout/TopBar';
 import { ConnectorsPanel } from './components/mcp/ConnectorsPanel';
 import { StoryStudioView } from './components/stories/StoryStudioView';
+import { useDecisionInbox } from './hooks/useDecisionInbox';
 import { useI18n } from './i18n/I18nContext';
 import { useWorkspace } from './hooks/useWorkspace';
 import type { WorkspaceTab } from './types/domain';
@@ -33,11 +35,17 @@ export default function App() {
   const [enteredMode, setEnteredMode] = useState<'demo' | 'live' | null>(readInitialEnteredMode);
   const [busyEntry, setBusyEntry] = useState<'demo' | 'live' | null>(null);
   const [openImportOnEntry, setOpenImportOnEntry] = useState(false);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('inbox');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('decisions');
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedFeatureId, setSelectedFeatureId] = useState<string | null>(null);
   const [highlightedFeedbackId, setHighlightedFeedbackId] = useState<string | null>(null);
+
+  const decisions = useDecisionInbox({
+    enabled: Boolean(enteredMode),
+    onWorkspaceMutated: ws.reload,
+    onToast: ws.pushToast,
+  });
 
   function persistEnteredMode(mode: 'demo' | 'live' | null) {
     setEnteredMode(mode);
@@ -57,8 +65,9 @@ export default function App() {
         ws.reload();
       }
       setOpenImportOnEntry(false);
-      setActiveTab('inbox');
+      setActiveTab('decisions');
       persistEnteredMode('demo');
+      decisions.reload();
     } catch (err) {
       ws.pushToast('danger', t('Impossible de charger la démo', 'Unable to load demo'), err instanceof Error ? err.message : undefined);
     } finally {
@@ -76,8 +85,9 @@ export default function App() {
       ws.reload();
       setOpenImportOnEntry(openImport);
       setSelectedFeatureId(null);
-      setActiveTab('inbox');
+      setActiveTab(openImport ? 'inbox' : 'decisions');
       persistEnteredMode('live');
+      decisions.reload();
       ws.pushToast(
         'success',
         t(`Espace « ${productName} » prêt`, `Workspace "${productName}" ready`),
@@ -138,7 +148,10 @@ export default function App() {
 
   const data = ws.workspace;
   const workspaceMode = data?.workspace_mode ?? enteredMode;
+  const pendingDecisionsCount =
+    decisions.inbox?.decisions.filter((d) => d.status === 'pending').length ?? 0;
   const counts = {
+    decisions: pendingDecisionsCount,
     feedbacks: data?.feedbacks.length ?? 0,
     features: data?.features.length ?? 0,
     stories: data?.stories.length ?? 0,
@@ -157,7 +170,9 @@ export default function App() {
         counts={counts}
         onSelectTab={setActiveTab}
         onReturnHome={() => persistEnteredMode(null)}
-        onResetDemo={() => void ws.handleResetDemo()}
+        onResetDemo={() => {
+          void ws.handleResetDemo().then(() => decisions.reload());
+        }}
         onToggleCollapse={() => setRailCollapsed((prev) => !prev)}
         onCloseMobile={() => setMobileNavOpen(false)}
       />
@@ -192,6 +207,25 @@ export default function App() {
             />
           ) : (
             <>
+              {activeTab === 'decisions' && (
+                <DecisionInboxView
+                  inbox={decisions.inbox}
+                  loading={decisions.loading}
+                  error={decisions.error}
+                  actingId={decisions.actingId}
+                  simulating={decisions.simulating}
+                  lastSimulation={decisions.lastSimulation}
+                  totalFeedbacks={data.summary.total_feedbacks}
+                  atRiskArrEur={data.summary.at_risk_arr_eur}
+                  onRetry={decisions.reload}
+                  onActDecision={decisions.actOnDecision}
+                  onSimulateIncoming={decisions.simulateIncoming}
+                  onOpenDevilsAdvocate={jumpToFeature}
+                  onJumpToFeedback={jumpToFeedback}
+                  onJumpToEvidence={() => setActiveTab('inbox')}
+                />
+              )}
+
               {activeTab === 'inbox' && (
                 <InboxView
                   key={`${workspaceMode}-${openImportOnEntry}`}
@@ -236,6 +270,7 @@ export default function App() {
               {activeTab === 'stories' && (
                 <StoryStudioView
                   features={data.features}
+                  feedbacks={data.feedbacks}
                   stories={data.stories}
                   selectedFeatureId={selectedFeatureId}
                   latestGeneration={ws.latestGeneration}

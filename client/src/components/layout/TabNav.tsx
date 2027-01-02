@@ -1,4 +1,5 @@
 import {
+  BellDot,
   Bot,
   FileCode2,
   Inbox,
@@ -13,6 +14,7 @@ interface TabNavProps {
   activeTab: WorkspaceTab;
   onSelect: (tab: WorkspaceTab) => void;
   counts: {
+    decisions: number;
     feedbacks: number;
     features: number;
     stories: number;
@@ -21,6 +23,7 @@ interface TabNavProps {
 }
 
 const TAB_ICONS: Array<{ id: WorkspaceTab; icon: typeof Inbox }> = [
+  { id: 'decisions', icon: BellDot },
   { id: 'inbox', icon: Inbox },
   { id: 'backlog', icon: ListOrdered },
   { id: 'stories', icon: FileCode2 },
@@ -43,15 +46,17 @@ export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {
             const meta = stageMeta[id];
             const isActive = activeTab === id;
             const badge =
-              id === 'inbox'
-                ? counts.feedbacks
-                : id === 'backlog'
-                  ? counts.features
-                  : id === 'stories'
-                    ? counts.stories
-                    : id === 'copilot' && counts.pendingProposals > 0
-                      ? counts.pendingProposals
-                      : null;
+              id === 'decisions'
+                ? counts.decisions
+                : id === 'inbox'
+                  ? counts.feedbacks
+                  : id === 'backlog'
+                    ? counts.features
+                    : id === 'stories'
+                      ? counts.stories
+                      : id === 'copilot' && counts.pendingProposals > 0
+                        ? counts.pendingProposals
+                        : null;
 
             return (
               <button

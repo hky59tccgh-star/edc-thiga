@@ -19,6 +19,7 @@ import {
 } from './do_helpers';
 import { BENCHMARK_REPORT_DATA, buildSeededWorkspaceState } from './seed';
 import { askCopilotInState, generateStoryInState } from './story_copilot';
+import { buildStoryDor, handleV2Route } from './v2_proactive';
 import {
   exportConnectorDraft,
   handleMcpRpc,
@@ -75,6 +76,10 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
     }
 
     if (method === 'GET' && path === '/api/workspace') return jsonRes(buildWorkspacePayload(state));
+    if (method === 'GET') {
+      const v2Get = await handleV2Route(method, path, {}, state, (s) => this.saveState(s));
+      if (v2Get) return v2Get;
+    }
     if (method === 'GET' && path === '/api/benchmarks') {
       return jsonRes({ available: true, generated_at: BENCHMARK_REPORT_DATA.generated_at ?? null, report: BENCHMARK_REPORT_DATA });
     }
@@ -128,6 +133,9 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
         }
       }
     }
+
+    const v2Post = await handleV2Route(method, path, body, state, (s) => this.saveState(s));
+    if (v2Post) return v2Post;
 
     if (method === 'POST' && path === '/api/workspace/start-blank') {
       const pname = String(body.product_name ?? 'Mon Produit');
@@ -210,7 +218,7 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
           invariants_passed: res.invariant_report.passed,
         });
         await this.saveState(state);
-        return jsonRes(res);
+        return jsonRes({ ...res, dor: buildStoryDor(state, res.story.feature_id, res.story) });
       } catch (err) {
         return jsonRes({ detail: err instanceof Error ? err.message : 'Erreur génération US' }, 404);
       }

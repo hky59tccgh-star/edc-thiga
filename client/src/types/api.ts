@@ -1,3 +1,4 @@
+import type { StoryDoRResponse } from '../api/v2';
 import type {
   BenchmarkReport,
   CustomerSegment,
@@ -121,6 +122,7 @@ export interface GenerateStoryResponse {
   story: UserStory;
   invariant_report: InvariantReport;
   trace: PipelineTrace;
+  dor?: StoryDoRResponse;
 }
 
 export interface AskAgentRequest {

@@ -106,7 +106,7 @@ export function FeatureRow({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E8E1DA]/70 pt-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <ConfidencePill confidence={confidence} label="S1 Calib." />
+          <ConfidencePill confidence={confidence} label={t('Fiabilité', 'Confidence')} />
           <span className="rounded bg-[#FFFCF9] px-2 py-0.5 font-mono text-[11px] text-[#615C6B] border border-[#E8E1DA] tabular-nums">
             Decision: {feature.decision_score.toFixed(1)}
           </span>
