@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Briefcase,
   CheckCircle2,
+  Compass,
   Globe,
   Loader2,
   PlayCircle,
@@ -13,7 +14,7 @@ import { useI18n } from '../../i18n/I18nContext';
 
 interface HomeLandingProps {
   busyMode: 'demo' | 'live' | null;
-  onEnterDemo: () => Promise<void>;
+  onEnterDemo: (startTour?: boolean) => Promise<void>;
   onEnterLive: (productName: string, sprintCapacity: number, openImport: boolean) => Promise<void>;
 }
 
@@ -151,12 +152,12 @@ export function HomeLanding({
               </ul>
             </div>
 
-            <div className="mt-6 pt-2">
+            <div className="mt-6 flex flex-col gap-2.5 pt-2 sm:flex-row">
               <button
                 type="button"
                 disabled={busyMode !== null}
-                onClick={() => void onEnterDemo()}
-                className="font-display inline-flex h-11 w-full items-center justify-center gap-2 rounded-[6px] bg-[#C50041] px-5 text-sm font-medium text-[#FFFCF9] shadow-xs transition hover:bg-[#5E0028] disabled:opacity-50"
+                onClick={() => void onEnterDemo(false)}
+                className="font-display inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[6px] bg-[#C50041] px-4 text-sm font-medium text-[#FFFCF9] shadow-xs transition hover:bg-[#5E0028] disabled:opacity-50"
               >
                 {busyMode === 'demo' ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -169,6 +170,16 @@ export function HomeLanding({
                     : t('Explorer la démo Kairo PM', 'Explore Kairo PM Demo')}
                 </span>
                 <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <button
+                type="button"
+                disabled={busyMode !== null}
+                onClick={() => void onEnterDemo(true)}
+                className="font-display inline-flex h-11 items-center justify-center gap-1.5 rounded-[6px] border border-[#C50041]/35 bg-[#FAE9F0]/60 px-4 text-xs font-semibold text-[#C50041] transition hover:border-[#C50041] hover:bg-[#FAE9F0] disabled:opacity-50"
+              >
+                <Compass className="h-4 w-4" />
+                <span>{t('Visite guidée (8 étapes)', 'Guided tour (8 steps)')}</span>
               </button>
             </div>
           </section>

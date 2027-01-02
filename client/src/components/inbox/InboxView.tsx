@@ -169,6 +169,7 @@ export function InboxView({
 
         <button
           type="button"
+          data-tour="inbox-import-btn"
           onClick={() => setImportModalOpen(true)}
           className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E1DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#1B0442] shadow-2xs transition hover:border-[#C50041]/40 hover:bg-[#FFFCF9] hover:text-[#C50041]"
         >
@@ -181,7 +182,8 @@ export function InboxView({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-8">
-          <SmartFilterBar
+          <div data-tour="inbox-smart-filters">
+            <SmartFilterBar
             placeholder={t(
               'Ex. Enterprise churn > 50 k€ sur SSO, clients PME, tickets à vérifier…',
               'E.g. Enterprise churn > €50k on SSO, SMB clients, tickets to review…',
@@ -209,6 +211,7 @@ export function InboxView({
             }}
             resultCountLabel={`${filteredFeedbacks.length} / ${feedbacks.length}`}
           />
+          </div>
 
           <div className="po-card space-y-3 p-3.5">
             <div className="flex flex-wrap items-center gap-2">

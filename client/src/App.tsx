@@ -13,6 +13,8 @@ import { TabNav } from './components/layout/TabNav';
 import { TopBar } from './components/layout/TopBar';
 import { ConnectorsPanel } from './components/mcp/ConnectorsPanel';
 import { StoryStudioView } from './components/stories/StoryStudioView';
+import { GuidedTourOverlay } from './components/tour/GuidedTourOverlay';
+import { GUIDED_TOUR_STEPS } from './components/tour/tourSteps';
 import { useDecisionInbox } from './hooks/useDecisionInbox';
 import { useI18n } from './i18n/I18nContext';
 import { useWorkspace } from './hooks/useWorkspace';
@@ -41,6 +43,8 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedFeatureId, setSelectedFeatureId] = useState<string | null>(null);
   const [highlightedFeedbackId, setHighlightedFeedbackId] = useState<string | null>(null);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStepIndex, setTourStepIndex] = useState(0);
 
   const decisions = useDecisionInbox({
     enabled: Boolean(enteredMode),
@@ -58,7 +62,7 @@ export default function App() {
     }
   }
 
-  async function handleEnterDemo() {
+  async function handleEnterDemo(startTour = false) {
     setBusyEntry('demo');
     try {
       if (ws.workspace?.workspace_mode === 'live' || (ws.workspace?.feedbacks.length ?? 0) === 0) {
@@ -69,11 +73,27 @@ export default function App() {
       setActiveTab('decisions');
       persistEnteredMode('demo');
       decisions.reload();
+      if (startTour) {
+        setTourStepIndex(0);
+        setTourOpen(true);
+      }
     } catch (err) {
       ws.pushToast('danger', t('Impossible de charger la démo', 'Unable to load demo'), err instanceof Error ? err.message : undefined);
     } finally {
       setBusyEntry(null);
     }
+  }
+
+  function handleStartTour() {
+    setTourStepIndex(0);
+    setActiveTab(GUIDED_TOUR_STEPS[0].tab);
+    setTourOpen(true);
+  }
+
+  function handleTourStepChange(nextIndex: number) {
+    const clamped = Math.min(Math.max(0, nextIndex), GUIDED_TOUR_STEPS.length - 1);
+    setTourStepIndex(clamped);
+    setActiveTab(GUIDED_TOUR_STEPS[clamped].tab);
   }
 
   async function handleEnterLive(productName: string, sprintCapacity: number, openImport: boolean) {
@@ -142,7 +162,14 @@ export default function App() {
           onEnterDemo={handleEnterDemo}
           onEnterLive={handleEnterLive}
         />
-        <ToastStack toasts={ws.toasts} onDismiss={ws.dismissToast} />
+        <GuidedTourOverlay
+        open={tourOpen}
+        stepIndex={tourStepIndex}
+        onStepChange={handleTourStepChange}
+        onClose={() => setTourOpen(false)}
+      />
+
+      <ToastStack toasts={ws.toasts} onDismiss={ws.dismissToast} />
       </>
     );
   }
@@ -185,6 +212,7 @@ export default function App() {
           summary={data?.summary ?? null}
           isAnalyzing={ws.isAnalyzing}
           onAnalyze={() => void ws.handleAnalyze()}
+          onStartTour={handleStartTour}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
 
@@ -324,6 +352,13 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <GuidedTourOverlay
+        open={tourOpen}
+        stepIndex={tourStepIndex}
+        onStepChange={handleTourStepChange}
+        onClose={() => setTourOpen(false)}
+      />
 
       <ToastStack toasts={ws.toasts} onDismiss={ws.dismissToast} />
     </div>
