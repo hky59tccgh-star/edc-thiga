@@ -39,7 +39,7 @@ flowchart LR
 
     IN -->|"① Import / Webhook"| SCAN --> L0
     UI <-->|"② REST JSON typé"| T0
-    MCP <-->|"② MCP /mcp (10 outils)"| T0
+    MCP <-->|"② MCP /mcp (7 natifs) · /api/mcp (10 JSON-RPC)"| T0
     L0 -->|"③ Donnée assainie"| T0
     T0 -->|"④ Cas ambigus / triage"| T1
     T1 -->|"⑤ Synthèse / rédaction"| T2
@@ -79,7 +79,7 @@ sequenceDiagram
 | Composant | Implémentation réelle | Protocole / Contrat | Latence cible | Repli en cas de panne |
 | :--- | :--- | :--- | :---: | :--- |
 | **Interface PO** | `client/` (React 19, `shadcn/Base UI`, Tailwind 4, TanStack Table, Zod GenUI) | HTTPS REST `/api/*` | `< 50 ms` UI | Mode *Bac à sable* & cache client |
-| **Backend & MCP Natif** | `backend/` (FastAPI `0.170.9`, `app.mcp()` sur `/mcp`) & `worker/` (CF Worker) | REST JSON + MCP JSON-RPC 2.0 (`10` outils) | `< 30 ms` Tier 0 | Fallback déterministe offline |
+| **Backend & MCP Natif** | `backend/` (FastAPI `0.170.9`, `app.mcp()` sur `/mcp`) & `worker/` (CF Worker) | REST JSON + MCP (`7` natifs `/mcp` · `10` JSON-RPC `/api/mcp`) | `< 30 ms` Tier 0 | Fallback déterministe offline |
 | **Sécurité pré-import** | `backend/.../file_scanner.py` & `worker/src/file_scanner.ts` | 5 couches (magic bytes, EICAR, XSS, CSV/DDE, ClamAV) | `< 2 ms` | Blocage *fail-closed* immédiat |
 | **Moteur de priorisation** | `backend/.../prioritization.py` & `worker/src/engine.ts` | Python / TypeScript pur (`0 $`) | `< 5 ms` | 100 % déterministe local |
 | **Modèles Décisionnels (S1)** | `typesafe/jev-1.16` · `nvidia/nemotron-3.5-decision-8b` · `gemini-decision-2` | OpenRouter / Ollama API (backend only) | `180–260 ms` | Classifieur local calibré + abstention `PO-I10` |
@@ -104,7 +104,7 @@ erDiagram
 
     feedbacks {
         TEXT id PK "FB-001.."
-        TEXT channel "email | ticket | comment | slack"
+        TEXT channel "email | support_ticket | in_app | community"
         TEXT language "fr | en"
         TEXT segment "enterprise | mid_market | smb"
         INTEGER arr_eur "Revenu annuel compte client"
@@ -121,7 +121,7 @@ erDiagram
         TEXT injection_reason
         INTEGER quarantined "0 | 1"
         REAL decision_confidence "0.0 a 1.0 (PO-I10)"
-        TEXT route_tier "tier0 | tier1 | tier2"
+        TEXT route_tier "tier0_det | tier1_decision_slm | tier2_llm_recursive"
     }
 
     feedbacks_fts {
@@ -146,7 +146,7 @@ erDiagram
     memory_constraints {
         TEXT id PK "MEM-01.."
         TEXT tier "turn | sprint | evergreen | inferred"
-        TEXT scope "global | enterprise | smb"
+        TEXT scope "global | enterprise | mid_market | smb"
         TEXT title
         TEXT rule
         TEXT source
@@ -220,7 +220,7 @@ flowchart TD
 
 ### Synthèse Sécurité, Conformité & FinOps (Auditable en Q&A)
 
-- **Sécurité pré-import 5 couches** ([file-import-security.md](./file-import-security.md)) : validation magic bytes & taille (`<= 5 Mo`), détection signature **EICAR**, blocage scripts/XSS, neutralisation formules **OWASP CSV/DDE** (`=`, `+`, `-`, `@`), passerelle **ClamAV `INSTREAM`** + WAF Cloudflare.
+- **Sécurité pré-import 5 couches** ([file-import-security.md](./file-import-security.md)) : validation magic bytes & taille (`<= 2 Mo`, `MAX_IMPORT_BYTES = 2_000_000`), détection signature **EICAR**, blocage scripts/XSS, neutralisation formules **OWASP CSV/DDE** (`=`, `+`, `-`, `@`), passerelle **ClamAV `INSTREAM`** + WAF Cloudflare.
 - **Sécurité LLM & Données** : Layer 0 anti-injection (`PO-I07`, y compris formes vouvoyées FR comme `SYN2-005`), masquage PII (`PO-I06`), zéro secret dans `client/` (vérifié par `make check`), frontière d'authentification explicite sur `/mcp`.
 - **Gouvernance FinOps continue (`make finops`, règles `F1..F5`)** ([architecture-comparison-and-production-setup.md](./architecture-comparison-and-production-setup.md)) :
   - `F1` Escalade Tier 2 `<= 25 %` · `F2` Frontière Pareto System-1 (`~$0.012/1k`) · `F3` Cache hit rate · `F4` *Scale-to-Zero* · `F5` Embeddings compacts `384d` (4× moins cher que `1536d`).
