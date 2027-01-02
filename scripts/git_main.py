@@ -155,7 +155,9 @@ def pre_push_hook() -> str:
             "    exit 1",
             "  fi",
             '  [ "$local_sha" = "$zero" ] && continue',
-            '  GIT_MAIN_BRANCH="$branch" GIT_MAIN_REF="$local_sha" python3 scripts/git_main.py check --no-fetch || exit 1',
+            '  if [ -f scripts/git_main.py ]; then',
+            '    GIT_MAIN_BRANCH="$branch" GIT_MAIN_REF="$local_sha" python3 scripts/git_main.py check --no-fetch || exit 1',
+            "  fi",
             "done",
             "",
         ]
