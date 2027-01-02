@@ -168,7 +168,7 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     const onSim = vi.fn().mockResolvedValue(undefined);
     const onOpenDA = vi.fn();
 
-    render(
+    const { container } = render(
       <I18nProvider>
         <DecisionInboxView
           inbox={MOCK_INBOX}
@@ -194,8 +194,21 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     expect(screen.getByText('Monter « SSO SAML & SCIM » en Must')).toBeInTheDocument();
     expect(screen.getByText('4 clients distincts')).toBeInTheDocument();
 
+    // ProactiveRadarPanel: 3 tiers, demo simulation triggers, and 2-signifier legend
+    expect(screen.getByText('Niveau 1 · Silencieux')).toBeInTheDocument();
+    expect(screen.getByText('Niveau 2 · Briefing matin')).toBeInTheDocument();
+    expect(screen.getByText('Niveau 3 · Alerte critique')).toBeInTheDocument();
+    expect(screen.getByText('Veille proactive')).toBeInTheDocument();
+    expect(screen.getByText('Assistance IA')).toBeInTheDocument();
+
+    // DecisionProposalCard automatic trigger proactive-badge
+    const proactiveBadges = Array.from(container.querySelectorAll('[data-slot="proactive-badge"]'));
+    expect(proactiveBadges.some((el) => /Détecté auto · Risque churn/i.test(el.textContent ?? ''))).toBe(true);
+
     fireEvent.click(screen.getByRole('button', { name: /Simuler email client entrant/i }));
     expect(onSim).toHaveBeenCalledWith('enterprise_churn');
+    fireEvent.click(screen.getByRole('button', { name: /Simuler doublon/i }));
+    expect(onSim).toHaveBeenCalledWith('duplicate_cluster');
 
     fireEvent.click(screen.getByRole('button', { name: /Approuver/i }));
     expect(onAct).toHaveBeenCalledWith('dec-promote-sso', { action: 'approve' });
@@ -204,7 +217,7 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     expect(onOpenDA).toHaveBeenCalledWith('FEAT-01');
   });
 
-  it('hides demo simulation buttons in live mode and renders 3-step live onboarding when empty', () => {
+  it('hides demo simulation buttons in live mode while keeping the 3-tier Proactive Radar & onboarding', () => {
     window.localStorage.setItem('pulsepo_locale', 'fr');
     const onOpenImport = vi.fn();
 
@@ -231,6 +244,11 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
       </I18nProvider>,
     );
 
+    expect(screen.getByText('Niveau 1 · Silencieux')).toBeInTheDocument();
+    expect(screen.getByText('Niveau 2 · Briefing matin')).toBeInTheDocument();
+    expect(screen.getByText('Niveau 3 · Alerte critique')).toBeInTheDocument();
+    expect(screen.getByText('Veille proactive')).toBeInTheDocument();
+    expect(screen.getByText('Assistance IA')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Simuler email client entrant/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Simuler doublon/i })).not.toBeInTheDocument();
     const importBtn = screen.getByRole('button', { name: /Importer CSV \/ JSON/i });

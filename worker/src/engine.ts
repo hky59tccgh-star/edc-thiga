@@ -191,6 +191,19 @@ export function evaluateFeedback(
   };
 }
 
+export function computeDistinctAtRiskArr(feedbacks: FeedbackItem[]): number {
+  const byAccount = new Map<string, number>();
+  for (const fb of feedbacks) {
+    if (fb.is_injection || fb.quarantined || !fb.churn_risk) continue;
+    const key = fb.company.trim().toLowerCase() || fb.id;
+    const prev = byAccount.get(key) ?? 0;
+    if (fb.arr_eur > prev) byAccount.set(key, fb.arr_eur);
+  }
+  let total = 0;
+  for (const arr of byAccount.values()) total += arr;
+  return total;
+}
+
 export function computeTrendsAndConflicts(feedbacks: FeedbackItem[]): {
   trends: TrendItem[];
   conflicts: SegmentConflict[];
@@ -209,7 +222,7 @@ export function computeTrendsAndConflicts(feedbacks: FeedbackItem[]): {
   for (const [theme, items] of byTheme.entries()) {
     const meta = THEME_CATALOG[theme];
     const totalArr = items.reduce((acc, f) => acc + (f.arr_eur || 0), 0);
-    const atRiskArr = items.filter((f) => f.churn_risk).reduce((acc, f) => acc + (f.arr_eur || 0), 0);
+    const atRiskArr = computeDistinctAtRiskArr(items);
     const segCounts: Record<string, number> = { enterprise: 0, mid_market: 0, smb: 0 };
     for (const f of items) segCounts[f.segment] = (segCounts[f.segment] ?? 0) + 1;
     const dominant = (Object.entries(segCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'mid_market') as CustomerSegment;
@@ -307,7 +320,7 @@ export function prioritizeFeaturesInState(
   for (const feat of state.features) {
     feat.feedback_ids = feat.feedback_ids.filter((id) => fbById.has(id) && !quarantinedIds.has(id));
     const linked = feat.feedback_ids.map((id) => fbById.get(id)!).filter(Boolean);
-    feat.arr_at_risk_eur = linked.filter((f) => f.churn_risk).reduce((a, f) => a + f.arr_eur, 0);
+    feat.arr_at_risk_eur = computeDistinctAtRiskArr(linked);
     const totalLinkedArr = linked.reduce((a, f) => a + f.arr_eur, 0);
     const effort = Math.max(feat.effort, 0.5);
     feat.rice_score = Number(((feat.reach * feat.impact * feat.confidence) / effort).toFixed(2));

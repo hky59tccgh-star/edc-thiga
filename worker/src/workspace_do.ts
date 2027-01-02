@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { APP_NAME, APP_VERSION, MAX_IMPORT_BYTES } from './policy';
 import {
   buildInvariantReport,
+  computeDistinctAtRiskArr,
   computeTrendsAndConflicts,
   exportBacklogCsvFromState,
   prioritizeFeaturesInState,
@@ -185,7 +186,7 @@ export class PulsePOWorkspaceDO extends DurableObject<WorkerEnv> {
         valid_count: valid.length,
         analyzed_count: state.feedbacks.length,
         total_arr_eur: valid.reduce((a, f) => a + f.arr_eur, 0),
-        at_risk_arr_eur: valid.filter((f) => f.churn_risk).reduce((a, f) => a + f.arr_eur, 0),
+        at_risk_arr_eur: computeDistinctAtRiskArr(valid),
       });
     }
 

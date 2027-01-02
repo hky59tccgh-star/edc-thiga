@@ -1,5 +1,11 @@
 import { APP_NAME, APP_VERSION } from './policy';
-import { computeTrendsAndConflicts, evaluateFeedback, getEffectiveConstraints, prioritizeFeaturesInState } from './engine';
+import {
+  computeDistinctAtRiskArr,
+  computeTrendsAndConflicts,
+  evaluateFeedback,
+  getEffectiveConstraints,
+  prioritizeFeaturesInState,
+} from './engine';
 import { scanImportContent } from './file_scanner';
 import { BENCHMARK_REPORT_DATA } from './seed';
 import { askCopilotInState, generateStoryInState } from './story_copilot';
@@ -195,7 +201,7 @@ export async function exportConnectorDraft(
   if (target === 'slack_digest') {
     const valid = state.feedbacks.filter((f) => !f.quarantined);
     const quarantinedN = state.feedbacks.length - valid.length;
-    const atRisk = valid.filter((f) => f.churn_risk).reduce((a, f) => a + f.arr_eur, 0);
+    const atRisk = computeDistinctAtRiskArr(valid);
     return {
       target: 'slack_digest',
       mode: 'dry_run_draft',
@@ -331,7 +337,7 @@ export async function handleMcpRpc(
         total_feedbacks: state.feedbacks.length,
         valid_feedbacks: valid.length,
         quarantined_injections: state.feedbacks.length - valid.length,
-        at_risk_arr_eur: valid.filter((f) => f.churn_risk).reduce((a, f) => a + f.arr_eur, 0),
+        at_risk_arr_eur: computeDistinctAtRiskArr(valid),
         feature_count: state.features.length,
         story_count: state.stories.length,
         top_features: state.features.slice(0, 5).map((f) => ({ id: f.id, title: f.title, moscow: f.moscow, composite_score: f.composite_score })),

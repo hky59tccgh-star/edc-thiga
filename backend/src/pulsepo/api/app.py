@@ -31,7 +31,7 @@ from pulsepo.services.connectors import (
     ingest_connector_webhook,
     list_connector_catalog,
 )
-from pulsepo.services.ingestion import IngestionService
+from pulsepo.services.ingestion import IngestionService, compute_distinct_at_risk_arr
 from pulsepo.services.memory import MemoryService
 from pulsepo.services.mlflow_telemetry import MLflowTelemetryCollector
 from pulsepo.services.prioritization import PrioritizationService
@@ -103,7 +103,7 @@ def _build_workspace_response(svc: ServiceContainer) -> WorkspaceResponse:
         "valid_feedbacks": len(valid),
         "quarantined_injections": len(quarantined),
         "total_arr_eur": sum(f.arr_eur for f in valid),
-        "at_risk_arr_eur": sum(f.arr_eur for f in valid if f.churn_risk),
+        "at_risk_arr_eur": compute_distinct_at_risk_arr(valid),
         "must_features_count": sum(1 for f in features if f.moscow == "Must"),
         "segment_conflicts_count": len(conflicts),
         "verified_stories_count": len(stories),

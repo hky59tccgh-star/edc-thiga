@@ -7,7 +7,7 @@ import type {
   ProactiveFilterSuggestion,
 } from '../../genui/filter_schema';
 import { useI18n } from '../../i18n/I18nContext';
-import { AiSparkleBadge, SurfaceCard } from './primitives';
+import { AiSparkleBadge, ProactiveBadge, SurfaceCard } from './primitives';
 
 interface SmartFilterBarProps<TPredicate> {
   placeholder: string;
@@ -130,9 +130,7 @@ export function SmartFilterBar<TPredicate>({
       {/* Row 2: Proactive Suggestion Pills (sparkle-free) */}
       {suggestions.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-medium text-[#615C6B]">
-            {t('Suggestions :', 'Suggestions:')}
-          </span>
+          <ProactiveBadge label={t('Repéré pour vous', 'Spotted for you')} />
           {suggestions.map((item) => {
             const isActive = activeSuggestionId === item.id;
             return (
