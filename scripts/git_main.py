@@ -148,13 +148,13 @@ def pre_push_hook() -> str:
             HOOK_MARKER,
             f"zero={ZERO_SHA}",
             "while read -r local_ref local_sha remote_ref remote_sha; do",
-            '  [ "$local_sha" = "$zero" ] && continue',
             '  case "$remote_ref" in refs/heads/*) ;; *) continue ;; esac',
             "  branch=${remote_ref#refs/heads/}",
             f'  if [ "$branch" = "{MAIN}" ]; then',
-            '    echo "x pulsepo-gitflow: never push directly to main; open a PR from claude/, codex/, or opencode/." >&2',
+            '    echo "x pulsepo-gitflow: never push or delete main; open a PR from claude/, codex/, or opencode/." >&2',
             "    exit 1",
             "  fi",
+            '  [ "$local_sha" = "$zero" ] && continue',
             '  GIT_MAIN_BRANCH="$branch" GIT_MAIN_REF="$local_sha" python3 scripts/git_main.py check --no-fetch || exit 1',
             "done",
             "",
@@ -186,16 +186,31 @@ def _remote_branches() -> list[str]:
     return [r for r in refs if r.startswith("origin/") and r not in {"origin/HEAD", "origin", REMOTE_MAIN}]
 
 
-def collect_branch_facts(name: str, ref: str, other_refs: list[str]) -> BranchFacts:
-    behind_ts = _lines(
-        _git(["rev-list", "--reverse", "--format=%ct", "--no-commit-header", f"{ref}..{REMOTE_MAIN}"], check=False)
+def _verify_commit(ref: str) -> str:
+    """Fail closed if a ref is missing, invalid, or attempts git option injection."""
+    proc = subprocess.run(
+        ["git", "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"],
+        capture_output=True,
+        text=True,
+        check=False,
     )
-    oldest = float(behind_ts[0]) if behind_ts else None
-    own = _lines(_git(["rev-list", "--reverse", f"{REMOTE_MAIN}..{ref}"], check=False))
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise ValueError(f'Missing or invalid git commit ref "{ref}": run `git fetch origin main`.')
+    return proc.stdout.strip()
+
+
+def collect_branch_facts(name: str, ref: str, other_refs: list[str]) -> BranchFacts:
+    base_sha = _verify_commit(REMOTE_MAIN)
+    head_sha = _verify_commit(ref)
+    behind_ts = _lines(
+        _git(["rev-list", "--reverse", "--format=%ct", "--no-commit-header", f"{head_sha}..{base_sha}"])
+    )
+    oldest = min(float(ts) for ts in behind_ts) if behind_ts else None
+    own = _lines(_git(["rev-list", "--reverse", f"{base_sha}..{head_sha}"]))
     containing = (
         _lines(_git(["branch", "-r", "--format=%(refname:short)", "--contains", own[0]], check=False)) if own else []
     )
-    merges = tuple(_lines(_git(["rev-list", "--merges", "--abbrev-commit", f"{REMOTE_MAIN}..{ref}"], check=False)))
+    merges = tuple(_lines(_git(["rev-list", "--merges", "--abbrev-commit", f"{base_sha}..{head_sha}"])))
     shared = tuple(other for other in containing if other != ref and other in other_refs)
     return BranchFacts(
         name=name,
@@ -208,8 +223,9 @@ def collect_branch_facts(name: str, ref: str, other_refs: list[str]) -> BranchFa
 
 
 def collect_main_facts(depth: int, branches: list[str]) -> MainFacts:
-    commits = _lines(_git(["log", "--first-parent", f"-{depth}", "--format=%h %s", REMOTE_MAIN], check=False))
-    direct = tuple(c for c in commits if not came_from_pull_request(c.split(" ", maxsplit=1)[1]))
+    base_sha = _verify_commit(REMOTE_MAIN)
+    commits = _lines(_git(["log", "--first-parent", f"-{depth}", "--format=%h %s", base_sha]))
+    direct = tuple(c for c in commits if not came_from_pull_request(c.partition(" ")[2]))
     grep_raw = _lines(
         _git(
             [
@@ -269,7 +285,11 @@ def cmd_check() -> int:
     name = os.environ.get("GIT_MAIN_BRANCH") or _git(["rev-parse", "--abbrev-ref", "HEAD"])
     ref = os.environ.get("GIT_MAIN_REF") or "HEAD"
     branches = _remote_branches()
-    facts = collect_branch_facts(name, ref, [r for r in branches if r != f"origin/{name}"])
+    try:
+        facts = collect_branch_facts(name, ref, [r for r in branches if r != f"origin/{name}"])
+    except ValueError as exc:
+        print(f"x pulsepo-gitflow check failed: {exc}", file=sys.stderr)
+        return 1
     findings = branch_findings(facts, strict=True)
     errors = _report(f"pulsepo-gitflow check: {name}", findings)
     if errors == 0:
@@ -279,7 +299,12 @@ def cmd_check() -> int:
 
 def cmd_doctor() -> int:
     branches = _remote_branches()
-    errors = _report("main", main_findings(collect_main_facts(25, branches)))
+    try:
+        m_facts = collect_main_facts(25, branches)
+    except ValueError as exc:
+        print(f"x pulsepo-gitflow doctor failed: {exc}", file=sys.stderr)
+        return 1
+    errors = _report("main", main_findings(m_facts))
     for ref in branches:
         branch_name = ref.removeprefix("origin/")
         facts = collect_branch_facts(branch_name, ref, [r for r in branches if r != ref])
@@ -307,6 +332,12 @@ def cmd_install() -> int:
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     command = args[0] if args else "check"
+    if command not in {"check", "doctor", "install"}:
+        print(
+            f"x Unknown command '{command}'. Usage: python3 scripts/git_main.py [check|doctor|install] [--no-fetch]",
+            file=sys.stderr,
+        )
+        return 2
     flags = set(args[1:])
     if command == "install":
         return cmd_install()
