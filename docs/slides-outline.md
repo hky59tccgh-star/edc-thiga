@@ -1,12 +1,12 @@
-# PulsePO v2 — Plan du Deck de Soutenance Thiga (11 Slides · 16:9)
+# PulsePO v2 — Plan du Deck de Soutenance Thiga (11 Slides + 3 Annexes Techniques · 16:9)
 
 > **Deck Exécutif 3 slides PDF (Pitch 10 min · 16:9 Thiga) :** [pulsepo-thiga-executive-3slides.pdf](./slides/pulsepo-thiga-executive-3slides.pdf)  
-> **Deck Complet 11 slides PDF (Annexes Q&A · 16:9 Thiga) :** [pulsepo-thiga-soutenance-slides.pdf](./slides/pulsepo-thiga-soutenance-slides.pdf)  
-> **Projet Stitch Deck 16:9 (11 slides) :** https://stitch.google.com/projects/2350823751232271230  
+> **Deck Complet 14 slides PDF (11 slides + 3 Annexes Techniques Q&A · 16:9 Thiga) :** [pulsepo-thiga-soutenance-slides.pdf](./slides/pulsepo-thiga-soutenance-slides.pdf)  
+> **Projet Stitch Deck 16:9 (11 slides + 3 Exec + 3 Annexes Techniques) :** https://stitch.google.com/projects/2350823751232271230  
 > **Maquettes UI Produit v2 (4 écrans Clean-Slate) :** https://stitch.google.com/projects/17618028923851866397  
 > **Application déployée Live :** https://edc-thiga.pages.dev *(API Edge : `https://edc-thiga-api.malembetirick.workers.dev`)*  
 > **Conducteur minuté 30 min :** [presentation-thiga-30min.md](./presentation-thiga-30min.md)  
-> **Documentation v2 clé :** [ADR-009 (Design System, Zod GenUI & Sparkles)](./adr/ADR-009-design-system-and-zod-genui-runtime.md) · [ADR-010 (Boîte de Décisions & FastAPI MCP)](./adr/ADR-010-proactive-decision-inbox-and-fastapi-mcp.md) · [Feuille de Route Proactive V2.1 & Feature Modules](./proactive-roadmap-and-feature-modules.md) · [Filtres IA & Modèles Décisionnels](./decision-models-end-to-end.md) · [Pipeline Données Synthétiques](./synthetic-eval-pipeline.md)
+> **Documentation v2 clé :** [ADR-009 (Design System, Zod GenUI & Sparkles)](./adr/ADR-009-design-system-and-zod-genui-runtime.md) · [ADR-010 (Boîte de Décisions & FastAPI MCP)](./adr/ADR-010-proactive-decision-inbox-and-fastapi-mcp.md) · [Feuille de Route Proactive V2.1 & Feature Modules](./proactive-roadmap-and-feature-modules.md) · [Annexes Techniques (Archi, BDD, Caching)](./technical-annexes.md) · [Filtres IA & Modèles Décisionnels](./decision-models-end-to-end.md) · [Pipeline Données Synthétiques](./synthetic-eval-pipeline.md)
 
 ---
 
@@ -32,6 +32,9 @@
 | **09** | **UX d'Adoption Product Owner v2, Veille 3 Niveaux & Politique `✨`** | 01:30 | Cockpit 4 écrans responsive & zéro jargon (« proactif » gommé de l'UI quotidienne, expliqué en tutoriel 4 étapes FR/EN) · **Veille 3 niveaux** (*N1 Silencieux · N2 Briefing matin · N3 Alerte critique ≤ 1/j*) · **ARR dédupliqué par compte distinct** (adaptable Produit Interne) · **2 signifiants** (`Détecté auto` vs `✨ IA`) · **`shadcn/ui + Base UI v1.0 + Tailwind 4 + TanStack Table`** (`9,29/10`, [ADR-009](./adr/ADR-009-design-system-and-zod-genui-runtime.md)) |
 | **10** | **Harnais d'Auto-Amélioration, Feuille de Route V2.1 & Feature Modules** | 01:30 | Surface Mutable vs Oracles Immuables (**`42` pytest + `20` Vitest**, `142` fichiers `<= 500` l.) · **3 Cercles de Métriques** (IA · UX/Filtres · Business) + MLflow · **5 capacités proactives V2.1** (*Product Intelligence Loop `J+0→J+30`*, *Renewal Countdown*, *Backlog Rot*, *Memory Drift*, *Briefs Pré-Cérémonies*) · **Package réutilisable `feature-modules`** (OpenFeature / Cloudflare Flagship) & suivi optionnel **CIR/CII** |
 | **11** | **Démo Live (10 min sur `edc-thiga.pages.dev`) & Socle Vérifié** | 01:30 + 10:00 démo | 4 actes live continus : `1. Simulation email entrant (FB-049 · EuroFinances SA 215 k€) → Veille 3 niveaux & Boîte de décisions` · `2. Fil de preuves + ✨ Filtres IA & Scan antivirus 5 couches` · `3. Arbitrage RICE×MoSCoW 60 % (ARR dédupliqué) + ✨ Avocat du diable` · `4. US INVEST + 3 Gherkin + 4 QA + DoR + Draft Jira / Copilote Zod` · Badges vérifiés : `42 pytest + 20 Vitest`, `142 fichiers <= 500 lignes`, `11 skills`, `ADR-001..010`, `FastAPI 0.170.9 MCP`, Live `edc-thiga.pages.dev` |
+| **A1** | **Annexe Technique 1 · Diagramme d'Architecture Vulgarisé** | Q&A | Composants & interactions numérotées (`①`→`⑥`) : Surfaces PO/MCP, Scanner 5 couches + Layer 0, Routeur 3-Tier, Pare-feu `PO-I01..10`, Proactive Worker, Persistance & MLflow ([technical-annexes.md](./technical-annexes.md)) |
+| **A2** | **Annexe Technique 2 · Modèle Relationnel & Persistance 3 Paliers** | Q&A | ERD exact des 8 tables SQLite WAL/FTS5 (`feedbacks`, `feedbacks_fts`, `features`, `stories`, `memory_constraints`, `memory_proposals`, `po_feedback_events`, `app_state`), déduplication ARR/compte distinct & trajectoire `sqlite-vec` → `CF Vectorize` → `Lakebase pgvector 384d` |
+| **A3** | **Annexe Technique 3 · Caching 4 Niveaux, Sécurité & FinOps** | Q&A | Cascade de cache `L1 < 1 ms` → `L2 SQLite/DO < 5 ms` → `L3 Vectoriel 384d (cos >= 0.92)` → `L4 CDN & Prompt Prefix` · Sécurité 5 couches + MCP `10` outils + Package `feature-modules` (Flagship/OpenFeature) + Alertes Databricks (`$10/$25/$50/j`) |
 
 ---
 

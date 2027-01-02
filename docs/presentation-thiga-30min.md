@@ -173,6 +173,7 @@
 ## Séquence 4 — 20:00 à 30:00 : Q&A Jury Blindé (Questions Pièges + Preuves CLI)
 
 ### Boîte à outils Q&A Technique (exécutable en < 15 s si demandé)
+- **Annexes techniques dédiées (slides `A1..A3` du PDF complet + [technical-annexes.md](./technical-annexes.md))** : diagramme d'architecture vulgarisé (composants & interactions), modèle relationnel exact SQLite/FTS5/DO/Lakebase `384d`, stratégie de caching 4 niveaux, sécurité 5 couches, MCP `10` outils, `feature-modules` et FinOps.
 - **Dans le navigateur (accès discret en pied de barre latérale, sans polluer l'UI PO)** : **`Developer Playground`** — testeur **MCP JSON-RPC 2.0 en direct** (`POST /api/mcp`, 10 outils dont `get_decision_inbox`, `run_devils_advocate`, `scan_import_file` avec payload EICAR pré-rempli) + **tutoriels pas-à-pas copiables** pour **Claude Desktop / Claude Code**, **ChatGPT Connectors**, **Gemini CLI / Google Antigravity** et **Cursor / FastMCP CLI**.
 - `make check` → garde-fou repo (fichiers `<= 500` lignes, `0` secret client, skills vérifiés).
 - `make finops` → audit **FinOps IA (`F1..F5`)**, projections `1k / 10k / 100k` (`sqlite-vec`, `Cloudflare Vectorize`, `Databricks Lakebase`) et **seuils d'alertes coûts Databricks (`$10 / $25 / $50/j`)**.
