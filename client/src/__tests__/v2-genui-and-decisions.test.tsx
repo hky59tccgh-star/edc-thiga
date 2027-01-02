@@ -145,11 +145,14 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
   });
 
   it('enforces AiSparkleBadge signifier on AI hypotheses and zero sparkles on deterministic CapacityGauge', () => {
+    window.localStorage.setItem('pulsepo_locale', 'fr');
     const { container } = render(
-      <div>
-        <AiSparkleBadge label="Hypothèse IA · À valider par Dev" tone="amber" />
-        <CapacityGauge mustPoints={16} sprintCapacity={24} mustRatioPct={67} />
-      </div>,
+      <I18nProvider>
+        <div>
+          <AiSparkleBadge label="Hypothèse IA · À valider par Dev" tone="amber" />
+          <CapacityGauge mustPoints={16} sprintCapacity={24} mustRatioPct={67} />
+        </div>
+      </I18nProvider>,
     );
 
     const sparkleBadge = container.querySelector('[data-slot="ai-sparkle-badge"]');
@@ -160,10 +163,13 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     const gauge = container.querySelector('[data-slot="capacity-gauge"]');
     expect(gauge).not.toBeNull();
     expect(gauge?.querySelector('[data-slot="ai-sparkle-badge"]')).toBeNull();
+    expect(screen.getByText('Alerte capacité')).toBeInTheDocument();
+    expect(gauge?.textContent).not.toMatch(/proacti/i);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '67');
   });
 
   it('renders DecisionInboxView with Interrupt Budget, MoSCoW gauge, and interactive decision actions', () => {
+    window.localStorage.setItem('pulsepo_locale', 'fr');
     const onAct = vi.fn().mockResolvedValue(undefined);
     const onSim = vi.fn().mockResolvedValue(undefined);
     const onOpenDA = vi.fn();
@@ -218,11 +224,11 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     expect(onOpenDA).toHaveBeenCalledWith('FEAT-01');
   });
 
-  it('hides demo simulation buttons in live mode while keeping the 3-tier Proactive Radar & onboarding', () => {
-    window.localStorage.setItem('pulsepo_locale', 'fr');
+  it('hides demo simulation buttons in live mode while keeping the 3-tier Signal Watch & onboarding', () => {
+    window.localStorage.setItem('pulsepo_locale', 'en');
     const onOpenImport = vi.fn();
 
-    render(
+    const { container } = render(
       <I18nProvider>
         <DecisionInboxView
           inbox={{ ...MOCK_INBOX, decisions: [] }}
@@ -245,14 +251,15 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText('Niveau 1 · Silencieux')).toBeInTheDocument();
-    expect(screen.getByText('Niveau 2 · Briefing matin')).toBeInTheDocument();
-    expect(screen.getByText('Niveau 3 · Alerte critique')).toBeInTheDocument();
-    expect(screen.getByText('Veille continue')).toBeInTheDocument();
-    expect(screen.getByText('Assistance IA')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Simuler email client entrant/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Simuler doublon/i })).not.toBeInTheDocument();
-    const importBtn = screen.getByRole('button', { name: /Importer CSV \/ JSON/i });
+    expect(screen.getByText('Tier 1 · Silent')).toBeInTheDocument();
+    expect(screen.getByText('Tier 2 · Morning briefing')).toBeInTheDocument();
+    expect(screen.getByText('Tier 3 · Critical alert')).toBeInTheDocument();
+    expect(screen.getByText('Background watch')).toBeInTheDocument();
+    expect(screen.getByText('AI Assistance')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/proacti/i);
+    expect(screen.queryByRole('button', { name: /Simulate incoming customer email/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Simulate duplicate/i })).not.toBeInTheDocument();
+    const importBtn = screen.getByRole('button', { name: /Import CSV \/ JSON/i });
     fireEvent.click(importBtn);
     expect(onOpenImport).toHaveBeenCalledTimes(1);
   });

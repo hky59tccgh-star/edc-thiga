@@ -85,7 +85,7 @@ Une erreur classique des tableaux de bord feedback consiste à sommer l'ARR de c
 Dans PulsePO v2, **`compute_distinct_at_risk_arr`** (parité exacte `backend/src/pulsepo/services/ingestion.py` ↔ `worker/src/engine.ts`, couverte par `backend/tests/test_arr_dedup.py`) garantit :
 1. Normalisation du nom de compte client (`company.strip().lower()`).
 2. Pour chaque compte distinct ayant au moins un signal actif non mis en quarantaine, rétention du montant unique `max(arr_eur)` (avec fallback par identifiant feedback si le nom de compte est absent).
-3. Somme uniquement sur les **comptes clients distincts** — affichée avec un badge explicatif dans la Boîte de décisions (*« Dédupliqué par compte client distinct »*).
+3. Somme uniquement sur les **comptes clients distincts** — explicitée par une info-bulle accessible au clavier dans la Boîte de décisions (*« Somme des comptes clients distincts exposés au churn… »*).
 
 ### 3.2 SaaS B2B externe vs Produit Interne : unité de valeur configurable
 

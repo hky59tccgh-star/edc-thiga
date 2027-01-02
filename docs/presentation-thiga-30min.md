@@ -221,7 +221,7 @@
 3. **Garde-fous FinOps natifs (`make finops`, règles `F1..F5`)** + **alertes coûts journaliers Databricks** (`system.billing.usage` : `$10/j Warning`, `$25/j Cascade Tier 1`, `$50/j Circuit-Breaker`) + plafond quotidien sur la clé OpenRouter.
 
 ### Q9. « Comment prouvez-vous que l'outil s'améliore vraiment dans le temps sans dériver ? »
-**Réponse** : Par la séparation hermétique **Surface Mutable** (prompts, seuils de calibration/proactivité, futurs LoRA) vs **Oracles Immuables** (`PO-I01..PO-I10`, holdout scellé Jaccard `≤ 0,45`, scanner EICAR/CSV, `34` pytest + `13` Vitest). Les **PO-Edit Diffs** et rejets d'alertes sont journalisés localement au format **MLflow** pour recalibrer hors-ligne — zéro auto-modification silencieuse en production.
+**Réponse** : Par la séparation hermétique **Surface Mutable** (prompts, seuils de calibration/proactivité, futurs LoRA) vs **Oracles Immuables** (`PO-I01..PO-I10`, holdout scellé Jaccard `≤ 0,45`, scanner EICAR/CSV, `42` pytest + `20` Vitest). Les **PO-Edit Diffs** et rejets d'alertes sont journalisés localement au format **MLflow** pour recalibrer hors-ligne — zéro auto-modification silencieuse en production.
 
 ### Q10. « Avec 2 semaines de plus sur ce projet, quelle serait votre priorité n°1 ? »
 **Réponse** : Brancher les connecteurs OAuth en mode **Draft-Only** (Zendesk/Intercom/Slack en entrée, Jira/Linear en sortie) sur un pilote de 2 sprints avec de vrais POs, afin de mesurer en conditions réelles nos **Cercles 2 et 3** (`Quick-Undo < 5 s`, conversion `Filtre → Action`, `PO-Edit Distance` et baisse du `DoR Rejection Rate`).
