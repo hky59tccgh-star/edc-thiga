@@ -143,25 +143,33 @@ export function StrategyBar({
       {showSliders && (
         <div className="rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/90 p-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {WEIGHT_FIELDS.map(({ key, fr, en }) => (
-              <div key={key} className="space-y-1">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-[#1A1A1A]">{locale === 'en' ? en : fr}</span>
-                  <span className="font-mono font-semibold text-[#C50041] tabular-nums">
-                    {Math.round(draftWeights[key] * 100)}%
-                  </span>
+            {WEIGHT_FIELDS.map(({ key, fr, en }) => {
+              const sliderId = `weight-slider-${key}`;
+              const labelText = locale === 'en' ? en : fr;
+              return (
+                <div key={key} className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <label htmlFor={sliderId} className="font-medium text-[#1A1A1A]">
+                      {labelText}
+                    </label>
+                    <span className="font-mono font-semibold text-[#C50041] tabular-nums">
+                      {Math.round(draftWeights[key] * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    id={sliderId}
+                    type="range"
+                    min={0}
+                    max={0.7}
+                    step={0.05}
+                    aria-label={labelText}
+                    value={draftWeights[key]}
+                    onChange={(e) => handleSliderChange(key, Number(e.target.value))}
+                    className="h-1.5 w-full accent-[#C50041]"
+                  />
                 </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={0.7}
-                  step={0.05}
-                  value={draftWeights[key]}
-                  onChange={(e) => handleSliderChange(key, Number(e.target.value))}
-                  className="h-1.5 w-full accent-[#C50041]"
-                />
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="mt-2.5 flex justify-end">
             <button

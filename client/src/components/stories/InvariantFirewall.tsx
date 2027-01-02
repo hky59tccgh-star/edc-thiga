@@ -38,7 +38,10 @@ export function InvariantFirewall({
     target: 'jira' | 'linear';
     response: ConnectorExportResponse;
   } | null>(null);
-  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportErrorState, setExportErrorState] = useState<{
+    featureId: string;
+    message: string;
+  } | null>(null);
   const [copiedDraft, setCopiedDraft] = useState(false);
 
   const labelByCode = new Map(DEFAULT_INVARIANTS_I18N[locale].map((i) => [i.code, i.name]));
@@ -63,11 +66,15 @@ export function InvariantFirewall({
 
   const activeDraft =
     draftState && featureId && draftState.featureId === featureId ? draftState : null;
+  const exportError =
+    exportErrorState && featureId && exportErrorState.featureId === featureId
+      ? exportErrorState.message
+      : null;
 
   async function handleExportDraft(target: 'jira' | 'linear') {
     if (!featureId || exportingTarget) return;
     setExportingTarget(target);
-    setExportError(null);
+    setExportErrorState(null);
     setCopiedDraft(false);
     try {
       const response = await pulsepoApi.exportConnectorDraft({
@@ -76,7 +83,7 @@ export function InvariantFirewall({
         confirm_human: true,
       });
       if (response.error) {
-        setExportError(response.error);
+        setExportErrorState({ featureId, message: response.error });
         return;
       }
       setDraftState({ featureId, target, response });
@@ -84,7 +91,13 @@ export function InvariantFirewall({
       const count = response.payload?.pulsepo_metadata?.qa_test_case_count ?? qaTestCount;
       onDraftExported?.(target, storyId, count);
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : t('Échec de préparation du brouillon.', 'Failed to prepare draft.'));
+      setExportErrorState({
+        featureId,
+        message:
+          err instanceof Error
+            ? err.message
+            : t('Échec de préparation du brouillon.', 'Failed to prepare draft.'),
+      });
     } finally {
       setExportingTarget(null);
     }
@@ -93,10 +106,37 @@ export function InvariantFirewall({
   function handleCopyDraftJson() {
     if (!activeDraft) return;
     const raw = JSON.stringify(activeDraft.response.payload ?? activeDraft.response, null, 2);
-    void navigator.clipboard.writeText(raw).then(() => {
+    const markCopied = () => {
       setCopiedDraft(true);
       window.setTimeout(() => setCopiedDraft(false), 1800);
-    });
+    };
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(raw).then(markCopied).catch(() => {
+        try {
+          const el = document.createElement('textarea');
+          el.value = raw;
+          document.body.appendChild(el);
+          el.select();
+          document.execCommand('copy');
+          document.body.removeChild(el);
+          markCopied();
+        } catch {
+          // Ignore clipboard fallback failures
+        }
+      });
+      return;
+    }
+    try {
+      const el = document.createElement('textarea');
+      el.value = raw;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      markCopied();
+    } catch {
+      // Ignore clipboard fallback failures
+    }
   }
 
   const draftStoryId =

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { DecisionInboxResponse } from '../api/v2';
 import { BacklogTable } from '../components/backlog/BacklogTable';
+import { StrategyBar } from '../components/backlog/StrategyBar';
 import { DecisionInboxView } from '../components/decisions/DecisionInboxView';
 import { StoryStudioView } from '../components/stories/StoryStudioView';
 import { AiSparkleBadge, CapacityGauge } from '../components/ui/primitives';
@@ -350,6 +351,13 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     expect(mobileCard?.textContent).toContain('SSO SAML & SCIM');
     expect(mobileCard?.textContent).toContain('RICE 166.5');
 
+    // Desktop BacklogTable WCAG 4.1.2: sortable <th aria-sort> & accessible Devil's Advocate aria-label
+    const riceHeader = screen.getByRole('columnheader', { name: /RICE/i });
+    expect(riceHeader).toHaveAttribute('aria-sort', 'none');
+    fireEvent.click(screen.getByRole('button', { name: /^RICE$/i }));
+    expect(riceHeader.getAttribute('aria-sort')).toMatch(/^(ascending|descending)$/);
+    expect(screen.getByRole('button', { name: 'Ouvrir l’Avocat du diable' })).toBeInTheDocument();
+
     // Unified single Definition of Ready panel with 2 tabs and zero fake inline Copilot block
     const qualityTab = screen.getByRole('tab', { name: /Qualité & Export/i });
     const refinementTab = screen.getByRole('tab', { name: /Refinement \(DoR\)/i });
@@ -358,5 +366,31 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
     fireEvent.click(refinementTab);
     expect(refinementTab).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByText(/Compare nos 3 plus gros besoins/i)).not.toBeInTheDocument();
+  });
+
+  it('exposes accessible labeled range sliders in StrategyBar weights drawer', () => {
+    window.localStorage.setItem('pulsepo_locale', 'fr');
+    render(
+      <I18nProvider>
+        <StrategyBar
+          activePreset="balanced"
+          activeFramework="composite"
+          weights={{ rice: 0.3, wsjf: 0.25, decision_model: 0.25, arr_risk: 0.2 }}
+          isPrioritizing={false}
+          explanationSummary={null}
+          recommendedSprintPoints={14}
+          sprintCapacity={24}
+          onSelectPreset={vi.fn()}
+          onSelectFramework={vi.fn()}
+          onApplyWeights={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Pondérations/i }));
+    expect(screen.getByRole('slider', { name: 'Portée & impact (RICE)' })).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'Coût du délai (WSJF)' })).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'Signal client récurrent' })).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'Revenu menacé (ARR)' })).toBeInTheDocument();
   });
 });

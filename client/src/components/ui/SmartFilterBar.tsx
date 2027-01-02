@@ -63,10 +63,11 @@ export function SmartFilterBar<TPredicate>({
     }
     const compiled = parseQuery(trimmed);
     if (!compiled.matched) {
-      setNoMatchHint(true);
+      if (!onInputChange) setNoMatchHint(true);
       return;
     }
     setNoMatchHint(false);
+    if (inputValue === undefined) setInternalInput('');
     onApplyCompiled(compiled);
   }
 

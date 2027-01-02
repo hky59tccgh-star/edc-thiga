@@ -92,25 +92,57 @@ export function InboxView({
   }, [features]);
 
   const filteredFeedbacks = useMemo(() => {
-    const aiFiltered =
+    let base =
       activeAiChips.length > 0
         ? applyFeedbackPredicate(feedbacks, conflicts, aiPredicate)
         : feedbacks;
-    const q = query.trim().toLowerCase();
-    return aiFiltered.filter((fb) => {
+
+    const trimmed = query.trim();
+    let plainQuery = '';
+    if (trimmed) {
+      const liveCompiled = parseFeedbackFilterQuery(trimmed, locale);
+      const p = liveCompiled.predicate;
+      const hasStructuredCriteria = Boolean(
+        p.segment ||
+          p.channel ||
+          p.churn_risk ||
+          typeof p.min_arr_eur === 'number' ||
+          p.only_quarantined ||
+          p.only_conflicts ||
+          p.theme,
+      );
+      const hasOperatorToken = /[<>€]|>=|<=|\d+\s*k\b/i.test(trimmed);
+      if (liveCompiled.matched && (hasStructuredCriteria || hasOperatorToken)) {
+        base = applyFeedbackPredicate(base, conflicts, p);
+      } else {
+        plainQuery = trimmed.replace(/[[\]]/g, '').toLowerCase();
+      }
+    }
+
+    return base.filter((fb) => {
       if (channelFilter !== 'all' && fb.channel !== channelFilter) return false;
       if (segmentFilter !== 'all' && fb.segment !== segmentFilter) return false;
       if (onlyQuarantined && !isFeedbackQuarantined(fb)) return false;
-      if (!q) return true;
+      if (!plainQuery) return true;
       return (
-        fb.id.toLowerCase().includes(q) ||
-        getFeedbackAuthor(fb).toLowerCase().includes(q) ||
-        fb.company.toLowerCase().includes(q) ||
-        fb.text.toLowerCase().includes(q) ||
-        (fb.theme ?? '').toLowerCase().includes(q)
+        fb.id.toLowerCase().includes(plainQuery) ||
+        getFeedbackAuthor(fb).toLowerCase().includes(plainQuery) ||
+        fb.company.toLowerCase().includes(plainQuery) ||
+        fb.text.toLowerCase().includes(plainQuery) ||
+        (fb.theme ?? '').toLowerCase().includes(plainQuery)
       );
     });
-  }, [feedbacks, conflicts, aiPredicate, activeAiChips.length, channelFilter, segmentFilter, onlyQuarantined, query]);
+  }, [
+    feedbacks,
+    conflicts,
+    aiPredicate,
+    activeAiChips.length,
+    channelFilter,
+    segmentFilter,
+    onlyQuarantined,
+    query,
+    locale,
+  ]);
 
   const quarantinedCount = useMemo(
     () => feedbacks.filter(isFeedbackQuarantined).length,
@@ -288,7 +320,7 @@ export function InboxView({
                       {t('À vérifier', 'Needs review')} ({quarantinedCount})
                     </button>
 
-                    {hasFilters && (
+                    {hasFilters && activeAiChips.length === 0 && (
                       <button
                         type="button"
                         onClick={clearFilters}
@@ -351,14 +383,16 @@ export function InboxView({
         </div>
       )}
 
-      <CsvImportModal
-        open={importModalOpen}
-        onClose={() => {
-          setImportModalOpen(false);
-          onConsumeInitialImport?.();
-        }}
-        onImported={onImportedFile}
-      />
+      {importModalOpen && (
+        <CsvImportModal
+          open
+          onClose={() => {
+            setImportModalOpen(false);
+            onConsumeInitialImport?.();
+          }}
+          onImported={onImportedFile}
+        />
+      )}
     </div>
   );
 }

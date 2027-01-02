@@ -33,7 +33,9 @@ export function TopBar({
   const kickerBase = (numberedMatch ? numberedMatch[2] : stage.kicker).trim().toLowerCase();
   const titleNorm = stage.title.trim().toLowerCase();
   const isDuplicateKicker =
-    kickerBase === titleNorm || titleNorm.startsWith(kickerBase) || kickerBase.startsWith(titleNorm);
+    kickerBase === titleNorm ||
+    titleNorm.includes(kickerBase) ||
+    kickerBase.includes(titleNorm);
   const stepBadge = numberedMatch ? numberedMatch[1].padStart(2, '0') : stage.step;
 
   return (

@@ -10,7 +10,7 @@ import type {
   UserStory,
 } from '../../types/domain';
 import { storyToMarkdown } from '../../utils/format';
-import { EmptyState } from '../common/EmptyState';
+import { EmptyState, LoadingPanel } from '../common/EmptyState';
 import { SectionBadge } from '../ui/primitives';
 import { DoRAmbiguityPanel } from './DoRAmbiguityPanel';
 import { InvariantFirewall } from './InvariantFirewall';
@@ -49,7 +49,10 @@ export function StoryStudioView({
   const [dorTab, setDorTab] = useState<'quality' | 'refinement'>('quality');
   const [resolvedQuestionIds, setResolvedQuestionIds] = useState<Record<string, boolean>>({});
 
-  const effectiveFeatureId = selectedFeatureId ?? features[0]?.id ?? null;
+  const effectiveFeatureId =
+    selectedFeatureId && features.some((f) => f.id === selectedFeatureId)
+      ? selectedFeatureId
+      : features[0]?.id ?? null;
   const activeFeature = features.find((f) => f.id === effectiveFeatureId);
 
   const activeStory =
@@ -191,6 +194,10 @@ export function StoryStudioView({
               onJumpToFeedback={onJumpToFeedback}
               onHarnessSignal={onHarnessSignal}
             />
+          ) : isGenerating ? (
+            <LoadingPanel
+              label={t('Rédaction de la User Story en cours…', 'Drafting User Story…')}
+            />
           ) : (
             <EmptyState
               icon={<FileCode2 className="h-5 w-5 text-[#C50041]" />}
@@ -241,9 +248,11 @@ export function StoryStudioView({
                 className="grid grid-cols-2 gap-1 rounded-xl border border-[#E8E1DA] bg-[#F7F3EF] p-1"
               >
                 <button
+                  id="dor-tab-quality"
                   type="button"
                   role="tab"
                   aria-selected={dorTab === 'quality'}
+                  aria-controls="dor-panel-quality"
                   onClick={() => setDorTab('quality')}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
                     dorTab === 'quality'
@@ -259,9 +268,11 @@ export function StoryStudioView({
                   )}
                 </button>
                 <button
+                  id="dor-tab-refinement"
                   type="button"
                   role="tab"
                   aria-selected={dorTab === 'refinement'}
+                  aria-controls="dor-panel-refinement"
                   onClick={() => setDorTab('refinement')}
                   className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
                     dorTab === 'refinement'
@@ -280,15 +291,27 @@ export function StoryStudioView({
             </div>
 
             {dorTab === 'quality' ? (
-              <InvariantFirewall
-                embedded
-                featureId={effectiveFeatureId}
-                qaTestCount={activeStory?.test_cases?.length ?? 4}
-                report={activeReport}
-                onDraftExported={onDraftExported}
-              />
+              <div
+                id="dor-panel-quality"
+                role="tabpanel"
+                aria-labelledby="dor-tab-quality"
+                className="flex flex-1 flex-col overflow-hidden"
+              >
+                <InvariantFirewall
+                  embedded
+                  featureId={effectiveFeatureId}
+                  qaTestCount={activeStory?.test_cases?.length ?? 4}
+                  report={activeReport}
+                  onDraftExported={onDraftExported}
+                />
+              </div>
             ) : (
-              <div className="flex-1 overflow-y-auto p-4 scrollbar-thin">
+              <div
+                id="dor-panel-refinement"
+                role="tabpanel"
+                aria-labelledby="dor-tab-refinement"
+                className="flex-1 overflow-y-auto p-4 scrollbar-thin"
+              >
                 <DoRAmbiguityPanel
                   embedded
                   featureId={effectiveFeatureId}

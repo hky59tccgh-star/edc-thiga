@@ -71,6 +71,8 @@ export default function App() {
         ws.reload();
       }
       setOpenImportOnEntry(false);
+      setSelectedFeatureId(null);
+      setHighlightedFeedbackId(null);
       setActiveTab('decisions');
       persistEnteredMode('demo');
       decisions.reload();
@@ -111,6 +113,7 @@ export default function App() {
       ws.reload();
       setOpenImportOnEntry(openImport);
       setSelectedFeatureId(null);
+      setHighlightedFeedbackId(null);
       setActiveTab(openImport ? 'inbox' : 'decisions');
       persistEnteredMode('live');
       decisions.reload();
@@ -226,6 +229,8 @@ export default function App() {
         onSelectTab={setActiveTab}
         onReturnHome={() => persistEnteredMode(null)}
         onResetDemo={() => {
+          setSelectedFeatureId(null);
+          setHighlightedFeedbackId(null);
           void ws.handleResetDemo().then(() => decisions.reload());
         }}
         onToggleCollapse={() => setRailCollapsed((prev) => !prev)}
@@ -286,7 +291,7 @@ export default function App() {
 
               {activeTab === 'inbox' && (
                 <InboxView
-                  key={`${workspaceMode}-${openImportOnEntry}`}
+                  key={workspaceMode}
                   feedbacks={data.feedbacks}
                   features={data.features}
                   trends={data.trends}

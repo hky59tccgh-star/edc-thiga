@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, CheckCircle2, Download, Plug, Send } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CheckCircle2, Download, Plug, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { pulsepoApi } from '../../api/pulsepo';
 import { useI18n } from '../../i18n/I18nContext';
@@ -22,7 +22,7 @@ export function ConnectorsPanel({ features, onMutatedWorkspace }: ConnectorsPane
   const { t } = useI18n();
   const [connectors, setConnectors] = useState<ConnectorInfo[]>([]);
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<{ text: string; isError?: boolean } | null>(null);
 
   const primaryFeature = features?.[0] ?? null;
   const targetFeatureId = features ? (primaryFeature?.id ?? null) : 'FEAT-01';
@@ -44,10 +44,13 @@ export function ConnectorsPanel({ features, onMutatedWorkspace }: ConnectorsPane
     setActionFeedback(null);
     try {
       await pulsepoApi.callConnectorEndpoint<unknown>(endpoint, body);
-      setActionFeedback(okMessage);
+      setActionFeedback({ text: okMessage });
       if (mutates) onMutatedWorkspace();
     } catch (err) {
-      setActionFeedback(err instanceof Error ? err.message : t('Action impossible pour le moment.', 'Action failed.'));
+      setActionFeedback({
+        text: err instanceof Error ? err.message : t('Action impossible pour le moment.', 'Action failed.'),
+        isError: true,
+      });
     } finally {
       setBusyAction(null);
     }
@@ -217,9 +220,20 @@ export function ConnectorsPanel({ features, onMutatedWorkspace }: ConnectorsPane
         </div>
 
         {actionFeedback && (
-          <div className="flex items-center gap-2 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs font-medium text-[#047857]">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
-            <span>{actionFeedback}</span>
+          <div
+            role={actionFeedback.isError ? 'alert' : 'status'}
+            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
+              actionFeedback.isError
+                ? 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
+                : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+            }`}
+          >
+            {actionFeedback.isError ? (
+              <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC2626]" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
+            )}
+            <span>{actionFeedback.text}</span>
           </div>
         )}
       </section>

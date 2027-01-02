@@ -222,7 +222,13 @@ export function BacklogTable({
                   onClick={(e) => {
                     e.stopPropagation();
                     onSelectFeature(feature.id);
+                    if (window.innerWidth < 1024) {
+                      document
+                        .querySelector('[data-tour="backlog-devils-advocate"]')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
                   }}
+                  aria-label={t('Ouvrir l’Avocat du diable', 'Open Devil’s Advocate')}
                   title={t('Ouvrir l’Avocat du diable What-If', "Open What-If Devil's Advocate")}
                   className="inline-flex items-center gap-1 rounded-md border border-[#5E0028]/25 bg-[#FAE9F0] px-2 py-1 text-[11px] font-semibold text-[#5E0028] transition hover:bg-[#5E0028] hover:text-white"
                 >
@@ -369,10 +375,19 @@ export function BacklogTable({
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map((header) => {
                     const canSort = header.column.getCanSort();
+                    const sortedState = canSort ? header.column.getIsSorted() : false;
+                    const ariaSort = canSort
+                      ? sortedState === 'asc'
+                        ? 'ascending'
+                        : sortedState === 'desc'
+                          ? 'descending'
+                          : 'none'
+                      : undefined;
                     return (
                       <th
                         key={header.id}
                         scope="col"
+                        aria-sort={ariaSort}
                         className="px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-[#57534E]"
                       >
                         {header.isPlaceholder ? null : canSort ? (

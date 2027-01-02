@@ -44,7 +44,12 @@ export function DevilsAdvocateDrawer({
     effort: number;
     forceMust: boolean;
   } | null>(null);
-  const [analysis, setAnalysis] = useState<DevilsAdvocateResponse | null>(null);
+  const [analysis, setAnalysis] = useState<{
+    featureId: string;
+    effort: number;
+    forceMust: boolean;
+    response: DevilsAdvocateResponse;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
 
   const simulatedEffort =
@@ -63,39 +68,50 @@ export function DevilsAdvocateDrawer({
 
   useEffect(() => {
     if (!feature) return;
-    let active = true;
+    const controller = new AbortController();
+    const featureId = feature.id;
     const timer = window.setTimeout(() => {
+      if (controller.signal.aborted) return;
       setLoading(true);
       pulsepoV2Api
         .runDevilsAdvocate({
-          feature_id: feature.id,
+          feature_id: featureId,
           simulated_effort: simulatedEffort,
           force_must: forceMust,
         })
         .then((res) => {
-          if (active) {
-            setAnalysis(res);
+          if (!controller.signal.aborted) {
+            setAnalysis({
+              featureId,
+              effort: simulatedEffort,
+              forceMust,
+              response: res,
+            });
             setLoading(false);
           }
         })
         .catch(() => {
-          if (active) {
-            setAnalysis(null);
+          if (!controller.signal.aborted) {
             setLoading(false);
           }
         });
     }, 140);
 
     return () => {
-      active = false;
+      controller.abort();
       window.clearTimeout(timer);
     };
   }, [feature, simulatedEffort, forceMust]);
 
   const patches = useMemo<UIPatch[]>(() => {
     if (!feature) return [];
-    if (analysis?.ui_patches && analysis.ui_patches.length > 0) {
-      return analysis.ui_patches;
+    const matchesCurrent =
+      analysis &&
+      analysis.featureId === feature.id &&
+      analysis.effort === simulatedEffort &&
+      analysis.forceMust === forceMust;
+    if (matchesCurrent && analysis.response.ui_patches.length > 0) {
+      return analysis.response.ui_patches;
     }
     const ratio = baseEffort / Math.max(1, simulatedEffort);
     const simulatedRice = Number((feature.rice_score * ratio).toFixed(1));
@@ -114,7 +130,7 @@ export function DevilsAdvocateDrawer({
         props: {
           feature_id: feature.id,
           feature_title: feature.title,
-          reach_unit: 'utilisateurs / trimestre',
+          reach_unit: t('utilisateurs / trimestre', 'users / quarter'),
           effort_confidence_label: t('Hypothèse IA · À valider par Dev', 'AI Estimate · Dev to confirm'),
           current_rice: feature.rice_score,
           simulated_rice: simulatedRice,
@@ -147,7 +163,7 @@ export function DevilsAdvocateDrawer({
         },
       },
     ];
-  }, [analysis, baseEffort, feature, feedbackMap, rank, simulatedEffort, t]);
+  }, [analysis, baseEffort, feature, feedbackMap, forceMust, rank, simulatedEffort, t]);
 
   if (!feature) {
     return (
@@ -209,6 +225,7 @@ export function DevilsAdvocateDrawer({
                 <button
                   type="button"
                   onClick={() => updateEffort(baseEffort)}
+                  aria-label={t('Réinitialiser l’effort', 'Reset effort')}
                   title={t('Réinitialiser', 'Reset')}
                   className="rounded p-0.5 text-[#615C6B] hover:bg-white hover:text-[#1B0442]"
                 >
