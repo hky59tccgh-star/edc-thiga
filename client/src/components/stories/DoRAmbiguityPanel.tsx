@@ -9,7 +9,7 @@ import {
 import { useEffect, useState } from 'react';
 import { pulsepoV2Api, type StoryDoRResponse } from '../../api/v2';
 import { useI18n } from '../../i18n/I18nContext';
-import { AiSparkleBadge, SectionBadge, SurfaceCard } from '../ui/primitives';
+import { AiSparkleBadge, ProactiveBadge, SectionBadge, SurfaceCard } from '../ui/primitives';
 
 interface DoRAmbiguityPanelProps {
   featureId: string | null;
@@ -139,21 +139,27 @@ export function DoRAmbiguityPanel({
   const content = (
     <div className="space-y-4">
       {embedded ? (
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] text-[#615C6B]">
-            {t(
-              'Questions à lever avec Tech Lead & Design avant engagement.',
-              'Questions to resolve with Tech Lead & Design before commitment.',
-            )}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ProactiveBadge label={t('Détecté auto', 'Auto-detected')} />
+            <p className="text-[11px] text-[#615C6B]">
+              {t(
+                'Questions à lever avec Tech Lead & Design avant engagement.',
+                'Questions to resolve with Tech Lead & Design before commitment.',
+              )}
+            </p>
+          </div>
           {loading && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#C50041]" />}
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1B0442]">
-              {t('Zones d’ombre · Refinement (DoR)', 'Open Questions · Refinement (DoR)')}
-            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1B0442]">
+                {t('Zones d’ombre · Refinement (DoR)', 'Open Questions · Refinement (DoR)')}
+              </h3>
+              <ProactiveBadge label={t('Détecté auto', 'Auto-detected')} />
+            </div>
             <p className="mt-0.5 text-[11px] text-[#615C6B]">
               {t(
                 '3 questions à lever avec Tech Lead & Design avant engagement.',
@@ -179,6 +185,7 @@ export function DoRAmbiguityPanel({
             <li key={q.id}>
               <button
                 type="button"
+                aria-pressed={checked}
                 onClick={() => toggleResolved(q.id)}
                 className={`flex w-full items-start gap-2.5 rounded-xl border p-2.5 text-left transition ${
                   checked
@@ -187,9 +194,9 @@ export function DoRAmbiguityPanel({
                 }`}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" />
+                  <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]" aria-hidden="true" />
                 ) : (
-                  <Square className="mt-0.5 h-4 w-4 shrink-0 text-[#737373]" />
+                  <Square className="mt-0.5 h-4 w-4 shrink-0 text-[#737373]" aria-hidden="true" />
                 )}
                 <div className="min-w-0 flex-1 space-y-1">
                   <span
@@ -199,7 +206,11 @@ export function DoRAmbiguityPanel({
                         : 'bg-[#FAE9F0] text-[#5E0028]'
                     }`}
                   >
-                    {isTech ? <Code2 className="h-2.5 w-2.5" /> : <Palette className="h-2.5 w-2.5" />}
+                    {isTech ? (
+                      <Code2 className="h-2.5 w-2.5" aria-hidden="true" />
+                    ) : (
+                      <Palette className="h-2.5 w-2.5" aria-hidden="true" />
+                    )}
                     {isTech ? 'Tech Lead' : 'Designer'}
                   </span>
                   <p className={`text-xs leading-snug ${checked ? 'line-through opacity-80' : ''}`}>
@@ -215,7 +226,10 @@ export function DoRAmbiguityPanel({
       {needsSplit && (
         <div className="space-y-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <AiSparkleBadge label={t('Découpage MVP proposé', 'Suggested MVP Split')} tone="amber" />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <ProactiveBadge label={t('Détecté auto', 'Auto-detected')} />
+              <AiSparkleBadge label={t('Découpage MVP proposé', 'Suggested MVP Split')} tone="amber" />
+            </div>
             <span className="font-mono text-[11px] font-bold text-[#B45309] tabular-nums">
               {dor?.mvp_split?.total_points ?? storyPoints ?? 13} pts → 2 {t('lots', 'slices')}
             </span>

@@ -18,6 +18,7 @@ from pulsepo.domain.models import (
     PrioritizeResponse,
 )
 from pulsepo.providers.decision_client import DecisionClient
+from pulsepo.services.ingestion import compute_distinct_at_risk_arr
 from pulsepo.services.invariants import validate_prioritization
 from pulsepo.storage.repository import PulsePORepository
 
@@ -75,7 +76,7 @@ class PrioritizationService:
             clean_ids = [fid for fid in feat.feedback_ids if fid in fb_by_id and fid not in quarantined_ids]
             feat.feedback_ids = clean_ids
             linked = [fb_by_id[fid] for fid in clean_ids]
-            feat.arr_at_risk_eur = sum(f.arr_eur for f in linked if f.churn_risk)
+            feat.arr_at_risk_eur = compute_distinct_at_risk_arr(linked)
             total_linked_arr = sum(f.arr_eur for f in linked)
 
             rice = round((feat.reach * feat.impact * feat.confidence) / max(feat.effort, 0.5), 2)

@@ -5,6 +5,7 @@ from typing import Any, Literal
 
 from pulsepo.api.routes import ServiceContainer
 from pulsepo.domain.models import FeedbackCreateRequest, StoryGenerateRequest
+from pulsepo.services.ingestion import compute_distinct_at_risk_arr
 
 InboundConnector = Literal["zendesk", "intercom", "slack"]
 OutboundConnector = Literal["jira", "linear", "slack_digest"]
@@ -140,7 +141,7 @@ def export_to_po_tool(
         valid_fbs = svc.repo.list_feedbacks(include_quarantined=False)
         all_fbs = svc.repo.list_feedbacks(include_quarantined=True)
         quarantined_n = len(all_fbs) - len(valid_fbs)
-        at_risk_arr = sum(f.arr_eur for f in valid_fbs if f.churn_risk)
+        at_risk_arr = compute_distinct_at_risk_arr(valid_fbs)
         top3 = features[:3]
         blocks = [
             {

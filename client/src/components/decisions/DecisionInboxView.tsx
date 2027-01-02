@@ -1,25 +1,10 @@
-import {
-  ArrowRight,
-  CheckCircle2,
-  CopyPlus,
-  FileCode2,
-  Inbox,
-  ListOrdered,
-  Lock,
-  MailPlus,
-  RefreshCw,
-  Upload,
-} from 'lucide-react';
-import type {
-  ActDecisionRequest,
-  DecisionInboxResponse,
-  IncomingSignalScenario,
-  SimulateIncomingResponse,
-} from '../../api/v2';
+import { ArrowRight, CheckCircle2, FileCode2, Inbox, Info, ListOrdered, Lock, RefreshCw, Upload } from 'lucide-react';
+import type { ActDecisionRequest, DecisionInboxResponse, IncomingSignalScenario, SimulateIncomingResponse } from '../../api/v2';
 import { useI18n } from '../../i18n/I18nContext';
 import { formatEur } from '../../utils/format';
-import { SectionBadge, SurfaceCard } from '../ui/primitives';
+import { ProactiveBadge, SectionBadge, SurfaceCard } from '../ui/primitives';
 import { DecisionProposalCard } from './DecisionProposalCard';
+import { ProactiveRadarPanel } from './ProactiveRadarPanel';
 
 interface DecisionInboxViewProps {
   inbox: DecisionInboxResponse | null;
@@ -94,18 +79,10 @@ export function DecisionInboxView({
   }
 
   const budget = inbox?.interrupt_budget ?? {
-    max_critical_alerts_per_day: 1,
-    critical_alerts_sent_today: 0,
-    silent_dedup_count: 0,
-    digest_cadence: 'daily_morning',
-    cooldown_hours: 72,
+    max_critical_alerts_per_day: 1, critical_alerts_sent_today: 0, silent_dedup_count: 0, digest_cadence: 'daily_morning', cooldown_hours: 72,
   };
   const cap = inbox?.moscow_capacity ?? {
-    sprint_capacity: 24,
-    must_points: 0,
-    must_ratio_pct: 0,
-    must_cap_pct: 60,
-    must_over_capacity: false,
+    sprint_capacity: 24, must_points: 0, must_ratio_pct: 0, must_cap_pct: 60, must_over_capacity: false,
   };
   const decisions = inbox?.decisions ?? [];
   const pendingDecisions = decisions.filter((d) => d.status === 'pending');
@@ -118,6 +95,11 @@ export function DecisionInboxView({
   const withinCapWidth = Math.min(clampedMust, cap.must_cap_pct);
   const excessWidth = Math.max(0, clampedMust - cap.must_cap_pct);
 
+  const arrTooltip = t(
+    'Somme des comptes clients distincts exposés au churn (hors quarantaine) · Modèle calibré p ≥ 0,55',
+    'Sum of distinct customer accounts exposed to churn (excl. quarantine) · Calibrated model p ≥ 0.55',
+  );
+
   const onboardingSteps = [
     { icon: Upload, tone: 'text-[#C50041]', title: t('1. Importer CSV/JSON', '1. Import CSV/JSON'), desc: t('Exports Zendesk, Jira, Monday ou tableur vérifiés avant lecture.', 'Zendesk, Jira, Monday, or spreadsheet exports checked before parsing.') },
     { icon: ListOrdered, tone: 'text-[#5E0028]', title: t('2. Analyser & Prioriser', '2. Analyze & Prioritize'), desc: t('Regroupez les signaux et arbitrez votre sprint (RICE × MoSCoW ≤ 60 %).', 'Cluster signals and balance your sprint (RICE × MoSCoW ≤ 60%).') },
@@ -126,65 +108,35 @@ export function DecisionInboxView({
 
   return (
     <div className="space-y-4">
-      {/* Executive Morning Briefing Header + Secondary Demo Triggers */}
+      {/* Crisp Executive Morning Briefing Header */}
       <div data-tour="decision-inbox-header">
         <SurfaceCard className="p-4 sm:p-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <SectionBadge tone="sand">
-                  <Lock className="h-3 w-3 text-[#5E0028]" aria-hidden="true" />
-                  <span>{t('Validation PO requise', 'PO approval required')}</span>
-                </SectionBadge>
-                <span className="text-[11px] font-medium text-[#615C6B]">
-                  {t(
-                    `Anti-bruit · ${budget.max_critical_alerts_per_day} alerte critique / jour`,
-                    `Noise guard · ${budget.max_critical_alerts_per_day} critical alert / day`,
-                  )}
-                </span>
-              </div>
-              <h2 className="font-display text-lg font-semibold text-[#1B0442]">
-                {t('Briefing matinal — Décisions prêtes à trancher', 'Morning Briefing — Ready Decisions')}
-              </h2>
-              <p className="text-xs text-[#615C6B]">
-                {t(
-                  'Seuls les arbitrages à fort impact métier remontent ici. Aucune modification du backlog n’est appliquée sans votre clic.',
-                  'Only high-impact product trade-offs surface here. No backlog change is applied without your explicit click.',
-                )}
-              </p>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <ProactiveBadge label={t('Veille active · 3 niveaux', 'Live watch · 3 tiers')} pulse />
+              <SectionBadge tone="sand">
+                <Lock className="h-3 w-3 text-[#5E0028]" aria-hidden="true" />
+                <span>{t('Validation PO requise', 'PO approval required')}</span>
+              </SectionBadge>
+              <span className="text-[11px] font-medium text-[#615C6B]">
+                {t(`Anti-bruit · ${budget.max_critical_alerts_per_day} alerte critique / jour`, `Noise guard · ${budget.max_critical_alerts_per_day} critical alert / day`)}
+              </span>
             </div>
-
-            {!isLiveMode && (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={simulating}
-                  onClick={() => void onSimulateIncoming('enterprise_churn')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#C50041]/40 bg-[#FFFCF9] px-3 py-1.5 text-xs font-semibold text-[#5E0028] transition hover:border-[#C50041] hover:bg-[#FAE9F0]/60 disabled:opacity-50"
-                >
-                  <MailPlus className={`h-3.5 w-3.5 text-[#C50041] ${simulating ? 'animate-pulse' : ''}`} />
-                  <span>
-                    {simulating
-                      ? t('Traitement du signal…', 'Processing signal…')
-                      : t('Simuler email client entrant', 'Simulate incoming customer email')}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  disabled={simulating}
-                  onClick={() => void onSimulateIncoming('duplicate_cluster')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E1DA] bg-white px-3 py-1.5 text-xs font-semibold text-[#57534E] transition hover:border-[#D8CEC5] hover:bg-[#F7F3EF] hover:text-[#1A1A1A] disabled:opacity-50"
-                >
-                  <CopyPlus className="h-3.5 w-3.5" />
-                  <span>{t('Simuler doublon', 'Simulate duplicate')}</span>
-                </button>
-              </div>
-            )}
+            <h2 className="font-display text-lg font-semibold text-[#1B0442]">
+              {t('Briefing matinal — Décisions prêtes à trancher', 'Morning Briefing — Ready Decisions')}
+            </h2>
+            <p className="text-xs text-[#615C6B]">
+              {t('Seuls les arbitrages à fort impact métier remontent ici. Aucune modification du backlog n’est appliquée sans votre clic.', 'Only high-impact product trade-offs surface here. No backlog change is applied without your explicit click.')}
+            </p>
           </div>
 
           {/* Live 1-Click Demo Simulation Feedback Banner */}
           {!isLiveMode && lastSimulation && (
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#5E0028]/20 bg-[#FAE9F0]/60 px-3.5 py-2.5 text-xs">
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#5E0028]/20 bg-[#FAE9F0]/60 px-3.5 py-2.5 text-xs"
+            >
               <div className="space-y-0.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-[#5E0028]">
@@ -231,7 +183,17 @@ export function DecisionInboxView({
               </div>
             </div>
             <div className="px-3">
-              <p className="text-[11px] font-medium text-[#615C6B]">{t('ARR menacé', 'ARR at risk')}</p>
+              <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#615C6B]">
+                <span>{t('ARR menacé', 'ARR at risk')}</span>
+                <button
+                  type="button"
+                  aria-label={arrTooltip}
+                  title={arrTooltip}
+                  className="inline-flex rounded text-[#737373] hover:text-[#1B0442] focus-visible:outline-2 focus-visible:outline-[#C50041]"
+                >
+                  <Info className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </button>
+              </p>
               <p className="mt-0.5 font-display text-lg font-bold tabular-nums text-[#5E0028]">
                 {formatEur(atRiskArrEur, locale)}
               </p>
@@ -262,7 +224,8 @@ export function DecisionInboxView({
               <div
                 role="progressbar"
                 aria-label={t('Équilibre MoSCoW · Règle 60 % Must', 'MoSCoW Balance · 60% Must Rule')}
-                aria-valuenow={Math.round(cap.must_ratio_pct)}
+                aria-valuenow={Math.min(100, Math.round(cap.must_ratio_pct))}
+                aria-valuetext={`${Math.round(cap.must_ratio_pct)}% (${cap.must_points}/${cap.sprint_capacity} pts)`}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 className="flex h-2 w-full overflow-hidden rounded-full bg-[#F7F3EF] ring-1 ring-inset ring-[#E8E1DA]"
@@ -293,7 +256,7 @@ export function DecisionInboxView({
         </div>
       </SurfaceCard>
 
-      {/* Main Grid: Decision Cards + Calm Right Rail */}
+      {/* Main Grid: Decision Cards + 3-Tier Proactive Radar Right Rail */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-8">
           <div className="flex items-center justify-between">
@@ -363,14 +326,8 @@ export function DecisionInboxView({
               </p>
               <p className="mt-1 text-xs text-[#615C6B]">
                 {isLiveMode
-                  ? t(
-                      'Votre backlog est équilibré. Ajoutez de nouveaux retours ou lancez une analyse pour détecter de nouveaux arbitrages.',
-                      'Your backlog is balanced. Add new customer feedback or run an analysis to surface new trade-offs.',
-                    )
-                  : t(
-                      'Votre backlog est équilibré. Simulez un email client entrant pour tester une remontée proactive.',
-                      'Your backlog is balanced. Simulate an incoming customer email to test proactive triage.',
-                    )}
+                  ? t('Votre backlog est équilibré. Ajoutez de nouveaux retours ou lancez une analyse pour détecter de nouveaux arbitrages.', 'Your backlog is balanced. Add new customer feedback or run an analysis to surface new trade-offs.')
+                  : t('Votre backlog est équilibré. Simulez un email client entrant dans le Radar Proactif pour tester une remontée.', 'Your backlog is balanced. Simulate an incoming customer email in the Proactive Radar to test live triage.')}
               </p>
             </SurfaceCard>
           ) : (
@@ -388,34 +345,18 @@ export function DecisionInboxView({
           )}
         </div>
 
-        {/* Contextual Right Rail */}
+        {/* Contextual Right Rail: 3-Tier Proactive Radar + PO Decision Log */}
         <aside className="space-y-4 lg:col-span-4">
-          <SurfaceCard tone="sand" className="space-y-3 p-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1B0442]">
-                {t('Anti-bruit · Cadence PO', 'Noise Guard · PO Cadence')}
-              </h3>
-              <span className="font-mono text-xs font-bold text-[#5E0028] tabular-nums">
-                {budget.critical_alerts_sent_today}/{budget.max_critical_alerts_per_day}
-              </span>
-            </div>
-            <p className="text-xs leading-relaxed text-[#57534E]">
-              {t(
-                'Les signaux mineurs sont fusionnés silencieusement. Une alerte critique n’interrompt votre journée qu’en cas de risque churn ou dépassement de capacité.',
-                'Minor signals are silently grouped. A critical alert only interrupts your day for churn risk or capacity overflow.',
-              )}
-            </p>
-            <dl className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg border border-[#E8E1DA] bg-white p-2.5">
-                <dt className="text-[10px] text-[#615C6B]">{t('Cadence digest', 'Digest cadence')}</dt>
-                <dd className="mt-0.5 font-semibold text-[#1B0442]">{t('Chaque matin', 'Every morning')}</dd>
-              </div>
-              <div className="rounded-lg border border-[#E8E1DA] bg-white p-2.5">
-                <dt className="text-[10px] text-[#615C6B]">{t('Délai de ré-alerte', 'Alert cooldown')}</dt>
-                <dd className="mt-0.5 font-mono font-semibold text-[#1B0442] tabular-nums">{budget.cooldown_hours}h</dd>
-              </div>
-            </dl>
-          </SurfaceCard>
+          <ProactiveRadarPanel
+            workspaceMode={workspaceMode}
+            silentDedupCount={budget.silent_dedup_count}
+            pendingCount={pendingDecisions.length}
+            criticalAlertsSentToday={budget.critical_alerts_sent_today}
+            maxCriticalAlertsPerDay={budget.max_critical_alerts_per_day}
+            cooldownHours={budget.cooldown_hours}
+            simulating={simulating}
+            onSimulateIncoming={onSimulateIncoming}
+          />
 
           <SurfaceCard className="space-y-3 p-4">
             <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1B0442]">

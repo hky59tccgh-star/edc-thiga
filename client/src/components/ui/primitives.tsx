@@ -1,7 +1,16 @@
 import { Slider } from '@base-ui/react/slider';
-import { Sparkles } from 'lucide-react';
+import { Radar, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useI18n } from '../../i18n/I18nContext';
 import { cn } from '../../lib/cn';
+
+function useSafeTranslate(): (fr: string, en: string) => string {
+  try {
+    return useI18n().t;
+  } catch {
+    return (fr: string) => fr;
+  }
+}
 
 export interface AiSparkleBadgeProps {
   label: string;
@@ -49,6 +58,71 @@ export function AiSparkleBadge({
       )}
     >
       <Sparkles className={cn(size === 'sm' ? 'h-3 w-3' : 'h-2.5 w-2.5', 'shrink-0', iconClass)} aria-hidden="true" />
+      <span>{label}</span>
+    </span>
+  );
+}
+
+/**
+ * Two-Signifier Visual Grammar (Thiga 2026 Policy):
+ * - `✨ AiSparkleBadge` (Rose / Amber / Crimson + Sparkles): probabilistic AI assistance,
+ *   synthesis, hypotheses, or generation triggered for the PO.
+ * - `ProactiveBadge` (Emerald / Danger + Radar or live pulsing dot): background proactive
+ *   detection, anomaly surfacing, or guardrail triggered automatically without a PO prompt.
+ * NEVER use `AiSparkleBadge` on deterministic math; NEVER use `Sparkles` inside `ProactiveBadge`.
+ */
+export interface ProactiveBadgeProps {
+  label: string;
+  pulse?: boolean;
+  tone?: 'emerald' | 'danger';
+  size?: 'xs' | 'sm';
+  className?: string;
+  title?: string;
+}
+
+export function ProactiveBadge({
+  label,
+  pulse = false,
+  tone = 'emerald',
+  size = 'xs',
+  className,
+  title,
+}: ProactiveBadgeProps) {
+  const isDanger = tone === 'danger';
+  const toneClass = isDanger
+    ? 'border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]'
+    : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]';
+  const dotPingClass = isDanger ? 'bg-[#EF4444]' : 'bg-[#10B981]';
+  const dotSolidClass = isDanger ? 'bg-[#DC2626]' : 'bg-[#059669]';
+  const iconClass = isDanger ? 'text-[#DC2626]' : 'text-[#059669]';
+
+  return (
+    <span
+      data-slot="proactive-badge"
+      title={title}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full border font-semibold tracking-tight whitespace-nowrap',
+        size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'px-2 py-0.5 text-[10px]',
+        toneClass,
+        className,
+      )}
+    >
+      {pulse ? (
+        <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+          <span
+            className={cn(
+              'absolute inline-flex h-full w-full animate-ping motion-reduce:animate-none rounded-full opacity-75',
+              dotPingClass,
+            )}
+          />
+          <span className={cn('relative inline-flex h-2 w-2 rounded-full', dotSolidClass)} />
+        </span>
+      ) : (
+        <Radar
+          className={cn(size === 'sm' ? 'h-3 w-3' : 'h-2.5 w-2.5', 'shrink-0', iconClass)}
+          aria-hidden="true"
+        />
+      )}
       <span>{label}</span>
     </span>
   );
@@ -156,13 +230,16 @@ export function CapacityGauge({
   couldPoints = 0,
   projectedMustPct = null,
   proposedDropTitle = null,
-  label = 'Capacité MoSCoW · Règle 60 % Must',
+  label,
   compact = false,
   className,
 }: CapacityGaugeProps) {
+  const t = useSafeTranslate();
+  const effectiveLabel = label ?? t('Capacité MoSCoW · Règle 60 % Must', 'MoSCoW Capacity · 60% Must Rule');
   const safeCap = Math.max(1, sprintCapacity);
   const clampedMust = Math.min(100, Math.max(0, Math.round(mustRatioPct)));
   const overCap = mustRatioPct > mustCapPct;
+  const showProactiveAlert = overCap || mustRatioPct >= 55;
   const withinCapWidth = Math.min(clampedMust, mustCapPct);
   const excessWidth = Math.max(0, clampedMust - mustCapPct);
   const shouldPct = Math.min(100 - clampedMust, Math.round((shouldPoints / safeCap) * 100));
@@ -184,21 +261,27 @@ export function CapacityGauge({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-display text-xs font-semibold text-[#1B0442]">{label}</span>
+          <span className="font-display text-xs font-semibold text-[#1B0442]">{effectiveLabel}</span>
           <SectionBadge tone={overCap ? 'danger' : 'emerald'}>
             <span className="font-mono tabular-nums">
               Must {Math.round(mustRatioPct)}% ({mustPoints} / {safeCap} pts)
             </span>
           </SectionBadge>
+          {showProactiveAlert && (
+            <ProactiveBadge
+              label={t('Alerte proactive', 'Proactive alert')}
+              tone={overCap ? 'danger' : 'emerald'}
+            />
+          )}
         </div>
 
         <div className="flex items-center gap-2 text-[11px] font-medium">
           <span className="font-mono text-[#615C6B] tabular-nums">
-            Seuil : {mustCapPct}% ({maxMustPts} pts)
+            {t('Seuil :', 'Cap:')} {mustCapPct}% ({maxMustPts} pts)
           </span>
           {projectedMustPct !== null && (
             <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#047857] tabular-nums">
-              Après arbitrage : {Math.round(projectedMustPct)}%
+              {t('Après arbitrage :', 'After trade-off:')} {Math.round(projectedMustPct)}%
             </span>
           )}
         </div>
@@ -207,8 +290,9 @@ export function CapacityGauge({
       <div className="relative mt-2.5">
         <div
           role="progressbar"
-          aria-label={label}
-          aria-valuenow={Math.round(mustRatioPct)}
+          aria-label={effectiveLabel}
+          aria-valuenow={Math.round(clampedMust)}
+          aria-valuetext={`${Math.round(mustRatioPct)}% (${mustPoints}/${safeCap} pts)`}
           aria-valuemin={0}
           aria-valuemax={100}
           className="flex h-3 w-full overflow-hidden rounded-full bg-[#F7F3EF] ring-1 ring-inset ring-[#E8E1DA]"
@@ -254,7 +338,7 @@ export function CapacityGauge({
             {overCap && (
               <span className="inline-flex items-center gap-1 font-semibold text-[#DC2626]">
                 <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
-                Dépassement (+{Math.max(1, mustPoints - maxMustPts)} pts)
+                {t('Dépassement', 'Over cap')} (+{Math.max(1, mustPoints - maxMustPts)} pts)
               </span>
             )}
             {shouldPoints > 0 && (
@@ -267,7 +351,8 @@ export function CapacityGauge({
 
           {overCap && proposedDropTitle && (
             <span className="text-[11px] font-medium text-[#5E0028]">
-              Sortie suggérée : <strong className="font-semibold">{proposedDropTitle}</strong>
+              {t('Sortie suggérée :', 'Suggested drop:')}{' '}
+              <strong className="font-semibold">{proposedDropTitle}</strong>
             </span>
           )}
         </div>

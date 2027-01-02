@@ -172,6 +172,8 @@ export function SidebarRail({
                     <button
                       type="button"
                       onClick={() => handleSelect(id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={isCompact ? `${stage.kicker} — ${stage.subtitle}` : undefined}
                       title={isCompact ? `${stage.kicker} — ${stage.subtitle}` : undefined}
                       className={`group relative flex w-full items-center rounded-lg border transition ${
                         isCompact ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-2.5 text-left'
@@ -188,7 +190,15 @@ export function SidebarRail({
                       />
                       {!isCompact && (
                         <div className="min-w-0 flex-1 leading-tight">
-                          <span className="block truncate text-[12px] font-semibold">{stage.kicker}</span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="truncate text-[12px] font-semibold">{stage.kicker}</span>
+                            {id === 'decisions' && (
+                              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                                <span className="absolute inline-flex h-full w-full animate-ping motion-reduce:animate-none rounded-full bg-[#10B981] opacity-75" />
+                                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#059669]" />
+                              </span>
+                            )}
+                          </span>
                           <span className="block truncate text-[10px] text-[#737373]">{stage.subtitle}</span>
                         </div>
                       )}
@@ -205,8 +215,17 @@ export function SidebarRail({
                           {badge}
                         </span>
                       )}
+                      {isCompact && id === 'decisions' && (
+                        <span className="absolute left-1.5 top-1.5 flex h-2 w-2" aria-hidden="true">
+                          <span className="absolute inline-flex h-full w-full animate-ping motion-reduce:animate-none rounded-full bg-[#10B981] opacity-75" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#059669]" />
+                        </span>
+                      )}
                       {isCompact && isPending && (
-                        <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#5E0028]" />
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#5E0028]"
+                        />
                       )}
                     </button>
                   </li>
@@ -219,6 +238,8 @@ export function SidebarRail({
             <button
               type="button"
               onClick={() => handleSelect('integrations')}
+              aria-current={isIntActive ? 'page' : undefined}
+              aria-label={isCompact ? intMeta.title : undefined}
               title={isCompact ? intMeta.title : undefined}
               className={`group flex w-full items-center rounded-lg border transition ${
                 isCompact ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-2 text-left'
@@ -244,6 +265,8 @@ export function SidebarRail({
             <button
               type="button"
               onClick={() => handleSelect('developer')}
+              aria-current={isDevActive ? 'page' : undefined}
+              aria-label={isCompact ? devMeta.title : undefined}
               title={isCompact ? devMeta.title : undefined}
               className={`group flex w-full items-center rounded-lg border transition ${
                 isCompact ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-2 text-left'
@@ -272,6 +295,7 @@ export function SidebarRail({
                 onCloseMobile();
                 onReturnHome();
               }}
+              aria-label={isCompact ? t('Changer de mode (Démo / Mon espace)', 'Switch mode (Demo / My workspace)') : undefined}
               title={t('Changer de mode (Démo / Mon espace)', 'Switch mode (Demo / My workspace)')}
               className={`group flex w-full items-center rounded-lg border border-transparent text-[#615C6B] transition hover:border-[#E8E1DA] hover:bg-[#FFFCF9] hover:text-[#1A1A1A] ${
                 isCompact ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-2 text-left'
@@ -290,6 +314,7 @@ export function SidebarRail({
                 type="button"
                 disabled={isResetting}
                 onClick={onResetDemo}
+                aria-label={isCompact ? t('Réinitialiser le bac à sable démo', 'Reset demo sandbox') : undefined}
                 title={t('Réinitialiser le bac à sable démo', 'Reset demo sandbox')}
                 className={`group flex w-full items-center rounded-lg border border-transparent text-[#737373] transition hover:border-[#E8E1DA] hover:bg-[#FFFCF9] hover:text-[#5E0028] disabled:opacity-50 ${
                   isCompact ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-1.5 text-left'

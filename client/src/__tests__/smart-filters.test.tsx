@@ -193,10 +193,14 @@ describe('PulsePO v2 AI Smart Filters (Zod NL-to-Predicate + Proactive Pills)', 
 
     expect(screen.getByText('Filtres IA')).toBeInTheDocument();
     expect(screen.getByText(/Filtre IA vérifié/i)).toBeInTheDocument();
+    expect(screen.getByText('Repéré pour vous')).toBeInTheDocument();
     expect(screen.getByText('Segment : Enterprise')).toBeInTheDocument();
 
     // Surgical Sparkles policy: single Sparkles icon on the AI Filters header badge only
     expect(container.querySelectorAll('svg.lucide-sparkles')).toHaveLength(1);
+    expect(container.querySelector('[data-slot="proactive-badge"]')?.textContent).toContain(
+      'Repéré pour vous',
+    );
 
     // Deterministic count badge must NEVER contain a sparkle icon
     const detCount = container.querySelector('[data-slot="deterministic-filter-count"]');
@@ -222,6 +226,25 @@ describe('PulsePO v2 AI Smart Filters (Zod NL-to-Predicate + Proactive Pills)', 
 
     fireEvent.click(screen.getByRole('button', { name: /Effacer/i }));
     expect(onClear).toHaveBeenCalled();
+
+    // Verify EN locale renders "Spotted for you" proactive badge
+    window.localStorage.setItem('pulsepo_locale', 'en');
+    render(
+      <I18nProvider>
+        <SmartFilterBar
+          placeholder="e.g. Enterprise churn > €50k"
+          suggestions={deriveProactiveFeedbackFilters(SAMPLE_FEEDBACKS, SAMPLE_CONFLICTS, 'en')}
+          activeSuggestionId={null}
+          activeChips={[]}
+          parseQuery={(nl) => parseFeedbackFilterQuery(nl, 'en')}
+          onSelectSuggestion={vi.fn()}
+          onApplyCompiled={vi.fn()}
+          onClear={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByText('Spotted for you')).toBeInTheDocument();
+    window.localStorage.setItem('pulsepo_locale', 'fr');
   });
 
   it('keeps matching feedback visible in InboxView when typing an NL query live before clicking Apply', () => {

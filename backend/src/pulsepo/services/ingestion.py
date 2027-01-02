@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from datetime import UTC, datetime
 
 from pulsepo.constants.policy import THEME_CATALOG
@@ -52,6 +53,18 @@ def _parse_iso(ts: str) -> datetime:
         return datetime.fromisoformat(ts)
     except ValueError:
         return datetime.now(UTC)
+
+
+def compute_distinct_at_risk_arr(feedbacks: Iterable[FeedbackItem]) -> int:
+    """Sum max at-risk ARR per distinct customer account, excluding injections/quarantined items."""
+    by_account: dict[str, int] = {}
+    for fb in feedbacks:
+        if fb.is_injection or fb.quarantined or not fb.churn_risk:
+            continue
+        key = fb.company.strip().lower() or fb.id
+        if fb.arr_eur > by_account.get(key, 0):
+            by_account[key] = fb.arr_eur
+    return sum(by_account.values())
 
 
 class IngestionService:
@@ -119,8 +132,9 @@ class IngestionService:
                 target = matching[0]
                 if fb.id not in target.feedback_ids:
                     target.feedback_ids.append(fb.id)
-                    if fb.churn_risk:
-                        target.arr_at_risk_eur += fb.arr_eur
+                    valid_by_id = {f.id: f for f in self.repo.list_feedbacks(include_quarantined=False)}
+                    linked = [valid_by_id[fid] for fid in target.feedback_ids if fid in valid_by_id]
+                    target.arr_at_risk_eur = compute_distinct_at_risk_arr(linked)
                     self.repo.upsert_feature(target)
                     steps.append(f"Rattaché automatiquement à {target.id} ({target.theme})")
             else:
@@ -213,7 +227,7 @@ class IngestionService:
             seg_counts = Counter(fb.segment for fb in items)
             dominant: CustomerSegment = seg_counts.most_common(1)[0][0]  # type: ignore[assignment]
             total_arr = sum(fb.arr_eur for fb in items)
-            at_risk_arr = sum(fb.arr_eur for fb in items if fb.churn_risk)
+            at_risk_arr = compute_distinct_at_risk_arr(items)
             avg_sent = round(sum(fb.sentiment_score for fb in items) / len(items), 3)
             label = str(THEME_CATALOG[theme_id]["label"])
             sorted_items = sorted(items, key=lambda x: (x.churn_risk, x.arr_eur), reverse=True)
@@ -293,6 +307,6 @@ class IngestionService:
             quarantined_count=len(quarantined),
             valid_count=len(valid),
             total_arr_eur=sum(f.arr_eur for f in valid),
-            at_risk_arr_eur=sum(f.arr_eur for f in valid if f.churn_risk),
+            at_risk_arr_eur=compute_distinct_at_risk_arr(valid),
             trace=trace,
         )

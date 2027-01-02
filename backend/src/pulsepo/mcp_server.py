@@ -14,6 +14,7 @@ from pulsepo.domain.models import (
 )
 from pulsepo.services.devils_advocate import run_devils_advocate
 from pulsepo.services.file_scanner import ScanFormat, scan_import_content
+from pulsepo.services.ingestion import compute_distinct_at_risk_arr
 from pulsepo.services.proactive_decisions import build_decision_inbox
 from pulsepo.storage.repository import REPO_ROOT
 
@@ -192,7 +193,7 @@ class PulsePOMCPServer:
                 "total_feedbacks": len(fbs),
                 "valid_feedbacks": len(valid),
                 "quarantined_injections": len(fbs) - len(valid),
-                "at_risk_arr_eur": sum(f.arr_eur for f in valid if f.churn_risk),
+                "at_risk_arr_eur": compute_distinct_at_risk_arr(valid),
                 "feature_count": len(feats),
                 "story_count": len(stories),
                 "top_features": [

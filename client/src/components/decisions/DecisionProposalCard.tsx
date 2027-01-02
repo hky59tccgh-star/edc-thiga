@@ -12,7 +12,7 @@ import {
 import type { ActDecisionRequest, DecisionProposal } from '../../api/v2';
 import { useI18n } from '../../i18n/I18nContext';
 import { formatEur } from '../../utils/format';
-import { AiSparkleBadge, SectionBadge, SurfaceCard } from '../ui/primitives';
+import { AiSparkleBadge, ProactiveBadge, SectionBadge, SurfaceCard } from '../ui/primitives';
 
 interface DecisionProposalCardProps {
   decision: DecisionProposal;
@@ -43,6 +43,19 @@ export function DecisionProposalCard({
           ? t('Capacité Must > 60 %', 'Must Capacity > 60%')
           : t('Arbitrage segments', 'Segment trade-off');
 
+  const triggerLabel =
+    decision.kind === 'promote_must'
+      ? t('Détecté auto · Risque churn', 'Auto-detected · Churn risk')
+      : decision.kind === 'capacity_alert'
+        ? t('Détecté auto · Cap 60 % Must', 'Auto-detected · 60% Must cap')
+        : decision.kind === 'merge_duplicates'
+          ? t('Détecté auto · Doublons', 'Auto-detected · Duplicates')
+          : t('Détecté auto · Signal récurrent', 'Auto-detected · Recurring signal');
+  const triggerTone =
+    decision.kind === 'capacity_alert' || decision.priority_level === 'critical'
+      ? 'danger'
+      : 'emerald';
+
   return (
     <SurfaceCard
       interactive={!isResolved}
@@ -52,6 +65,7 @@ export function DecisionProposalCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
+          <ProactiveBadge label={triggerLabel} tone={triggerTone} />
           {decision.ai_generated && (
             <AiSparkleBadge label={t('Proposition IA', 'AI Proposal')} tone="rose" />
           )}
