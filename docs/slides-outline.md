@@ -1,5 +1,6 @@
 # PulsePO v2 — Plan du Deck de Soutenance Thiga (11 Slides · 16:9)
 
+> **Deck PDF exporté (11 slides · 16:9 Thiga) :** [pulsepo-thiga-soutenance-slides.pdf](./slides/pulsepo-thiga-soutenance-slides.pdf)  
 > **Projet Stitch Deck 16:9 (11 slides) :** https://stitch.google.com/projects/2350823751232271230  
 > **Maquettes UI Produit v2 (4 écrans Clean-Slate) :** https://stitch.google.com/projects/17618028923851866397  
 > **Application déployée Live :** https://edc-thiga.pages.dev *(API Edge : `https://edc-thiga-api.malembetirick.workers.dev`)*  
