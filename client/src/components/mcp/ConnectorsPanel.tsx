@@ -2,8 +2,10 @@ import { ArrowDownLeft, ArrowUpRight, CheckCircle2, Download, Plug, Send } from 
 import { useEffect, useState } from 'react';
 import { pulsepoApi } from '../../api/pulsepo';
 import { useI18n } from '../../i18n/I18nContext';
+import type { FeatureItem } from '../../types/domain';
 
 interface ConnectorsPanelProps {
+  features?: FeatureItem[];
   onMutatedWorkspace: () => void;
 }
 
@@ -16,11 +18,15 @@ interface ConnectorInfo {
   mode: string;
 }
 
-export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
+export function ConnectorsPanel({ features, onMutatedWorkspace }: ConnectorsPanelProps) {
   const { t } = useI18n();
   const [connectors, setConnectors] = useState<ConnectorInfo[]>([]);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+
+  const primaryFeature = features?.[0] ?? null;
+  const targetFeatureId = features ? (primaryFeature?.id ?? null) : 'FEAT-01';
+  const draftDisabled = busyAction !== null || targetFeatureId === null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -149,21 +155,30 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
 
           <button
             type="button"
-            disabled={busyAction !== null}
-            onClick={() =>
+            disabled={draftDisabled}
+            onClick={() => {
+              if (!targetFeatureId) return;
               void runQuickAction(
                 'jira_draft',
                 '/api/connectors/export',
-                { target: 'jira', feature_id: 'FEAT-01', confirm_human: true },
-                t('Brouillon Jira préparé pour le sujet prioritaire avec ses critères QA.', 'Jira draft prepared for the top priority item with QA criteria.'),
-              )
-            }
+                { target: 'jira', feature_id: targetFeatureId, confirm_human: true },
+                t(
+                  `Brouillon Jira préparé pour ${primaryFeature?.title ?? targetFeatureId} avec ses critères QA.`,
+                  `Jira draft prepared for ${primaryFeature?.title ?? targetFeatureId} with QA criteria.`,
+                ),
+              );
+            }}
             className="flex items-center justify-between gap-2 rounded-xl border border-[#E8E1DA] bg-white p-3.5 text-left text-xs transition hover:border-[#C50041]/40 hover:bg-[#FFFCF9] disabled:opacity-50"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-[#1A1A1A]">{t('Préparer un brouillon Jira', 'Prepare Jira draft')}</p>
-              <p className="mt-0.5 text-[11px] text-[#615C6B]">
-                {t('User Story + critères Gherkin + QA', 'User Story + Gherkin criteria + QA')}
+              <p className="mt-0.5 truncate text-[11px] text-[#615C6B]">
+                {targetFeatureId
+                  ? t(
+                      `${primaryFeature?.title ?? targetFeatureId} · User Story + QA`,
+                      `${primaryFeature?.title ?? targetFeatureId} · User Story + QA`,
+                    )
+                  : t('Importez un retour pour activer l’export', 'Import feedback to enable draft export')}
               </p>
             </div>
             <ArrowUpRight className="h-4 w-4 shrink-0 text-[#C50041]" />
@@ -171,21 +186,30 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
 
           <button
             type="button"
-            disabled={busyAction !== null}
-            onClick={() =>
+            disabled={draftDisabled}
+            onClick={() => {
+              if (!targetFeatureId) return;
               void runQuickAction(
                 'linear_draft',
                 '/api/connectors/export',
-                { target: 'linear', feature_id: 'FEAT-01', confirm_human: true },
-                t('Brouillon Linear préparé avec estimation et sources clients.', 'Linear draft prepared with estimate and customer sources.'),
-              )
-            }
+                { target: 'linear', feature_id: targetFeatureId, confirm_human: true },
+                t(
+                  `Brouillon Linear préparé pour ${primaryFeature?.title ?? targetFeatureId} avec estimation et sources clients.`,
+                  `Linear draft prepared for ${primaryFeature?.title ?? targetFeatureId} with estimate and customer sources.`,
+                ),
+              );
+            }}
             className="flex items-center justify-between gap-2 rounded-xl border border-[#E8E1DA] bg-white p-3.5 text-left text-xs transition hover:border-[#C50041]/40 hover:bg-[#FFFCF9] disabled:opacity-50"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-[#1A1A1A]">{t('Préparer un brouillon Linear', 'Prepare Linear draft')}</p>
-              <p className="mt-0.5 text-[11px] text-[#615C6B]">
-                {t('Ticket brouillon prêt à valider', 'Draft issue ready for review')}
+              <p className="mt-0.5 truncate text-[11px] text-[#615C6B]">
+                {targetFeatureId
+                  ? t(
+                      `${primaryFeature?.title ?? targetFeatureId} · Ticket brouillon`,
+                      `${primaryFeature?.title ?? targetFeatureId} · Draft issue`,
+                    )
+                  : t('Importez un retour pour activer l’export', 'Import feedback to enable draft export')}
               </p>
             </div>
             <ArrowUpRight className="h-4 w-4 shrink-0 text-[#C50041]" />

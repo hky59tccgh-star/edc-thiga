@@ -179,7 +179,7 @@ export function HomeLanding({
                 className="font-display inline-flex h-11 items-center justify-center gap-1.5 rounded-[6px] border border-[#C50041]/35 bg-[#FAE9F0]/60 px-4 text-xs font-semibold text-[#C50041] transition hover:border-[#C50041] hover:bg-[#FAE9F0] disabled:opacity-50"
               >
                 <Compass className="h-4 w-4" />
-                <span>{t('Visite guidée (8 étapes)', 'Guided tour (8 steps)')}</span>
+                <span>{t('Visite guidée (4 étapes)', 'Guided tour (4 steps)')}</span>
               </button>
             </div>
           </section>

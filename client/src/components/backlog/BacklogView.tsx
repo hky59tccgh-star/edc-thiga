@@ -187,6 +187,7 @@ export function BacklogView({
       {sortedFeatures.length > 0 && (
         <>
           <CapacityGauge
+            compact
             mustPoints={moscowMetrics.mustPts}
             sprintCapacity={moscowMetrics.cap}
             mustRatioPct={moscowMetrics.mustRatioPct}
@@ -240,10 +241,10 @@ export function BacklogView({
 
       {sortedFeatures.length === 0 ? (
         <EmptyState
-          title={t('Aucune feature priorisée', 'No prioritized features')}
+          title={t('Aucun sujet priorisé pour le moment', 'No prioritized items yet')}
           description={t(
-            'Ajoutez des feedbacks ou lancez l’analyse pour synthétiser et scorer le backlog.',
-            'Add feedback or run analysis to synthesize and score the backlog.',
+            'Importez des retours clients dans le Fil de preuves (CSV/JSON ou saisie manuelle), puis cliquez sur « Analyser » dans la barre supérieure pour regrouper et scorer votre backlog.',
+            'Import customer feedback in the Evidence Thread (CSV/JSON or manual entry), then click "Analyze" in the top bar to cluster and score your backlog.',
           )}
         />
       ) : (

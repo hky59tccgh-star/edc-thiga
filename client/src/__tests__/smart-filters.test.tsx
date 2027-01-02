@@ -191,10 +191,11 @@ describe('PulsePO v2 AI Smart Filters (Zod NL-to-Predicate + Proactive Pills)', 
     );
 
     expect(screen.getByText('Filtres IA')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Prédicat suggéré par IA · Filtrage 100 % déterministe/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Filtre IA vérifié/i)).toBeInTheDocument();
     expect(screen.getByText('Segment : Enterprise')).toBeInTheDocument();
+
+    // Surgical Sparkles policy: single Sparkles icon on the AI Filters header badge only
+    expect(container.querySelectorAll('svg.lucide-sparkles')).toHaveLength(1);
 
     // Deterministic count badge must NEVER contain a sparkle icon
     const detCount = container.querySelector('[data-slot="deterministic-filter-count"]');

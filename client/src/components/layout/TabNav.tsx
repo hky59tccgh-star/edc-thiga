@@ -5,6 +5,7 @@ import {
   Inbox,
   ListOrdered,
   Plug,
+  Terminal,
 } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
 import { STAGE_LABELS } from '../../i18n/messages';
@@ -29,6 +30,7 @@ const TAB_ICONS: Array<{ id: WorkspaceTab; icon: typeof Inbox }> = [
   { id: 'stories', icon: FileCode2 },
   { id: 'copilot', icon: Bot },
   { id: 'integrations', icon: Plug },
+  { id: 'developer', icon: Terminal },
 ];
 
 export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {
@@ -42,7 +44,7 @@ export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {
       className="border-b border-[#E8E1DA] bg-white"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
-        <div className="flex gap-1 overflow-x-auto py-2 scrollbar-thin">
+        <div className="flex gap-1 overflow-x-auto py-1.5 scrollbar-thin">
           {TAB_ICONS.map(({ id, icon: Icon }) => {
             const meta = stageMeta[id];
             const isActive = activeTab === id;
@@ -64,14 +66,14 @@ export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {
                 key={id}
                 type="button"
                 onClick={() => onSelect(id)}
-                className={`group flex shrink-0 items-center gap-2.5 rounded-lg border px-3.5 py-2 text-left transition ${
+                className={`group flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition ${
                   isActive
                     ? 'border-[#C50041]/30 bg-[#C50041]/8 text-[#C50041] shadow-xs'
                     : 'border-transparent text-[#615C6B] hover:border-[#E8E1DA] hover:bg-[#FFFCF9] hover:text-[#1A1A1A]'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${
+                  className={`h-3.5 w-3.5 shrink-0 ${
                     isActive ? 'text-[#C50041]' : 'text-[#737373] group-hover:text-[#1A1A1A]'
                   }`}
                 />

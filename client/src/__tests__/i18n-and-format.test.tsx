@@ -22,23 +22,29 @@ describe('I18n FR/EN & Formatters', () => {
           }}
           isAnalyzing={false}
           onAnalyze={vi.fn()}
+          onStartTour={vi.fn()}
           onOpenMobileNav={vi.fn()}
         />
       </I18nProvider>,
     );
 
     expect(document.documentElement.lang).toBe('fr');
-    expect(screen.getByText('3. Arbitrage')).toBeInTheDocument();
-    expect(screen.getByText('ARR menacé')).toBeInTheDocument();
-    expect(screen.getByText('245 k€')).toBeInTheDocument();
+    expect(screen.getByText('03')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Arbitrage RICE × MoSCoW' })).toBeInTheDocument();
+    expect(screen.getByText('Kairo PM')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Analyser' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lancer la visite guidée' })).toBeInTheDocument();
+    // Single-line compact TopBar removes redundant KPI pills
+    expect(screen.queryByText('ARR menacé')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
 
     expect(document.documentElement.lang).toBe('en');
     expect(window.localStorage.getItem('pulsepo_locale')).toBe('en');
-    expect(screen.getByText('3. Prioritization')).toBeInTheDocument();
-    expect(screen.getByText('ARR at risk')).toBeInTheDocument();
-    expect(screen.getByText('€245k')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'RICE × MoSCoW Prioritization' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Analyze' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start guided tour' })).toBeInTheDocument();
+    expect(screen.queryByText('ARR at risk')).not.toBeInTheDocument();
   });
 
   it('formats currency and urgency per locale and exports INVEST markdown', () => {

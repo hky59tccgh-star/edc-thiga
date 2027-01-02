@@ -15,6 +15,9 @@ interface DoRAmbiguityPanelProps {
   featureId: string | null;
   storyPoints?: number | null;
   initialDor?: StoryDoRResponse | null;
+  embedded?: boolean;
+  resolvedIds?: Record<string, boolean>;
+  onToggleResolved?: (id: string) => void;
 }
 
 interface QuestionItem {
@@ -27,11 +30,16 @@ export function DoRAmbiguityPanel({
   featureId,
   storyPoints,
   initialDor = null,
+  embedded = false,
+  resolvedIds: controlledResolvedIds,
+  onToggleResolved,
 }: DoRAmbiguityPanelProps) {
   const { t } = useI18n();
   const [fetchedDor, setFetchedDor] = useState<StoryDoRResponse | null>(null);
   const [settledFeatureId, setSettledFeatureId] = useState<string | null>(null);
-  const [resolvedIds, setResolvedIds] = useState<Record<string, boolean>>({});
+  const [internalResolvedIds, setInternalResolvedIds] = useState<Record<string, boolean>>({});
+
+  const resolvedIds = controlledResolvedIds ?? internalResolvedIds;
 
   const hasInitialDor = Boolean(initialDor && initialDor.feature_id === featureId);
   const dor = hasInitialDor
@@ -121,31 +129,47 @@ export function DoRAmbiguityPanel({
         ];
 
   function toggleResolved(id: string) {
-    setResolvedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    if (onToggleResolved) {
+      onToggleResolved(id);
+    } else {
+      setInternalResolvedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    }
   }
 
-  return (
-    <SurfaceCard className="space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1B0442]">
-            {t('Zones d’ombre · Refinement (DoR)', 'Open Questions · Refinement (DoR)')}
-          </h3>
-          <p className="mt-0.5 text-[11px] text-[#615C6B]">
+  const content = (
+    <div className="space-y-4">
+      {embedded ? (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] text-[#615C6B]">
             {t(
-              '3 questions à lever avec Tech Lead & Design avant engagement.',
-              '3 questions to resolve with Tech Lead & Design before commitment.',
+              'Questions à lever avec Tech Lead & Design avant engagement.',
+              'Questions to resolve with Tech Lead & Design before commitment.',
             )}
           </p>
+          {loading && <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#C50041]" />}
         </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wide text-[#1B0442]">
+              {t('Zones d’ombre · Refinement (DoR)', 'Open Questions · Refinement (DoR)')}
+            </h3>
+            <p className="mt-0.5 text-[11px] text-[#615C6B]">
+              {t(
+                '3 questions à lever avec Tech Lead & Design avant engagement.',
+                '3 questions to resolve with Tech Lead & Design before commitment.',
+              )}
+            </p>
+          </div>
 
-        <div className="flex items-center gap-1.5">
-          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C50041]" />}
-          <SectionBadge tone={effectiveScore >= 85 ? 'emerald' : 'amber'}>
-            <span className="font-mono tabular-nums">{effectiveScore}% DoR</span>
-          </SectionBadge>
+          <div className="flex items-center gap-1.5">
+            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#C50041]" />}
+            <SectionBadge tone={effectiveScore >= 85 ? 'emerald' : 'amber'}>
+              <span className="font-mono tabular-nums">{effectiveScore}% DoR</span>
+            </SectionBadge>
+          </div>
         </div>
-      </div>
+      )}
 
       <ul className="space-y-2">
         {questions.map((q) => {
@@ -189,19 +213,13 @@ export function DoRAmbiguityPanel({
       </ul>
 
       {needsSplit && (
-        <div className="space-y-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3">
+        <div className="space-y-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <AiSparkleBadge label={t('Découpage MVP', 'MVP Split')} tone="amber" />
+            <AiSparkleBadge label={t('Découpage MVP proposé', 'Suggested MVP Split')} tone="amber" />
             <span className="font-mono text-[11px] font-bold text-[#B45309] tabular-nums">
               {dor?.mvp_split?.total_points ?? storyPoints ?? 13} pts → 2 {t('lots', 'slices')}
             </span>
           </div>
-          <p className="text-[11px] leading-relaxed text-[#78350F]">
-            {t(
-              'Complexité supérieure à 8 points : découpage vertical suggéré pour sécuriser la livraison en un sprint.',
-              'Complexity exceeds 8 points: vertical split suggested to secure single-sprint delivery.',
-            )}
-          </p>
           <div className="space-y-1.5">
             {splitSlices.map((slice, idx) => (
               <div
@@ -223,6 +241,10 @@ export function DoRAmbiguityPanel({
           </div>
         </div>
       )}
-    </SurfaceCard>
+    </div>
   );
+
+  if (embedded) return content;
+
+  return <SurfaceCard className="p-4">{content}</SurfaceCard>;
 }

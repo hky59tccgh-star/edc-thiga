@@ -172,7 +172,7 @@ export function DevilsAdvocateDrawer({
   return (
     <aside
       aria-label={t('Tiroir Avocat du diable', "Devil's Advocate drawer")}
-      className="po-card sticky top-[72px] flex max-h-[calc(100vh-92px)] flex-col overflow-hidden"
+      className="po-card flex flex-col overflow-hidden lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-92px)]"
     >
       <div className="flex-1 space-y-4 overflow-y-auto p-4 scrollbar-thin">
         <div className="flex items-start justify-between gap-2">

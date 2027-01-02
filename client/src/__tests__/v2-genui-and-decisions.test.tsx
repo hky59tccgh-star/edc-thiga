@@ -1,11 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { DecisionInboxResponse } from '../api/v2';
+import { BacklogTable } from '../components/backlog/BacklogTable';
 import { DecisionInboxView } from '../components/decisions/DecisionInboxView';
+import { StoryStudioView } from '../components/stories/StoryStudioView';
 import { AiSparkleBadge, CapacityGauge } from '../components/ui/primitives';
 import { DynamicPatchRenderer } from '../genui/DynamicPatchRenderer';
 import { applyUIPatches, EMPTY_GENUI_STATE } from '../genui/schemas';
 import { I18nProvider } from '../i18n/I18nContext';
+import type { FeatureItem, FeedbackItem } from '../types/domain';
 
 const MOCK_INBOX: DecisionInboxResponse = {
   interrupt_budget: {
@@ -185,7 +188,7 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText(/Max 1 alerte critique \/ jour · Digest matin/i)).toBeInTheDocument();
+    expect(screen.getByText(/Anti-bruit · 1 alerte critique \/ jour/i)).toBeInTheDocument();
     expect(screen.getByText('Proposition IA')).toBeInTheDocument();
     expect(screen.getByText('Monter « SSO SAML & SCIM » en Must')).toBeInTheDocument();
     expect(screen.getByText('4 clients distincts')).toBeInTheDocument();
@@ -198,5 +201,162 @@ describe('PulsePO v2 Zod Generative UI Runtime & Primitives', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Avocat du diable/i }));
     expect(onOpenDA).toHaveBeenCalledWith('FEAT-01');
+  });
+
+  it('hides demo simulation buttons in live mode and renders 3-step live onboarding when empty', () => {
+    window.localStorage.setItem('pulsepo_locale', 'fr');
+    const onOpenImport = vi.fn();
+
+    render(
+      <I18nProvider>
+        <DecisionInboxView
+          inbox={{ ...MOCK_INBOX, decisions: [] }}
+          loading={false}
+          error={null}
+          actingId={null}
+          simulating={false}
+          lastSimulation={null}
+          totalFeedbacks={0}
+          atRiskArrEur={0}
+          workspaceMode="live"
+          onRetry={vi.fn()}
+          onActDecision={vi.fn().mockResolvedValue(undefined)}
+          onSimulateIncoming={vi.fn().mockResolvedValue(undefined)}
+          onOpenDevilsAdvocate={vi.fn()}
+          onJumpToFeedback={vi.fn()}
+          onJumpToEvidence={vi.fn()}
+          onOpenImport={onOpenImport}
+        />
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByRole('button', { name: /Simuler email client entrant/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Simuler doublon/i })).not.toBeInTheDocument();
+    const importBtn = screen.getByRole('button', { name: /Importer CSV \/ JSON/i });
+    fireEvent.click(importBtn);
+    expect(onOpenImport).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders responsive mobile stacked Backlog cards and unified tabbed Definition of Ready panel', () => {
+    window.localStorage.setItem('pulsepo_locale', 'fr');
+    const sampleFeature: FeatureItem = {
+      id: 'FEAT-01',
+      title: 'SSO SAML & SCIM',
+      theme: 'sso_rbac',
+      moscow: 'Must',
+      rank: 1,
+      composite_score: 94,
+      rice_score: 166.5,
+      wsjf_score: 88,
+      decision_score: 91,
+      confidence: 0.9,
+      effort: 3,
+      story_points: 13,
+      arr_at_risk_eur: 125000,
+      is_security_compliance: true,
+      feedback_ids: ['FB-001'],
+    };
+    const sampleFeedbackMap = new Map<string, FeedbackItem>([
+      [
+        'FB-001',
+        {
+          id: 'FB-001',
+          channel: 'email',
+          language: 'fr',
+          segment: 'enterprise',
+          arr_eur: 125000,
+          company: 'NovaBank',
+          text: 'SSO SAML requis avant Q2.',
+          theme: 'sso_rbac',
+          churn_risk: true,
+          quarantined: false,
+        },
+      ],
+    ]);
+
+    const onSelect = vi.fn();
+    const onOpenStory = vi.fn();
+    const { container } = render(
+      <I18nProvider>
+        <BacklogTable
+          features={[sampleFeature]}
+          feedbackMap={sampleFeedbackMap}
+          selectedFeatureId="FEAT-01"
+          storyFeatureIds={new Set()}
+          recommendedSet={new Set(['FEAT-01'])}
+          onSelectFeature={onSelect}
+          onOpenStory={onOpenStory}
+        />
+        <StoryStudioView
+          features={[sampleFeature]}
+          stories={[]}
+          selectedFeatureId="FEAT-01"
+          latestGeneration={{
+            story: {
+              id: 'US-01',
+              feature_id: 'FEAT-01',
+              title: 'SSO SAML & SCIM',
+              as_a: 'CISO',
+              i_want: 'activer SSO SAML 2.0',
+              so_that: 'valider SOC2',
+              story_points: 13,
+              acceptance_criteria: [
+                { id: 'AC-1', kind: 'nominal', given: 'Okta', when: 'login', then: 'ok' },
+              ],
+              edge_cases: ['Certificat expiré'],
+              non_functional_requirements: ['< 300ms'],
+              source_feedback_ids: ['FB-001'],
+              confidence: 0.9,
+              abstained: false,
+              requires_split: true,
+              split_proposals: ['Lot 1 SAML (5 pts)', 'Lot 2 SCIM (8 pts)'],
+              markdown_export: '',
+              created_at: '2026-12-26T10:00:00Z',
+            },
+            invariant_report: {
+              passed: true,
+              total_passed: 8,
+              total_checks: 8,
+              checks: [],
+            },
+            dor: {
+              feature_id: 'FEAT-01',
+              ready_score_pct: 84,
+              open_questions_tech: ['Quel IdP prioriser en Lot 1 ?'],
+              open_questions_design: ['Comment masquer RBAC aux PME ?'],
+              mvp_split: {
+                required: true,
+                total_points: 13,
+                proposed_slices: [
+                  { title: 'Lot 1 SAML', points: 5, scope: 'Okta SSO' },
+                  { title: 'Lot 2 SCIM', points: 8, scope: 'Provisioning' },
+                ],
+              },
+            },
+            trace: { route_tier: 'tier2', latency_ms: 42 },
+          }}
+          isGenerating={false}
+          onSelectFeature={vi.fn()}
+          onGenerateStory={vi.fn().mockResolvedValue(undefined)}
+          onJumpToFeedback={vi.fn()}
+          onCopiedMarkdown={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    // Mobile stacked card list (md:hidden) alongside desktop table (hidden md:block)
+    const mobileCard = container.querySelector('.md\\:hidden article');
+    expect(mobileCard).not.toBeNull();
+    expect(mobileCard?.textContent).toContain('SSO SAML & SCIM');
+    expect(mobileCard?.textContent).toContain('RICE 166.5');
+
+    // Unified single Definition of Ready panel with 2 tabs and zero fake inline Copilot block
+    const qualityTab = screen.getByRole('tab', { name: /Qualité & Export/i });
+    const refinementTab = screen.getByRole('tab', { name: /Refinement \(DoR\)/i });
+    expect(qualityTab).toHaveAttribute('aria-selected', 'true');
+    expect(refinementTab).toHaveAttribute('aria-selected', 'false');
+    fireEvent.click(refinementTab);
+    expect(refinementTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByText(/Compare nos 3 plus gros besoins/i)).not.toBeInTheDocument();
   });
 });

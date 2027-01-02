@@ -1,9 +1,10 @@
 import {
+  ArrowRight,
   Check,
   CheckCircle2,
   Clock,
+  FileCode2,
   Scale,
-  Sparkles,
   TrendingDown,
   Users,
   X,
@@ -18,6 +19,7 @@ interface DecisionProposalCardProps {
   busy: boolean;
   onAct: (id: string, payload: ActDecisionRequest) => Promise<unknown>;
   onOpenDevilsAdvocate: (featureId: string) => void;
+  onOpenStoryStudio?: (featureId: string) => void;
   onJumpToFeedback: (feedbackId: string) => void;
 }
 
@@ -26,10 +28,12 @@ export function DecisionProposalCard({
   busy,
   onAct,
   onOpenDevilsAdvocate,
+  onOpenStoryStudio,
   onJumpToFeedback,
 }: DecisionProposalCardProps) {
   const { locale, t } = useI18n();
   const isResolved = decision.status !== 'pending';
+  const isApproved = decision.status === 'approved';
   const kindLabel =
     decision.kind === 'promote_must'
       ? t('Passage en Must', 'Promote to Must')
@@ -42,7 +46,9 @@ export function DecisionProposalCard({
   return (
     <SurfaceCard
       interactive={!isResolved}
-      className={`space-y-3 p-4 ${isResolved ? 'opacity-75' : ''}`}
+      className={`space-y-3 p-4 ${
+        isApproved ? 'border-[#A7F3D0] bg-[#FFFCF9]' : isResolved ? 'opacity-75' : ''
+      }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -103,22 +109,48 @@ export function DecisionProposalCard({
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8E1DA]/80 pt-3">
         {isResolved ? (
-          <SectionBadge
-            tone={
-              decision.status === 'approved'
-                ? 'emerald'
+          <>
+            <SectionBadge
+              tone={
+                isApproved
+                  ? 'emerald'
+                  : decision.status === 'deferred'
+                    ? 'amber'
+                    : 'sand'
+              }
+            >
+              <CheckCircle2 className="h-3 w-3" />
+              {isApproved
+                ? t('Décision approuvée', 'Decision approved')
                 : decision.status === 'deferred'
-                  ? 'amber'
-                  : 'sand'
-            }
-          >
-            <CheckCircle2 className="h-3 w-3" />
-            {decision.status === 'approved'
-              ? t('Décision approuvée', 'Decision approved')
-              : decision.status === 'deferred'
-                ? t('Reportée au prochain digest', 'Deferred to next digest')
-                : t('Écartée', 'Dismissed')}
-          </SectionBadge>
+                  ? t('Reportée au prochain digest', 'Deferred to next digest')
+                  : t('Écartée', 'Dismissed')}
+            </SectionBadge>
+
+            {isApproved && decision.target_feature_id && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenDevilsAdvocate(decision.target_feature_id!)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8E1DA] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1B0442] transition hover:border-[#C50041]/40 hover:text-[#C50041]"
+                >
+                  <span>{t('Voir dans le Backlog', 'View in Backlog')}</span>
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </button>
+                {onOpenStoryStudio && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenStoryStudio(decision.target_feature_id!)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#C50041] px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#5E0028]"
+                  >
+                    <FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('Générer la Story', 'Generate Story')}</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+          </>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -137,8 +169,7 @@ export function DecisionProposalCard({
                 onClick={() => onOpenDevilsAdvocate(decision.target_feature_id!)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#5E0028]/25 bg-[#FAE9F0] px-3 py-1.5 text-xs font-semibold text-[#5E0028] transition hover:bg-[#5E0028] hover:text-white"
               >
-                <Sparkles className="h-3 w-3 text-[#C50041]" aria-hidden="true" />
-                <Scale className="h-3 w-3" aria-hidden="true" />
+                <Scale className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('Avocat du diable', "Devil's Advocate")}
               </button>
             )}
