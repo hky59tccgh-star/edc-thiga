@@ -1,6 +1,13 @@
 import { Columns3, Download, Rows3 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { pulsepoApi } from '../../api/pulsepo';
+import {
+  applyBacklogPredicate,
+  buildBacklogPredicateChips,
+  deriveProactiveBacklogFilters,
+  parseBacklogFilterQuery,
+  type BacklogFilterPredicate,
+} from '../../genui/filter_schema';
 import { useI18n } from '../../i18n/I18nContext';
 import type { StrategyWeights } from '../../types/api';
 import type {
@@ -12,6 +19,7 @@ import type {
 } from '../../types/domain';
 import { EmptyState } from '../common/EmptyState';
 import { CapacityGauge } from '../ui/primitives';
+import { SmartFilterBar } from '../ui/SmartFilterBar';
 import { BacklogKanban } from './BacklogKanban';
 import { BacklogTable } from './BacklogTable';
 import { DevilsAdvocateDrawer } from './DevilsAdvocateDrawer';
@@ -66,8 +74,10 @@ export function BacklogView({
   onJumpToFeedback,
   onOpenStoryStudio,
 }: BacklogViewProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [viewMode, setViewMode] = useState<'matrix' | 'kanban'>('matrix');
+  const [aiPredicate, setAiPredicate] = useState<BacklogFilterPredicate>({});
+  const [activeSuggestionId, setActiveSuggestionId] = useState<string | null>(null);
 
   const feedbackMap = useMemo(
     () => new Map(feedbacks.map((fb) => [fb.id, fb])),
@@ -103,9 +113,28 @@ export function BacklogView({
     return list;
   }, [features, activeFramework]);
 
-  const effectiveSelectedId = selectedFeatureId ?? sortedFeatures[0]?.id ?? null;
-  const selectedIndex = sortedFeatures.findIndex((f) => f.id === effectiveSelectedId);
-  const selectedFeature = selectedIndex >= 0 ? sortedFeatures[selectedIndex] : null;
+  const proactiveSuggestions = useMemo(
+    () => deriveProactiveBacklogFilters(sortedFeatures, feedbacks, locale),
+    [sortedFeatures, feedbacks, locale],
+  );
+  const activeAiChips = useMemo(
+    () => buildBacklogPredicateChips(aiPredicate, locale),
+    [aiPredicate, locale],
+  );
+  const displayedFeatures = useMemo(
+    () =>
+      activeAiChips.length > 0
+        ? applyBacklogPredicate(sortedFeatures, feedbacks, aiPredicate)
+        : sortedFeatures,
+    [sortedFeatures, feedbacks, aiPredicate, activeAiChips.length],
+  );
+
+  const effectiveSelectedId = selectedFeatureId ?? displayedFeatures[0]?.id ?? sortedFeatures[0]?.id ?? null;
+  const selectedIndex = displayedFeatures.findIndex((f) => f.id === effectiveSelectedId);
+  const selectedFeature =
+    selectedIndex >= 0
+      ? displayedFeatures[selectedIndex]
+      : sortedFeatures.find((f) => f.id === effectiveSelectedId) ?? null;
 
   const moscowMetrics = useMemo(() => {
     const cap = sprintCapacity ?? 24;
@@ -154,19 +183,57 @@ export function BacklogView({
       />
 
       {sortedFeatures.length > 0 && (
-        <CapacityGauge
-          mustPoints={moscowMetrics.mustPts}
-          sprintCapacity={moscowMetrics.cap}
-          mustRatioPct={moscowMetrics.mustRatioPct}
-          shouldPoints={moscowMetrics.shouldPts}
-          couldPoints={moscowMetrics.couldPts}
-          projectedMustPct={moscowMetrics.projectedMustPct}
-          proposedDropTitle={moscowMetrics.dropTitle}
-          label={t(
-            'Capacité MoSCoW · Garde-fou 60 % Must',
-            'MoSCoW Capacity · 60% Must Guardrail',
-          )}
-        />
+        <>
+          <CapacityGauge
+            mustPoints={moscowMetrics.mustPts}
+            sprintCapacity={moscowMetrics.cap}
+            mustRatioPct={moscowMetrics.mustRatioPct}
+            shouldPoints={moscowMetrics.shouldPts}
+            couldPoints={moscowMetrics.couldPts}
+            projectedMustPct={moscowMetrics.projectedMustPct}
+            proposedDropTitle={moscowMetrics.dropTitle}
+            label={t(
+              'Capacité MoSCoW · Garde-fou 60 % Must',
+              'MoSCoW Capacity · 60% Must Guardrail',
+            )}
+          />
+
+          <SmartFilterBar
+            placeholder={t(
+              'Ex. Must sécurité <= 8 pts, sujets 1 seul client, à découper > 8 pts…',
+              'E.g. Must security <= 8 pts, single client items, split > 8 pts…',
+            )}
+            suggestions={proactiveSuggestions}
+            activeSuggestionId={activeSuggestionId}
+            activeChips={activeAiChips}
+            parseQuery={(nl) => parseBacklogFilterQuery(nl, locale)}
+            onSelectSuggestion={(suggestion) => {
+              if (!suggestion) {
+                setActiveSuggestionId(null);
+                setAiPredicate({});
+              } else {
+                setActiveSuggestionId(suggestion.id);
+                setAiPredicate(suggestion.predicate);
+              }
+            }}
+            onApplyCompiled={(compiled) => {
+              setActiveSuggestionId(null);
+              setAiPredicate(compiled.predicate);
+            }}
+            onClear={() => {
+              setActiveSuggestionId(null);
+              setAiPredicate({});
+            }}
+            resultCountLabel={
+              activeAiChips.length > 0
+                ? t(
+                    `${displayedFeatures.length} / ${sortedFeatures.length} sujets`,
+                    `${displayedFeatures.length} / ${sortedFeatures.length} items`,
+                  )
+                : undefined
+            }
+          />
+        </>
       )}
 
       {sortedFeatures.length === 0 ? (
@@ -227,10 +294,30 @@ export function BacklogView({
             </div>
           </div>
 
-          {viewMode === 'kanban' ? (
+          {displayedFeatures.length === 0 ? (
+            <EmptyState
+              title={t('Aucun sujet ne correspond à ce filtre IA', 'No item matches this AI filter')}
+              description={t(
+                'Effacez ou ajustez le filtre pour réafficher l’ensemble du backlog priorisé.',
+                'Clear or adjust the filter to show the full prioritized backlog.',
+              )}
+              action={
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSuggestionId(null);
+                    setAiPredicate({});
+                  }}
+                  className="rounded-lg bg-[#C50041] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#5E0028]"
+                >
+                  {t('Effacer le filtre', 'Clear filter')}
+                </button>
+              }
+            />
+          ) : viewMode === 'kanban' ? (
             <div className="space-y-4">
               <BacklogKanban
-                features={sortedFeatures}
+                features={displayedFeatures}
                 selectedFeatureId={effectiveSelectedId}
                 storyFeatureIds={storyFeatureIds}
                 recommendedSet={recommendedSet}
@@ -252,7 +339,7 @@ export function BacklogView({
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               <div className="lg:col-span-8">
                 <BacklogTable
-                  features={sortedFeatures}
+                  features={displayedFeatures}
                   feedbackMap={feedbackMap}
                   selectedFeatureId={effectiveSelectedId}
                   storyFeatureIds={storyFeatureIds}

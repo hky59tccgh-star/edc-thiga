@@ -1,5 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Filter, Search, ShieldAlert, ShieldCheck, Upload, X } from 'lucide-react';
+import {
+  applyFeedbackPredicate,
+  buildFeedbackPredicateChips,
+  deriveProactiveFeedbackFilters,
+  parseFeedbackFilterQuery,
+  type FeedbackFilterPredicate,
+} from '../../genui/filter_schema';
 import type {
   CreateFeedbackRequest,
   CreateFeedbackResponse,
@@ -17,6 +24,7 @@ import { useI18n } from '../../i18n/I18nContext';
 import { CHANNEL_I18N, SEGMENT_I18N } from '../../i18n/messages';
 import { getFeedbackAuthor, isFeedbackQuarantined } from '../../utils/format';
 import { EmptyState } from '../common/EmptyState';
+import { SmartFilterBar } from '../ui/SmartFilterBar';
 import { CsvImportModal } from './CsvImportModal';
 import { FeedbackCard } from './FeedbackCard';
 import { FeedbackComposer } from './FeedbackComposer';
@@ -59,7 +67,18 @@ export function InboxView({
   const [segmentFilter, setSegmentFilter] = useState<CustomerSegment | 'all'>('all');
   const [onlyQuarantined, setOnlyQuarantined] = useState(false);
   const [query, setQuery] = useState('');
+  const [aiPredicate, setAiPredicate] = useState<FeedbackFilterPredicate>({});
+  const [activeSuggestionId, setActiveSuggestionId] = useState<string | null>(null);
   const [importModalOpen, setImportModalOpen] = useState(initialImportOpen);
+
+  const proactiveSuggestions = useMemo(
+    () => deriveProactiveFeedbackFilters(feedbacks, conflicts, locale),
+    [feedbacks, conflicts, locale],
+  );
+  const activeAiChips = useMemo(
+    () => buildFeedbackPredicateChips(aiPredicate, locale),
+    [aiPredicate, locale],
+  );
 
   const feedbackToFeatureMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -72,8 +91,12 @@ export function InboxView({
   }, [features]);
 
   const filteredFeedbacks = useMemo(() => {
+    const aiFiltered =
+      activeAiChips.length > 0
+        ? applyFeedbackPredicate(feedbacks, conflicts, aiPredicate)
+        : feedbacks;
     const q = query.trim().toLowerCase();
-    return feedbacks.filter((fb) => {
+    return aiFiltered.filter((fb) => {
       if (channelFilter !== 'all' && fb.channel !== channelFilter) return false;
       if (segmentFilter !== 'all' && fb.segment !== segmentFilter) return false;
       if (onlyQuarantined && !isFeedbackQuarantined(fb)) return false;
@@ -86,7 +109,7 @@ export function InboxView({
         (fb.theme ?? '').toLowerCase().includes(q)
       );
     });
-  }, [feedbacks, channelFilter, segmentFilter, onlyQuarantined, query]);
+  }, [feedbacks, conflicts, aiPredicate, activeAiChips.length, channelFilter, segmentFilter, onlyQuarantined, query]);
 
   const quarantinedCount = useMemo(
     () => feedbacks.filter(isFeedbackQuarantined).length,
@@ -94,13 +117,19 @@ export function InboxView({
   );
 
   const hasFilters =
-    channelFilter !== 'all' || segmentFilter !== 'all' || onlyQuarantined || query.trim() !== '';
+    channelFilter !== 'all' ||
+    segmentFilter !== 'all' ||
+    onlyQuarantined ||
+    query.trim() !== '' ||
+    activeAiChips.length > 0;
 
   function clearFilters() {
     setChannelFilter('all');
     setSegmentFilter('all');
     setOnlyQuarantined(false);
     setQuery('');
+    setAiPredicate({});
+    setActiveSuggestionId(null);
   }
 
   return (
@@ -152,6 +181,35 @@ export function InboxView({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-8">
+          <SmartFilterBar
+            placeholder={t(
+              'Ex. Enterprise churn > 50 k€ sur SSO, clients PME, tickets à vérifier…',
+              'E.g. Enterprise churn > €50k on SSO, SMB clients, tickets to review…',
+            )}
+            suggestions={proactiveSuggestions}
+            activeSuggestionId={activeSuggestionId}
+            activeChips={activeAiChips}
+            parseQuery={(nl) => parseFeedbackFilterQuery(nl, locale)}
+            onSelectSuggestion={(suggestion) => {
+              if (!suggestion) {
+                setActiveSuggestionId(null);
+                setAiPredicate({});
+              } else {
+                setActiveSuggestionId(suggestion.id);
+                setAiPredicate(suggestion.predicate);
+              }
+            }}
+            onApplyCompiled={(compiled) => {
+              setActiveSuggestionId(null);
+              setAiPredicate(compiled.predicate);
+            }}
+            onClear={() => {
+              setActiveSuggestionId(null);
+              setAiPredicate({});
+            }}
+            resultCountLabel={`${filteredFeedbacks.length} / ${feedbacks.length}`}
+          />
+
           <div className="po-card space-y-3 p-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative min-w-[220px] flex-1">
