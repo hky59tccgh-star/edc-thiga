@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { InboxView } from '../components/inbox/InboxView';
 import { SmartFilterBar } from '../components/ui/SmartFilterBar';
 import {
   applyBacklogPredicate,
@@ -191,10 +192,11 @@ describe('PulsePO v2 AI Smart Filters (Zod NL-to-Predicate + Proactive Pills)', 
     );
 
     expect(screen.getByText('Filtres IA')).toBeInTheDocument();
-    expect(
-      screen.getByText(/Prédicat suggéré par IA · Filtrage 100 % déterministe/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Filtre IA vérifié/i)).toBeInTheDocument();
     expect(screen.getByText('Segment : Enterprise')).toBeInTheDocument();
+
+    // Surgical Sparkles policy: single Sparkles icon on the AI Filters header badge only
+    expect(container.querySelectorAll('svg.lucide-sparkles')).toHaveLength(1);
 
     // Deterministic count badge must NEVER contain a sparkle icon
     const detCount = container.querySelector('[data-slot="deterministic-filter-count"]');
@@ -220,5 +222,34 @@ describe('PulsePO v2 AI Smart Filters (Zod NL-to-Predicate + Proactive Pills)', 
 
     fireEvent.click(screen.getByRole('button', { name: /Effacer/i }));
     expect(onClear).toHaveBeenCalled();
+  });
+
+  it('keeps matching feedback visible in InboxView when typing an NL query live before clicking Apply', () => {
+    window.localStorage.setItem('pulsepo_locale', 'fr');
+    const { container } = render(
+      <I18nProvider>
+        <InboxView
+          feedbacks={SAMPLE_FEEDBACKS}
+          features={SAMPLE_FEATURES}
+          trends={[]}
+          conflicts={SAMPLE_CONFLICTS}
+          highlightedFeedbackId={null}
+          onCreateFeedback={vi.fn()}
+          onImportedFile={vi.fn()}
+          onReleaseQuarantine={vi.fn()}
+          onSelectFeature={vi.fn()}
+          onHighlightFeedback={vi.fn()}
+        />
+      </I18nProvider>,
+    );
+
+    const input = screen.getByLabelText(/Filtre en langage naturel/i);
+    fireEvent.change(input, { target: { value: 'Enterprise churn > 50 k€' } });
+
+    // Live NL parsing must NOT collapse to 0 before clicking Apply
+    const detCount = container.querySelector('[data-slot="deterministic-filter-count"]');
+    expect(detCount?.textContent).toBe('1 / 3');
+    expect(screen.getByText(/NovaBank/)).toBeInTheDocument();
+    expect(screen.queryByText(/Studio Tempo/)).not.toBeInTheDocument();
   });
 });

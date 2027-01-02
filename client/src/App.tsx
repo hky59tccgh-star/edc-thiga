@@ -71,6 +71,8 @@ export default function App() {
         ws.reload();
       }
       setOpenImportOnEntry(false);
+      setSelectedFeatureId(null);
+      setHighlightedFeedbackId(null);
       setActiveTab('decisions');
       persistEnteredMode('demo');
       decisions.reload();
@@ -111,6 +113,7 @@ export default function App() {
       ws.reload();
       setOpenImportOnEntry(openImport);
       setSelectedFeatureId(null);
+      setHighlightedFeedbackId(null);
       setActiveTab(openImport ? 'inbox' : 'decisions');
       persistEnteredMode('live');
       decisions.reload();
@@ -146,6 +149,35 @@ export default function App() {
   function openStoryStudio(featureId: string) {
     setSelectedFeatureId(featureId);
     setActiveTab('stories');
+    const alreadyExists = ws.workspace?.stories.some((s) => s.feature_id === featureId);
+    if (!alreadyExists && !ws.isGeneratingStory) {
+      void ws.handleGenerateStory(featureId, 'hybrid');
+    }
+  }
+
+  function handleOpenImportFromDecisions() {
+    setOpenImportOnEntry(true);
+    setActiveTab('inbox');
+  }
+
+  async function handleAnalyzeAndSync() {
+    await ws.handleAnalyze();
+    decisions.reload();
+  }
+
+  async function handleCreateFeedbackAndSync(
+    payload: Parameters<typeof ws.handleCreateFeedback>[0],
+  ) {
+    const res = await ws.handleCreateFeedback(payload);
+    decisions.reload();
+    return res;
+  }
+
+  async function handleImportedFileAndSync(
+    result: Parameters<typeof ws.handleImportedFile>[0],
+  ) {
+    await ws.handleImportedFile(result);
+    decisions.reload();
   }
 
   function handlePmFeedbackSaved() {
@@ -197,6 +229,8 @@ export default function App() {
         onSelectTab={setActiveTab}
         onReturnHome={() => persistEnteredMode(null)}
         onResetDemo={() => {
+          setSelectedFeatureId(null);
+          setHighlightedFeedbackId(null);
           void ws.handleResetDemo().then(() => decisions.reload());
         }}
         onToggleCollapse={() => setRailCollapsed((prev) => !prev)}
@@ -207,9 +241,8 @@ export default function App() {
         <TopBar
           activeTab={activeTab}
           productName={data?.product_name ?? 'Kairo PM'}
-          summary={data?.summary ?? null}
           isAnalyzing={ws.isAnalyzing}
-          onAnalyze={() => void ws.handleAnalyze()}
+          onAnalyze={() => void handleAnalyzeAndSync()}
           onStartTour={handleStartTour}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
@@ -244,10 +277,13 @@ export default function App() {
                   lastSimulation={decisions.lastSimulation}
                   totalFeedbacks={data.summary.total_feedbacks}
                   atRiskArrEur={data.summary.at_risk_arr_eur}
+                  workspaceMode={workspaceMode}
                   onRetry={decisions.reload}
                   onActDecision={decisions.actOnDecision}
                   onSimulateIncoming={decisions.simulateIncoming}
                   onOpenDevilsAdvocate={jumpToFeature}
+                  onOpenStoryStudio={openStoryStudio}
+                  onOpenImport={handleOpenImportFromDecisions}
                   onJumpToFeedback={jumpToFeedback}
                   onJumpToEvidence={() => setActiveTab('inbox')}
                 />
@@ -255,7 +291,7 @@ export default function App() {
 
               {activeTab === 'inbox' && (
                 <InboxView
-                  key={`${workspaceMode}-${openImportOnEntry}`}
+                  key={workspaceMode}
                   feedbacks={data.feedbacks}
                   features={data.features}
                   trends={data.trends}
@@ -263,8 +299,8 @@ export default function App() {
                   highlightedFeedbackId={highlightedFeedbackId}
                   initialImportOpen={openImportOnEntry}
                   onConsumeInitialImport={() => setOpenImportOnEntry(false)}
-                  onCreateFeedback={ws.handleCreateFeedback}
-                  onImportedFile={ws.handleImportedFile}
+                  onCreateFeedback={handleCreateFeedbackAndSync}
+                  onImportedFile={handleImportedFileAndSync}
                   onReleaseQuarantine={ws.handleReleaseQuarantine}
                   onSelectFeature={jumpToFeature}
                   onHighlightFeedback={jumpToFeedback}
@@ -343,7 +379,15 @@ export default function App() {
                 />
               )}
 
-              {activeTab === 'integrations' && <ConnectorsPanel onMutatedWorkspace={ws.reload} />}
+              {activeTab === 'integrations' && (
+                <ConnectorsPanel
+                  features={data.features}
+                  onMutatedWorkspace={() => {
+                    ws.reload();
+                    decisions.reload();
+                  }}
+                />
+              )}
 
               {activeTab === 'developer' && <DeveloperPlaygroundView />}
             </>

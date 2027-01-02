@@ -20,6 +20,7 @@ interface InvariantFirewallProps {
   qaTestCount?: number;
   report: InvariantReport | null | undefined;
   trace?: PipelineTrace | null;
+  embedded?: boolean;
   onDraftExported?: (target: 'jira' | 'linear', storyId: string, qaCount: number) => void;
 }
 
@@ -27,6 +28,7 @@ export function InvariantFirewall({
   featureId,
   qaTestCount = 4,
   report,
+  embedded = false,
   onDraftExported,
 }: InvariantFirewallProps) {
   const { locale, t } = useI18n();
@@ -36,7 +38,10 @@ export function InvariantFirewall({
     target: 'jira' | 'linear';
     response: ConnectorExportResponse;
   } | null>(null);
-  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportErrorState, setExportErrorState] = useState<{
+    featureId: string;
+    message: string;
+  } | null>(null);
   const [copiedDraft, setCopiedDraft] = useState(false);
 
   const labelByCode = new Map(DEFAULT_INVARIANTS_I18N[locale].map((i) => [i.code, i.name]));
@@ -61,11 +66,15 @@ export function InvariantFirewall({
 
   const activeDraft =
     draftState && featureId && draftState.featureId === featureId ? draftState : null;
+  const exportError =
+    exportErrorState && featureId && exportErrorState.featureId === featureId
+      ? exportErrorState.message
+      : null;
 
   async function handleExportDraft(target: 'jira' | 'linear') {
     if (!featureId || exportingTarget) return;
     setExportingTarget(target);
-    setExportError(null);
+    setExportErrorState(null);
     setCopiedDraft(false);
     try {
       const response = await pulsepoApi.exportConnectorDraft({
@@ -74,7 +83,7 @@ export function InvariantFirewall({
         confirm_human: true,
       });
       if (response.error) {
-        setExportError(response.error);
+        setExportErrorState({ featureId, message: response.error });
         return;
       }
       setDraftState({ featureId, target, response });
@@ -82,7 +91,13 @@ export function InvariantFirewall({
       const count = response.payload?.pulsepo_metadata?.qa_test_case_count ?? qaTestCount;
       onDraftExported?.(target, storyId, count);
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : t('Échec de préparation du brouillon.', 'Failed to prepare draft.'));
+      setExportErrorState({
+        featureId,
+        message:
+          err instanceof Error
+            ? err.message
+            : t('Échec de préparation du brouillon.', 'Failed to prepare draft.'),
+      });
     } finally {
       setExportingTarget(null);
     }
@@ -91,10 +106,37 @@ export function InvariantFirewall({
   function handleCopyDraftJson() {
     if (!activeDraft) return;
     const raw = JSON.stringify(activeDraft.response.payload ?? activeDraft.response, null, 2);
-    void navigator.clipboard.writeText(raw).then(() => {
+    const markCopied = () => {
       setCopiedDraft(true);
       window.setTimeout(() => setCopiedDraft(false), 1800);
-    });
+    };
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(raw).then(markCopied).catch(() => {
+        try {
+          const el = document.createElement('textarea');
+          el.value = raw;
+          document.body.appendChild(el);
+          el.select();
+          document.execCommand('copy');
+          document.body.removeChild(el);
+          markCopied();
+        } catch {
+          // Ignore clipboard fallback failures
+        }
+      });
+      return;
+    }
+    try {
+      const el = document.createElement('textarea');
+      el.value = raw;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      markCopied();
+    } catch {
+      // Ignore clipboard fallback failures
+    }
   }
 
   const draftStoryId =
@@ -102,35 +144,37 @@ export function InvariantFirewall({
   const draftQaCount =
     activeDraft?.response.payload?.pulsepo_metadata?.qa_test_case_count ?? qaTestCount;
 
-  return (
-    <aside className="po-card sticky top-[72px] flex max-h-[calc(100vh-92px)] flex-col overflow-hidden">
-      <div className="flex-1 space-y-4 overflow-y-auto p-4 scrollbar-thin">
+  const body = (
+    <>
+      <div className="flex-1 space-y-3 overflow-y-auto p-4 scrollbar-thin">
         <div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#059669]" />
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
-                {t('Prêt pour le sprint (DoR)', 'Definition of Ready')}
-              </h3>
+          {!embedded && (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-[#059669]" />
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
+                  {t('Prêt pour le sprint (DoR)', 'Definition of Ready')}
+                </h3>
+              </div>
+              {report ? (
+                <span
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+                    allPassed
+                      ? 'border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                      : 'border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
+                  }`}
+                >
+                  {passedCount}/{totalCount} {allPassed ? t('Prêt', 'Ready') : t('À revoir', 'Review')}
+                </span>
+              ) : (
+                <span className="rounded-full border border-[#E8E1DA] bg-[#FFFCF9] px-2 py-0.5 text-[10px] text-[#737373]">
+                  {t('En attente', 'Pending')}
+                </span>
+              )}
             </div>
-            {report ? (
-              <span
-                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
-                  allPassed
-                    ? 'border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
-                    : 'border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
-                }`}
-              >
-                {passedCount}/{totalCount} {allPassed ? t('Prêt', 'Ready') : t('À revoir', 'Review')}
-              </span>
-            ) : (
-              <span className="rounded-full border border-[#E8E1DA] bg-[#FFFCF9] px-2 py-0.5 text-[10px] text-[#737373]">
-                {t('En attente', 'Pending')}
-              </span>
-            )}
-          </div>
+          )}
 
-          <p className="mt-1 text-[11px] text-[#737373]">
+          <p className={`${embedded ? '' : 'mt-1'} text-[11px] text-[#737373]`}>
             {t(
               'Vérification automatique de la complétude avant passage en développement.',
               'Automatic completeness check before handing off to engineering.',
@@ -242,6 +286,16 @@ export function InvariantFirewall({
           </button>
         </div>
       </div>
+    </>
+  );
+
+  if (embedded) {
+    return <div className="flex flex-1 flex-col overflow-hidden">{body}</div>;
+  }
+
+  return (
+    <aside className="po-card flex flex-col overflow-hidden lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-92px)]">
+      {body}
     </aside>
   );
 }

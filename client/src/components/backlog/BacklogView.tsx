@@ -76,6 +76,7 @@ export function BacklogView({
 }: BacklogViewProps) {
   const { locale, t } = useI18n();
   const [viewMode, setViewMode] = useState<'matrix' | 'kanban'>('matrix');
+  const [backlogFilterInput, setBacklogFilterInput] = useState('');
   const [aiPredicate, setAiPredicate] = useState<BacklogFilterPredicate>({});
   const [activeSuggestionId, setActiveSuggestionId] = useState<string | null>(null);
 
@@ -121,15 +122,48 @@ export function BacklogView({
     () => buildBacklogPredicateChips(aiPredicate, locale),
     [aiPredicate, locale],
   );
-  const displayedFeatures = useMemo(
-    () =>
+  const displayedFeatures = useMemo(() => {
+    let list =
       activeAiChips.length > 0
         ? applyBacklogPredicate(sortedFeatures, feedbacks, aiPredicate)
-        : sortedFeatures,
-    [sortedFeatures, feedbacks, aiPredicate, activeAiChips.length],
-  );
+        : sortedFeatures;
 
-  const effectiveSelectedId = selectedFeatureId ?? displayedFeatures[0]?.id ?? sortedFeatures[0]?.id ?? null;
+    const trimmed = backlogFilterInput.trim();
+    if (!trimmed) return list;
+
+    const liveCompiled = parseBacklogFilterQuery(trimmed, locale);
+    const p = liveCompiled.predicate;
+    const hasStructuredCriteria = Boolean(
+      p.moscow ||
+        p.only_security ||
+        p.only_unvalidated_effort ||
+        p.only_single_customer ||
+        p.only_oversized_split ||
+        typeof p.min_arr_eur === 'number' ||
+        typeof p.max_story_points === 'number',
+    );
+    const hasOperatorToken = /[<>€]|>=|<=|\d+\s*(?:k|pts?)\b/i.test(trimmed);
+    if (liveCompiled.matched && (hasStructuredCriteria || hasOperatorToken)) {
+      list = applyBacklogPredicate(list, feedbacks, p);
+    } else {
+      const q = trimmed.replace(/[[\]]/g, '').toLowerCase();
+      list = list.filter(
+        (feat) =>
+          feat.id.toLowerCase().includes(q) ||
+          feat.title.toLowerCase().includes(q) ||
+          (feat.theme ?? '').toLowerCase().includes(q) ||
+          (feat.description ?? '').toLowerCase().includes(q),
+      );
+    }
+    return list;
+  }, [sortedFeatures, feedbacks, aiPredicate, activeAiChips.length, backlogFilterInput, locale]);
+
+  const validSelectedId =
+    selectedFeatureId && features.some((f) => f.id === selectedFeatureId)
+      ? selectedFeatureId
+      : null;
+  const effectiveSelectedId =
+    validSelectedId ?? displayedFeatures[0]?.id ?? sortedFeatures[0]?.id ?? null;
   const selectedIndex = displayedFeatures.findIndex((f) => f.id === effectiveSelectedId);
   const selectedFeature =
     selectedIndex >= 0
@@ -187,6 +221,7 @@ export function BacklogView({
       {sortedFeatures.length > 0 && (
         <>
           <CapacityGauge
+            compact
             mustPoints={moscowMetrics.mustPts}
             sprintCapacity={moscowMetrics.cap}
             mustRatioPct={moscowMetrics.mustRatioPct}
@@ -209,7 +244,10 @@ export function BacklogView({
             activeSuggestionId={activeSuggestionId}
             activeChips={activeAiChips}
             parseQuery={(nl) => parseBacklogFilterQuery(nl, locale)}
+            inputValue={backlogFilterInput}
+            onInputChange={setBacklogFilterInput}
             onSelectSuggestion={(suggestion) => {
+              setBacklogFilterInput('');
               if (!suggestion) {
                 setActiveSuggestionId(null);
                 setAiPredicate({});
@@ -221,13 +259,15 @@ export function BacklogView({
             onApplyCompiled={(compiled) => {
               setActiveSuggestionId(null);
               setAiPredicate(compiled.predicate);
+              setBacklogFilterInput('');
             }}
             onClear={() => {
               setActiveSuggestionId(null);
               setAiPredicate({});
+              setBacklogFilterInput('');
             }}
             resultCountLabel={
-              activeAiChips.length > 0
+              activeAiChips.length > 0 || backlogFilterInput.trim() !== ''
                 ? t(
                     `${displayedFeatures.length} / ${sortedFeatures.length} sujets`,
                     `${displayedFeatures.length} / ${sortedFeatures.length} items`,
@@ -240,10 +280,10 @@ export function BacklogView({
 
       {sortedFeatures.length === 0 ? (
         <EmptyState
-          title={t('Aucune feature priorisée', 'No prioritized features')}
+          title={t('Aucun sujet priorisé pour le moment', 'No prioritized items yet')}
           description={t(
-            'Ajoutez des feedbacks ou lancez l’analyse pour synthétiser et scorer le backlog.',
-            'Add feedback or run analysis to synthesize and score the backlog.',
+            'Importez des retours clients dans le Fil de preuves (CSV/JSON ou saisie manuelle), puis cliquez sur « Analyser » dans la barre supérieure pour regrouper et scorer votre backlog.',
+            'Import customer feedback in the Evidence Thread (CSV/JSON or manual entry), then click "Analyze" in the top bar to cluster and score your backlog.',
           )}
         />
       ) : (
@@ -309,6 +349,7 @@ export function BacklogView({
                   onClick={() => {
                     setActiveSuggestionId(null);
                     setAiPredicate({});
+                    setBacklogFilterInput('');
                   }}
                   className="rounded-lg bg-[#C50041] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#5E0028]"
                 >

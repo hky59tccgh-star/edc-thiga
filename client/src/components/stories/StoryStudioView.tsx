@@ -1,7 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Check, Copy, FileCode2, Send, Sparkles } from 'lucide-react';
-import { DynamicPatchRenderer } from '../../genui/DynamicPatchRenderer';
-import type { UIPatch } from '../../genui/schemas';
+import { useState } from 'react';
+import { Check, Copy, FileCode2, ShieldCheck, Sparkles } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
 import type { GenerateStoryResponse, HarnessFeedbackResponse } from '../../types/api';
 import type {
@@ -12,8 +10,8 @@ import type {
   UserStory,
 } from '../../types/domain';
 import { storyToMarkdown } from '../../utils/format';
-import { EmptyState } from '../common/EmptyState';
-import { AiSparkleBadge, SurfaceCard } from '../ui/primitives';
+import { EmptyState, LoadingPanel } from '../common/EmptyState';
+import { SectionBadge } from '../ui/primitives';
 import { DoRAmbiguityPanel } from './DoRAmbiguityPanel';
 import { InvariantFirewall } from './InvariantFirewall';
 import { StoryCard } from './StoryCard';
@@ -35,7 +33,6 @@ interface StoryStudioViewProps {
 
 export function StoryStudioView({
   features,
-  feedbacks = [],
   stories,
   selectedFeatureId,
   latestGeneration,
@@ -49,11 +46,13 @@ export function StoryStudioView({
 }: StoryStudioViewProps) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
-  const [copilotPrompt, setCopilotPrompt] = useState('');
-  const [comparisonVisible, setComparisonVisible] = useState(false);
-  const [submittedQuestion, setSubmittedQuestion] = useState<string | null>(null);
+  const [dorTab, setDorTab] = useState<'quality' | 'refinement'>('quality');
+  const [resolvedQuestionIds, setResolvedQuestionIds] = useState<Record<string, boolean>>({});
 
-  const effectiveFeatureId = selectedFeatureId ?? features[0]?.id ?? null;
+  const effectiveFeatureId =
+    selectedFeatureId && features.some((f) => f.id === selectedFeatureId)
+      ? selectedFeatureId
+      : features[0]?.id ?? null;
   const activeFeature = features.find((f) => f.id === effectiveFeatureId);
 
   const activeStory =
@@ -69,78 +68,41 @@ export function StoryStudioView({
   const activeDor =
     latestGeneration?.story.feature_id === effectiveFeatureId ? latestGeneration.dor ?? null : null;
 
-  const comparisonPatches = useMemo<UIPatch[]>(() => {
-    if (!comparisonVisible) return [];
-    const ent = feedbacks.filter((f) => !f.quarantined && f.segment === 'enterprise');
-    const smb = feedbacks.filter((f) => !f.quarantined && f.segment === 'smb');
-    const entCompanies = new Set(ent.map((f) => f.company)).size || 4;
-    const smbCompanies = new Set(smb.map((f) => f.company)).size || 12;
-    const entArr = ent.reduce((sum, f) => sum + (f.arr_eur || 0), 0) || 125000;
-    const smbArr = smb.reduce((sum, f) => sum + (f.arr_eur || 0), 0) || 34000;
+  const totalChecks = activeReport?.total_checks ?? activeReport?.checks?.length ?? 8;
+  const passedChecks = activeReport
+    ? (activeReport.total_passed ?? activeReport.checks.filter((c) => c.passed).length)
+    : 0;
+  const allChecksPassed = Boolean(activeReport && activeReport.passed && passedChecks === totalChecks);
 
-    return [
-      {
-        op: 'upsert_node',
-        node_id: 'story-copilot-comparison',
-        component: 'ComparisonSplitCard',
-        props: {
-          title:
-            submittedQuestion ||
-            t('Comparatif Enterprise vs SMB', 'Enterprise vs SMB Comparison'),
-          subtitle: activeFeature
-            ? t(
-                `Contexte : ${activeFeature.title}`,
-                `Context: ${activeFeature.title}`,
-              )
-            : undefined,
-          columns: [
-            {
-              segment_label: 'Enterprise',
-              accounts_count: entCompanies,
-              arr_eur: entArr,
-              top_requests: [
-                t('SSO SAML 2.0 & provisionnement SCIM', 'SAML 2.0 SSO & SCIM provisioning'),
-                t('Journal d’audit exportable SOC2', 'SOC2 exportable audit trail'),
-              ],
-              key_quote:
-                ent[0]?.text ??
-                t(
-                  'Sans SSO SAML avant l’audit, le renouvellement annuel est bloqué.',
-                  'Without SAML SSO before audit, annual renewal is blocked.',
-                ),
-            },
-            {
-              segment_label: 'SMB / Self-serve',
-              accounts_count: smbCompanies,
-              arr_eur: smbArr,
-              top_requests: [
-                t('Onboarding rapide sans configuration IT', 'Fast onboarding with zero IT setup'),
-                t('Templates de roadmap prêts à l’emploi', 'Ready-to-use roadmap templates'),
-              ],
-              key_quote:
-                smb[0]?.text ??
-                t(
-                  'Nous voulons démarrer en 5 minutes avec des modèles pré-remplis.',
-                  'We want to start in 5 minutes with pre-filled templates.',
-                ),
-            },
-          ],
-          recommendation_summary: t(
-            'Livrer le Lot 1 sécurité Enterprise (5 pts) en Must pour sécuriser le revenu à risque, tout en conservant le flux d’onboarding SMB sans friction par défaut.',
-            'Deliver Enterprise security Slice 1 (5 pts) as Must to protect at-risk revenue, while keeping the default SMB onboarding frictionless.',
-          ),
-        },
-      },
-    ];
-  }, [activeFeature, comparisonVisible, feedbacks, submittedQuestion, t]);
+  const questionIds = effectiveFeatureId
+    ? [
+        `${effectiveFeatureId}-tech-0`,
+        `${effectiveFeatureId}-tech-1`,
+        `${effectiveFeatureId}-design-0`,
+      ]
+    : [];
+  const resolvedCount = questionIds.filter((id) => Boolean(resolvedQuestionIds[id])).length;
+  const openQuestionsCount = Math.max(0, questionIds.length - resolvedCount);
 
-  function handleRunComparison(promptText?: string) {
-    const q = (promptText ?? copilotPrompt).trim();
-    setSubmittedQuestion(
-      q || t('Comparer Enterprise vs SMB sur ce sujet', 'Compare Enterprise vs SMB on this item'),
-    );
-    setComparisonVisible(true);
-    if (!promptText) setCopilotPrompt('');
+  const readinessBadge = !activeReport
+    ? { tone: 'sand' as const, label: t('En attente', 'Pending') }
+    : !allChecksPassed
+      ? {
+          tone: 'danger' as const,
+          label: `${passedChecks}/${totalChecks} · ${t('À revoir', 'Review')}`,
+        }
+      : openQuestionsCount > 0
+        ? {
+            tone: 'amber' as const,
+            label: `${passedChecks}/${totalChecks} · ${openQuestionsCount} ${t('Q. ouvertes', 'open Q')}`,
+          }
+        : {
+            tone: 'emerald' as const,
+            label: `${passedChecks}/${totalChecks} · ${t('Prêt (DoR)', 'Ready (DoR)')}`,
+          };
+
+  function handleToggleResolvedQuestion(id: string) {
+    setResolvedQuestionIds((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
   async function handleCopyMarkdown() {
@@ -232,6 +194,10 @@ export function StoryStudioView({
               onJumpToFeedback={onJumpToFeedback}
               onHarnessSignal={onHarnessSignal}
             />
+          ) : isGenerating ? (
+            <LoadingPanel
+              label={t('Rédaction de la User Story en cours…', 'Drafting User Story…')}
+            />
           ) : (
             <EmptyState
               icon={<FileCode2 className="h-5 w-5 text-[#C50041]" />}
@@ -255,77 +221,108 @@ export function StoryStudioView({
               }
             />
           )}
-
-          {/* Inline Copilot Bar rendering a Zod-validated ComparisonSplitCard */}
-          <SurfaceCard tone="ivory" className="space-y-3 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <AiSparkleBadge label={t('Copilote IA', 'AI Copilot')} tone="rose" />
-                <span className="text-xs font-semibold text-[#1B0442]">
-                  {t(
-                    'Vue comparative dynamique (Enterprise vs SMB)',
-                    'Dynamic comparison card (Enterprise vs SMB)',
-                  )}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  handleRunComparison(
-                    t('Comparer Enterprise vs SMB', 'Compare Enterprise vs SMB'),
-                  )
-                }
-                className="inline-flex items-center gap-1 rounded-full border border-[#5E0028]/25 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#5E0028] transition hover:bg-[#FAE9F0]"
-              >
-                <Sparkles className="h-3 w-3 text-[#C50041]" aria-hidden="true" />
-                {t('Comparer Enterprise vs SMB', 'Compare Enterprise vs SMB')}
-              </button>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleRunComparison();
-              }}
-              className="flex gap-2"
-            >
-              <input
-                type="text"
-                value={copilotPrompt}
-                onChange={(e) => setCopilotPrompt(e.target.value)}
-                placeholder={t(
-                  'Posez une question comparative au Copilote IA (ex. impact Enterprise vs SMB)…',
-                  'Ask the AI Copilot for a comparison (e.g. Enterprise vs SMB impact)…',
-                )}
-                className="flex-1 rounded-lg border border-[#E8E1DA] bg-white px-3 py-2 text-xs text-[#1A1A1A] placeholder:text-[#737373] focus:border-[#C50041] focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#5E0028] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#C50041]"
-              >
-                <Send className="h-3.5 w-3.5" />
-                <span>{t('Comparer', 'Compare')}</span>
-              </button>
-            </form>
-
-            {comparisonPatches.length > 0 && (
-              <DynamicPatchRenderer patches={comparisonPatches} />
-            )}
-          </SurfaceCard>
         </div>
 
-        <div className="space-y-4 lg:col-span-4">
-          <DoRAmbiguityPanel
-            featureId={effectiveFeatureId}
-            storyPoints={activeStory?.story_points ?? activeFeature?.story_points}
-            initialDor={activeDor}
-          />
-          <InvariantFirewall
-            featureId={effectiveFeatureId}
-            qaTestCount={activeStory?.test_cases?.length ?? 4}
-            report={activeReport}
-            onDraftExported={onDraftExported}
-          />
+        <div className="lg:col-span-4">
+          <aside
+            aria-label={t('Definition of Ready', 'Definition of Ready')}
+            className="po-card flex flex-col overflow-hidden lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-92px)]"
+          >
+            {/* Unified Single DoR Header + Coherent Readiness Badge */}
+            <div className="shrink-0 space-y-3 border-b border-[#E8E1DA] bg-white px-4 pt-4 pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-[#059669]" />
+                  <h3 className="font-display text-xs font-bold uppercase tracking-wide text-[#1B0442]">
+                    Definition of Ready
+                  </h3>
+                </div>
+                <SectionBadge tone={readinessBadge.tone}>
+                  <span className="font-mono tabular-nums">{readinessBadge.label}</span>
+                </SectionBadge>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label={t('Onglets Definition of Ready', 'Definition of Ready tabs')}
+                className="grid grid-cols-2 gap-1 rounded-xl border border-[#E8E1DA] bg-[#F7F3EF] p-1"
+              >
+                <button
+                  id="dor-tab-quality"
+                  type="button"
+                  role="tab"
+                  aria-selected={dorTab === 'quality'}
+                  aria-controls="dor-panel-quality"
+                  onClick={() => setDorTab('quality')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                    dorTab === 'quality'
+                      ? 'bg-white text-[#1B0442] shadow-2xs'
+                      : 'text-[#615C6B] hover:text-[#1B0442]'
+                  }`}
+                >
+                  <span>{t('Qualité & Export', 'Quality & Export')}</span>
+                  {activeReport && (
+                    <span className="rounded-full bg-[#F7F3EF] px-1.5 py-0.2 font-mono text-[10px] tabular-nums">
+                      {passedChecks}/{totalChecks}
+                    </span>
+                  )}
+                </button>
+                <button
+                  id="dor-tab-refinement"
+                  type="button"
+                  role="tab"
+                  aria-selected={dorTab === 'refinement'}
+                  aria-controls="dor-panel-refinement"
+                  onClick={() => setDorTab('refinement')}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                    dorTab === 'refinement'
+                      ? 'bg-white text-[#1B0442] shadow-2xs'
+                      : 'text-[#615C6B] hover:text-[#1B0442]'
+                  }`}
+                >
+                  <span>Refinement (DoR)</span>
+                  {effectiveFeatureId && (
+                    <span className="rounded-full bg-[#F7F3EF] px-1.5 py-0.2 font-mono text-[10px] tabular-nums">
+                      {resolvedCount}/{questionIds.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {dorTab === 'quality' ? (
+              <div
+                id="dor-panel-quality"
+                role="tabpanel"
+                aria-labelledby="dor-tab-quality"
+                className="flex flex-1 flex-col overflow-hidden"
+              >
+                <InvariantFirewall
+                  embedded
+                  featureId={effectiveFeatureId}
+                  qaTestCount={activeStory?.test_cases?.length ?? 4}
+                  report={activeReport}
+                  onDraftExported={onDraftExported}
+                />
+              </div>
+            ) : (
+              <div
+                id="dor-panel-refinement"
+                role="tabpanel"
+                aria-labelledby="dor-tab-refinement"
+                className="flex-1 overflow-y-auto p-4 scrollbar-thin"
+              >
+                <DoRAmbiguityPanel
+                  embedded
+                  featureId={effectiveFeatureId}
+                  storyPoints={activeStory?.story_points ?? activeFeature?.story_points}
+                  initialDor={activeDor}
+                  resolvedIds={resolvedQuestionIds}
+                  onToggleResolved={handleToggleResolvedQuestion}
+                />
+              </div>
+            )}
+          </aside>
         </div>
       </div>
     </div>

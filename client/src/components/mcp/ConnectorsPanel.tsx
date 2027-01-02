@@ -1,9 +1,11 @@
-import { ArrowDownLeft, ArrowUpRight, CheckCircle2, Download, Plug, Send } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CheckCircle2, Download, Plug, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { pulsepoApi } from '../../api/pulsepo';
 import { useI18n } from '../../i18n/I18nContext';
+import type { FeatureItem } from '../../types/domain';
 
 interface ConnectorsPanelProps {
+  features?: FeatureItem[];
   onMutatedWorkspace: () => void;
 }
 
@@ -16,11 +18,15 @@ interface ConnectorInfo {
   mode: string;
 }
 
-export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
+export function ConnectorsPanel({ features, onMutatedWorkspace }: ConnectorsPanelProps) {
   const { t } = useI18n();
   const [connectors, setConnectors] = useState<ConnectorInfo[]>([]);
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<{ text: string; isError?: boolean } | null>(null);
+
+  const primaryFeature = features?.[0] ?? null;
+  const targetFeatureId = features ? (primaryFeature?.id ?? null) : 'FEAT-01';
+  const draftDisabled = busyAction !== null || targetFeatureId === null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,10 +44,13 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
     setActionFeedback(null);
     try {
       await pulsepoApi.callConnectorEndpoint<unknown>(endpoint, body);
-      setActionFeedback(okMessage);
+      setActionFeedback({ text: okMessage });
       if (mutates) onMutatedWorkspace();
     } catch (err) {
-      setActionFeedback(err instanceof Error ? err.message : t('Action impossible pour le moment.', 'Action failed.'));
+      setActionFeedback({
+        text: err instanceof Error ? err.message : t('Action impossible pour le moment.', 'Action failed.'),
+        isError: true,
+      });
     } finally {
       setBusyAction(null);
     }
@@ -149,21 +158,30 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
 
           <button
             type="button"
-            disabled={busyAction !== null}
-            onClick={() =>
+            disabled={draftDisabled}
+            onClick={() => {
+              if (!targetFeatureId) return;
               void runQuickAction(
                 'jira_draft',
                 '/api/connectors/export',
-                { target: 'jira', feature_id: 'FEAT-01', confirm_human: true },
-                t('Brouillon Jira préparé pour le sujet prioritaire avec ses critères QA.', 'Jira draft prepared for the top priority item with QA criteria.'),
-              )
-            }
+                { target: 'jira', feature_id: targetFeatureId, confirm_human: true },
+                t(
+                  `Brouillon Jira préparé pour ${primaryFeature?.title ?? targetFeatureId} avec ses critères QA.`,
+                  `Jira draft prepared for ${primaryFeature?.title ?? targetFeatureId} with QA criteria.`,
+                ),
+              );
+            }}
             className="flex items-center justify-between gap-2 rounded-xl border border-[#E8E1DA] bg-white p-3.5 text-left text-xs transition hover:border-[#C50041]/40 hover:bg-[#FFFCF9] disabled:opacity-50"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-[#1A1A1A]">{t('Préparer un brouillon Jira', 'Prepare Jira draft')}</p>
-              <p className="mt-0.5 text-[11px] text-[#615C6B]">
-                {t('User Story + critères Gherkin + QA', 'User Story + Gherkin criteria + QA')}
+              <p className="mt-0.5 truncate text-[11px] text-[#615C6B]">
+                {targetFeatureId
+                  ? t(
+                      `${primaryFeature?.title ?? targetFeatureId} · User Story + QA`,
+                      `${primaryFeature?.title ?? targetFeatureId} · User Story + QA`,
+                    )
+                  : t('Importez un retour pour activer l’export', 'Import feedback to enable draft export')}
               </p>
             </div>
             <ArrowUpRight className="h-4 w-4 shrink-0 text-[#C50041]" />
@@ -171,21 +189,30 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
 
           <button
             type="button"
-            disabled={busyAction !== null}
-            onClick={() =>
+            disabled={draftDisabled}
+            onClick={() => {
+              if (!targetFeatureId) return;
               void runQuickAction(
                 'linear_draft',
                 '/api/connectors/export',
-                { target: 'linear', feature_id: 'FEAT-01', confirm_human: true },
-                t('Brouillon Linear préparé avec estimation et sources clients.', 'Linear draft prepared with estimate and customer sources.'),
-              )
-            }
+                { target: 'linear', feature_id: targetFeatureId, confirm_human: true },
+                t(
+                  `Brouillon Linear préparé pour ${primaryFeature?.title ?? targetFeatureId} avec estimation et sources clients.`,
+                  `Linear draft prepared for ${primaryFeature?.title ?? targetFeatureId} with estimate and customer sources.`,
+                ),
+              );
+            }}
             className="flex items-center justify-between gap-2 rounded-xl border border-[#E8E1DA] bg-white p-3.5 text-left text-xs transition hover:border-[#C50041]/40 hover:bg-[#FFFCF9] disabled:opacity-50"
           >
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-[#1A1A1A]">{t('Préparer un brouillon Linear', 'Prepare Linear draft')}</p>
-              <p className="mt-0.5 text-[11px] text-[#615C6B]">
-                {t('Ticket brouillon prêt à valider', 'Draft issue ready for review')}
+              <p className="mt-0.5 truncate text-[11px] text-[#615C6B]">
+                {targetFeatureId
+                  ? t(
+                      `${primaryFeature?.title ?? targetFeatureId} · Ticket brouillon`,
+                      `${primaryFeature?.title ?? targetFeatureId} · Draft issue`,
+                    )
+                  : t('Importez un retour pour activer l’export', 'Import feedback to enable draft export')}
               </p>
             </div>
             <ArrowUpRight className="h-4 w-4 shrink-0 text-[#C50041]" />
@@ -193,9 +220,20 @@ export function ConnectorsPanel({ onMutatedWorkspace }: ConnectorsPanelProps) {
         </div>
 
         {actionFeedback && (
-          <div className="flex items-center gap-2 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs font-medium text-[#047857]">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" />
-            <span>{actionFeedback}</span>
+          <div
+            role={actionFeedback.isError ? 'alert' : 'status'}
+            className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
+              actionFeedback.isError
+                ? 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
+                : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+            }`}
+          >
+            {actionFeedback.isError ? (
+              <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC2626]" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
+            )}
+            <span>{actionFeedback.text}</span>
           </div>
         )}
       </section>

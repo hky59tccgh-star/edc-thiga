@@ -1,4 +1,5 @@
-import { ShieldCheck, Sparkles, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Search, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
 import type {
   CompiledFilterResult,
@@ -17,13 +18,16 @@ interface SmartFilterBarProps<TPredicate> {
   onSelectSuggestion: (suggestion: ProactiveFilterSuggestion<TPredicate> | null) => void;
   onApplyCompiled: (result: CompiledFilterResult<TPredicate>) => void;
   onClear: () => void;
+  inputValue?: string;
+  onInputChange?: (value: string) => void;
   resultCountLabel?: string;
+  footer?: ReactNode;
 }
 
 /**
  * Thiga 2026 AI Smart Filter Bar:
- * - Sparkles appear ONLY on the AI filter badge and proactive AI suggestion labels.
- * - Deterministic counts and compiled predicate chips carry ZERO sparkles.
+ * - Single Sparkles icon on the AI filter badge only.
+ * - Deterministic counts, Apply CTA, suggestion pills, and predicate chips carry ZERO sparkles.
  */
 export function SmartFilterBar<TPredicate>({
   placeholder,
@@ -34,11 +38,20 @@ export function SmartFilterBar<TPredicate>({
   onSelectSuggestion,
   onApplyCompiled,
   onClear,
+  inputValue,
+  onInputChange,
   resultCountLabel,
+  footer,
 }: SmartFilterBarProps<TPredicate>) {
   const { t } = useI18n();
-  const [nlInput, setNlInput] = useState('');
+  const [internalInput, setInternalInput] = useState('');
   const [noMatchHint, setNoMatchHint] = useState(false);
+  const nlInput = inputValue !== undefined ? inputValue : internalInput;
+
+  function setInput(next: string) {
+    if (inputValue === undefined) setInternalInput(next);
+    onInputChange?.(next);
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -50,36 +63,41 @@ export function SmartFilterBar<TPredicate>({
     }
     const compiled = parseQuery(trimmed);
     if (!compiled.matched) {
-      setNoMatchHint(true);
+      if (!onInputChange) setNoMatchHint(true);
       return;
     }
     setNoMatchHint(false);
+    if (inputValue === undefined) setInternalInput('');
     onApplyCompiled(compiled);
   }
 
   function handleClearAll() {
-    setNlInput('');
+    setInput('');
     setNoMatchHint(false);
     onClear();
   }
 
   return (
     <SurfaceCard tone="ivory" className="space-y-2.5 p-3.5">
-      {/* Row 1: AI Smart Filter NL-to-Predicate Input */}
+      {/* Row 1: Unified Instant Search + AI Smart Filter Input */}
       <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2">
         <AiSparkleBadge label={t('Filtres IA', 'AI Filters')} tone="rose" size="sm" />
 
-        <div className="min-w-[220px] flex-1">
+        <div className="relative min-w-[200px] flex-1">
+          <Search
+            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737373]"
+            aria-hidden="true"
+          />
           <input
             type="text"
             value={nlInput}
             onChange={(e) => {
-              setNlInput(e.target.value);
+              setInput(e.target.value);
               if (noMatchHint) setNoMatchHint(false);
             }}
             aria-label={t('Filtre en langage naturel', 'Natural language filter')}
             placeholder={placeholder}
-            className="w-full rounded-lg border border-[#E8E1DA] bg-white px-3 py-1.5 text-xs text-[#1A1A1A] placeholder:text-[#737373] focus:border-[#C50041] focus:outline-none"
+            className="w-full rounded-lg border border-[#E8E1DA] bg-white py-1.5 pl-8 pr-3 text-xs text-[#1A1A1A] placeholder:text-[#737373] focus:border-[#C50041] focus:outline-none"
           />
         </div>
 
@@ -87,7 +105,6 @@ export function SmartFilterBar<TPredicate>({
           type="submit"
           className="inline-flex items-center gap-1.5 rounded-lg bg-[#5E0028] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#C50041]"
         >
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
           <span>{t('Appliquer', 'Apply')}</span>
         </button>
 
@@ -110,11 +127,11 @@ export function SmartFilterBar<TPredicate>({
         </p>
       )}
 
-      {/* Row 2: Proactive AI Anomaly Suggestion Pills */}
+      {/* Row 2: Proactive Suggestion Pills (sparkle-free) */}
       {suggestions.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-medium text-[#615C6B]">
-            {t('Suggestions détectées :', 'Detected suggestions:')}
+            {t('Suggestions :', 'Suggestions:')}
           </span>
           {suggestions.map((item) => {
             const isActive = activeSuggestionId === item.id;
@@ -125,7 +142,7 @@ export function SmartFilterBar<TPredicate>({
                 aria-pressed={isActive}
                 onClick={() => {
                   setNoMatchHint(false);
-                  setNlInput('');
+                  setInput('');
                   onSelectSuggestion(isActive ? null : item);
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
@@ -134,10 +151,6 @@ export function SmartFilterBar<TPredicate>({
                     : 'border-[#E8E1DA] bg-white text-[#1B0442] hover:border-[#C50041]/45 hover:bg-[#FAE9F0]/45'
                 }`}
               >
-                <Sparkles
-                  className={`h-3 w-3 shrink-0 ${isActive ? 'text-[#C50041]' : 'text-[#5E0028]'}`}
-                  aria-hidden="true"
-                />
                 <span>{item.label}</span>
                 <span
                   data-slot="suggestion-count"
@@ -155,7 +168,7 @@ export function SmartFilterBar<TPredicate>({
         </div>
       )}
 
-      {/* Row 3: Compiled Deterministic Predicate Chips */}
+      {/* Row 3: Compiled Verified AI Predicate Chips */}
       {activeChips.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8E1DA]/80 pt-2">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -180,11 +193,14 @@ export function SmartFilterBar<TPredicate>({
 
           <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#047857]">
             <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-            {t(
-              'Prédicat suggéré par IA · Filtrage 100 % déterministe',
-              'AI-suggested predicate · 100% deterministic filtering',
-            )}
+            {t('Filtre IA vérifié', 'Verified AI filter')}
           </span>
+        </div>
+      )}
+
+      {footer && (
+        <div className="border-t border-[#E8E1DA]/80 pt-2.5">
+          {footer}
         </div>
       )}
     </SurfaceCard>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nContext';
 import { FRAMEWORK_I18N, STRATEGY_I18N } from '../../i18n/messages';
 import type { StrategyWeights } from '../../types/api';
@@ -56,36 +56,81 @@ export function StrategyBar({
   }
 
   return (
-    <section className="po-card space-y-3.5 p-4">
+    <section className="po-card space-y-2.5 px-3.5 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-[#1A1A1A]">
-            {t('Scénarios de priorisation (What-If)', 'Prioritization Scenarios (What-If)')}
-          </h2>
-          <p className="text-[11px] text-[#737373]">
-            {t(
-              'Simulez l’impact de vos objectifs trimestriels sur l’ordre du backlog et le prochain sprint',
-              'Simulate how quarterly business goals reshape backlog ranking and the next sprint',
-            )}
-          </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#615C6B]">
+            {t('Stratégie', 'Strategy')}
+          </span>
+          {STRATEGY_PRESETS.map((preset) => {
+            const active = activePreset === preset.id;
+            const localized = STRATEGY_I18N[locale][preset.id];
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={isPrioritizing}
+                title={localized.subtitle}
+                aria-pressed={active}
+                onClick={() => handlePresetClick(preset.id)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+                  active
+                    ? 'border-[#C50041] bg-[#FAE9F0] text-[#5E0028]'
+                    : 'border-[#E8E1DA] bg-white text-[#1A1A1A] hover:border-[#D8CEC5] hover:bg-[#FFFCF9]'
+                }`}
+              >
+                {active && <span className="h-1.5 w-1.5 rounded-full bg-[#C50041]" />}
+                <span>{localized.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-2">
-          {typeof recommendedSprintPoints === 'number' && typeof sprintCapacity === 'number' && (
-            <span className="rounded-lg border border-[#059669]/25 bg-[#059669]/8 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#059669] tabular-nums">
-              {t('Sprint conseillé :', 'Recommended sprint:')} {recommendedSprintPoints}/{sprintCapacity} pts
+        <div className="flex flex-wrap items-center gap-2">
+          {isPrioritizing && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#C50041]">
+              <RefreshCw className="h-3 w-3 animate-spin" aria-hidden="true" />
+              {t('Recalcul en cours…', 'Recomputing…')}
             </span>
           )}
+
+          <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#615C6B]">
+            <span className="hidden sm:inline">{t('Tri :', 'Sort:')}</span>
+            <select
+              aria-label={t('Méthode de tri du backlog', 'Backlog prioritization framework')}
+              value={activeFramework}
+              onChange={(e) => onSelectFramework(e.target.value as PrioritizationFramework)}
+              className="rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-2.5 py-1 text-xs font-semibold text-[#1B0442] focus:border-[#C50041] focus:bg-white focus:outline-none"
+            >
+              {FRAMEWORKS.map((fw) => (
+                <option key={fw.id} value={fw.id}>
+                  {FRAMEWORK_I18N[locale][fw.id].label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {typeof recommendedSprintPoints === 'number' && typeof sprintCapacity === 'number' && (
+            <span className="rounded-lg border border-[#059669]/25 bg-[#059669]/8 px-2 py-1 font-mono text-[11px] font-semibold text-[#059669] tabular-nums">
+              Sprint {recommendedSprintPoints}/{sprintCapacity} pts
+            </span>
+          )}
+
           <button
             type="button"
+            aria-expanded={showSliders}
             onClick={() => {
               setDraftWeights(weights);
               setShowSliders((v) => !v);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8E1DA] bg-[#FFFCF9] px-3 py-1.5 text-xs font-medium text-[#1A1A1A] transition hover:border-[#D8CEC5]"
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+              showSliders
+                ? 'border-[#C50041] bg-[#FAE9F0] text-[#5E0028]'
+                : 'border-[#E8E1DA] bg-[#FFFCF9] text-[#1A1A1A] hover:border-[#D8CEC5]'
+            }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-[#C50041]" />
-            {t('Pondérations fines', 'Fine-tune weights')}
+            <span>{t('Pondérations', 'Weights')}</span>
             {showSliders ? (
               <ChevronUp className="h-3.5 w-3.5" />
             ) : (
@@ -95,108 +140,52 @@ export function StrategyBar({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        {STRATEGY_PRESETS.map((preset) => {
-          const active = activePreset === preset.id;
-          const localized = STRATEGY_I18N[locale][preset.id];
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              disabled={isPrioritizing}
-              onClick={() => handlePresetClick(preset.id)}
-              className={`rounded-xl border p-3 text-left transition ${
-                active
-                  ? 'border-[#C50041] bg-[#C50041]/7 shadow-xs'
-                  : 'border-[#E8E1DA] bg-white hover:border-[#D8CEC5] hover:bg-[#FFFCF9]/60'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className={`text-xs font-semibold ${
-                    active ? 'text-[#C50041]' : 'text-[#1A1A1A]'
-                  }`}
-                >
-                  {localized.label}
-                </span>
-                {active && <span className="h-2 w-2 rounded-full bg-[#C50041]" />}
-              </div>
-              <p className="mt-1 text-[11px] leading-snug text-[#615C6B]">{localized.subtitle}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E1DA]/80 pt-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-medium text-[#737373]">{t('Vue / Tri :', 'View / Sort:')}</span>
-          {FRAMEWORKS.map((fw) => {
-            const active = activeFramework === fw.id;
-            const localizedFw = FRAMEWORK_I18N[locale][fw.id];
-            return (
-              <button
-                key={fw.id}
-                type="button"
-                title={localizedFw.hint}
-                onClick={() => onSelectFramework(fw.id)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                  active
-                    ? 'border-[#C50041] bg-[#C50041] text-white'
-                    : 'border-[#E8E1DA] bg-[#FFFCF9] text-[#615C6B] hover:border-[#D8CEC5] hover:text-[#1A1A1A]'
-                }`}
-              >
-                {localizedFw.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {isPrioritizing && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#C50041]">
-            <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-            {t('Recalcul en cours…', 'Recomputing…')}
-          </span>
-        )}
-      </div>
-
       {showSliders && (
-        <div className="rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/80 p-3.5">
+        <div className="rounded-xl border border-[#E8E1DA] bg-[#FFFCF9]/90 p-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {WEIGHT_FIELDS.map(({ key, fr, en }) => (
-              <div key={key} className="space-y-1">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-[#1A1A1A]">{locale === 'en' ? en : fr}</span>
-                  <span className="font-mono font-semibold text-[#C50041] tabular-nums">
-                    {Math.round(draftWeights[key] * 100)}%
-                  </span>
+            {WEIGHT_FIELDS.map(({ key, fr, en }) => {
+              const sliderId = `weight-slider-${key}`;
+              const labelText = locale === 'en' ? en : fr;
+              return (
+                <div key={key} className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <label htmlFor={sliderId} className="font-medium text-[#1A1A1A]">
+                      {labelText}
+                    </label>
+                    <span className="font-mono font-semibold text-[#C50041] tabular-nums">
+                      {Math.round(draftWeights[key] * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    id={sliderId}
+                    type="range"
+                    min={0}
+                    max={0.7}
+                    step={0.05}
+                    aria-label={labelText}
+                    value={draftWeights[key]}
+                    onChange={(e) => handleSliderChange(key, Number(e.target.value))}
+                    className="h-1.5 w-full accent-[#C50041]"
+                  />
                 </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={0.7}
-                  step={0.05}
-                  value={draftWeights[key]}
-                  onChange={(e) => handleSliderChange(key, Number(e.target.value))}
-                  className="h-1.5 w-full accent-[#C50041]"
-                />
-              </div>
-            ))}
+              );
+            })}
           </div>
-          <div className="mt-3 flex justify-end">
+          <div className="mt-2.5 flex justify-end">
             <button
               type="button"
               disabled={isPrioritizing}
               onClick={() => onApplyWeights(draftWeights)}
               className="rounded-lg bg-[#C50041] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#5E0028] disabled:opacity-50"
             >
-              {t('Appliquer la pondération personnalisée', 'Apply custom weights')}
+              {t('Appliquer la pondération', 'Apply custom weights')}
             </button>
           </div>
         </div>
       )}
 
       {explanationSummary && (
-        <div className="rounded-lg border border-[#C50041]/20 bg-[#C50041]/[0.04] px-3 py-2 text-xs text-[#1A1A1A]">
+        <div className="rounded-lg border border-[#C50041]/20 bg-[#C50041]/[0.04] px-3 py-1.5 text-[11px] text-[#1A1A1A]">
           <span className="font-semibold text-[#C50041]">
             {t('Synthèse d’arbitrage : ', 'Prioritization summary: ')}
           </span>

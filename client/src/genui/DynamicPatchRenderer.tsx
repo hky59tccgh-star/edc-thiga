@@ -108,8 +108,10 @@ function RenderedNode({
           className="space-y-3 rounded-xl border border-[#E8E1DA] bg-[#FFFCF9] p-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <AiSparkleBadge label={t('Contre-analyse IA', 'AI Counter-Analysis')} tone="rose" />
-            <AiSparkleBadge label={p.effort_confidence_label} tone="amber" />
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[#5E0028]">
+              {t('Impact simulé', 'Simulated impact')}
+            </span>
+            <SectionBadge tone="amber">{p.effort_confidence_label}</SectionBadge>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
