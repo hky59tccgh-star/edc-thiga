@@ -169,7 +169,8 @@ export function BacklogView({
 
   return (
     <div className="space-y-5">
-      <StrategyBar
+      <div data-tour="backlog-strategy">
+        <StrategyBar
         activePreset={activePreset}
         activeFramework={activeFramework}
         weights={weights}
@@ -181,6 +182,7 @@ export function BacklogView({
         onSelectFramework={onSelectFramework}
         onApplyWeights={onApplyWeights}
       />
+      </div>
 
       {sortedFeatures.length > 0 && (
         <>
@@ -326,14 +328,16 @@ export function BacklogView({
                 onSelect={onSelectFeature}
                 onOpenStory={onOpenStoryStudio}
               />
-              <DevilsAdvocateDrawer
-                feature={selectedFeature}
-                rank={selectedIndex >= 0 ? selectedIndex + 1 : null}
-                feedbackMap={feedbackMap}
-                hasStory={Boolean(selectedFeature && storyFeatureIds.has(selectedFeature.id))}
-                onJumpToFeedback={onJumpToFeedback}
-                onGenerateStory={onOpenStoryStudio}
-              />
+              <div data-tour="backlog-devils-advocate">
+                <DevilsAdvocateDrawer
+                  feature={selectedFeature}
+                  rank={selectedIndex >= 0 ? selectedIndex + 1 : null}
+                  feedbackMap={feedbackMap}
+                  hasStory={Boolean(selectedFeature && storyFeatureIds.has(selectedFeature.id))}
+                  onJumpToFeedback={onJumpToFeedback}
+                  onGenerateStory={onOpenStoryStudio}
+                />
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -349,7 +353,7 @@ export function BacklogView({
                 />
               </div>
 
-              <div className="lg:col-span-4">
+              <div className="lg:col-span-4" data-tour="backlog-devils-advocate">
                 <DevilsAdvocateDrawer
                   feature={selectedFeature}
                   rank={selectedIndex >= 0 ? selectedIndex + 1 : null}

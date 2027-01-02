@@ -37,6 +37,7 @@ export function TabNav({ activeTab, onSelect, counts }: TabNavProps) {
 
   return (
     <nav
+      data-tour="sidebar-nav"
       aria-label={t('Navigation principale PulsePO', 'PulsePO primary navigation')}
       className="border-b border-[#E8E1DA] bg-white"
     >

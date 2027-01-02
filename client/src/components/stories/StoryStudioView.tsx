@@ -166,7 +166,7 @@ export function StoryStudioView({
 
   return (
     <div className="space-y-5">
-      <section className="po-card flex flex-wrap items-end justify-between gap-4 p-4">
+      <section data-tour="story-studio-header" className="po-card flex flex-wrap items-end justify-between gap-4 p-4">
         <div className="min-w-[260px] flex-1 space-y-1">
           <label
             htmlFor="story-feature-select"

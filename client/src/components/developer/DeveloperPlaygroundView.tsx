@@ -214,7 +214,8 @@ export function DeveloperPlaygroundView() {
   return (
     <div className="space-y-5">
       {/* Header & Endpoints Strip */}
-      <SurfaceCard className="p-4 sm:p-5">
+      <div data-tour="developer-playground">
+        <SurfaceCard className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -271,6 +272,7 @@ export function DeveloperPlaygroundView() {
           </div>
         </div>
       </SurfaceCard>
+      </div>
 
       {/* Live MCP Tool Invoker + Response Inspector */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
