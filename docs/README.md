@@ -24,7 +24,7 @@
 | **Déploiement Cloudflare (`edc-thiga`)** | Architecture Pages + Workers + Durable Objects SQLite, secrets chiffrés & commandes de redéploiement | [cloudflare-deployment.md](./cloudflare-deployment.md) |
 | **Comparatif Architectures, Setup Production & FinOps** | Trajectoire 3 paliers (`sqlite-vec` → `Cloudflare Vectorize` → `Databricks Lakebase pgvector` vs Self-Hosted), Setup Plug-and-Play 3 modes & Alertes Coûts Databricks (`$10/$25/$50/j`) | [architecture-comparison-and-production-setup.md](./architecture-comparison-and-production-setup.md) |
 | **Résultats Empiriques & Benchmarks** | Comparatif calibrage (ECE/Brier), latence, coût et fidélité de grounding entre Tier 0, System-1 Decision Models et LLMs | [benchmarks/empirical-results.md](./benchmarks/empirical-results.md) |
-| **Deck de Soutenance 16:9 (11 Slides)** | Plan des 11 slides exécutives Stitch 16:9 + liens directs canevas UI (7 écrans) & Deck | [slides-outline.md](./slides-outline.md) |
+| **Decks de Soutenance 16:9 (3 Slides Exec + 11 Slides Annexes)** | Synthèse exécutive 3 slides ([PDF 3 slides](./slides/pulsepo-thiga-executive-3slides.pdf)) + deck complet 11 slides Q&A ([PDF 11 slides](./slides/pulsepo-thiga-soutenance-slides.pdf)) | [slides-outline.md](./slides-outline.md) |
 | **Conducteur de Soutenance (30 min)** | Script chronométré (10 min démo live, 5 min architecture, 5 min démarche, 10 min Q&A jury) | [presentation-thiga-30min.md](./presentation-thiga-30min.md) |
 
 ---
